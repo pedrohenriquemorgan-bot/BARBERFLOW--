@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
-import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { supabase } from '@/shared/lib/supabase';
@@ -11,7 +10,7 @@ import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
 import { FullPageMessage } from '@/shared/ui/Screen';
 
-const input = 'block min-h-11 w-full rounded-md border border-slate-300 bg-white px-3 text-base';
+const input = 'block min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:bg-white focus:ring-4 focus:ring-violet-500/10';
 const WEEKDAYS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 
 const serviceSchema = z.object({
@@ -23,8 +22,10 @@ const whSchema = z.object({ id: z.string().uuid(), weekday: z.number(), start_ti
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="mt-8 space-y-3">
-      <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <h2 className="text-base font-semibold tracking-tight text-slate-900">{title}</h2>
+      </div>
       {children}
     </section>
   );
@@ -36,10 +37,13 @@ export function CatalogPage() {
   if (active.membership.role !== 'owner') return <FullPageMessage>Apenas o proprietário gerencia o catálogo.</FullPageMessage>;
   const shopId = active.barbershop.id;
   return (
-    <div className="mx-auto min-h-screen max-w-3xl px-4 py-6">
-      <header className="flex items-center justify-between border-b border-slate-200 pb-4">
-        <h1 className="text-xl font-semibold">Catálogo e expediente</h1>
-        <Link to="/" className="text-sm font-medium text-brand-700 underline">Voltar</Link>
+    <div className="mx-auto w-full max-w-6xl space-y-6">
+      <header className="space-y-2">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-violet-600">Configurações</p>
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Catálogo e expediente</h1>
+          <p className="mt-1 text-sm text-slate-500">Gerencie serviços, profissionais e horários da sua barbearia.</p>
+        </div>
       </header>
       <ServicesSection shopId={shopId} />
       <ProfessionalsSection shopId={shopId} membershipId={active.membership.id} />
@@ -87,7 +91,7 @@ function ServicesSection({ shopId }: { shopId: string }) {
       </form>
       <ul className="space-y-2">
         {list.data?.map((s) => (
-          <li key={s.id} className="flex items-center justify-between gap-2 rounded-md border border-slate-300 p-3 text-sm">
+          <li key={s.id} className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
             <span>{s.name} · {brl(s.default_price)} · {s.default_duration_minutes} min{s.active ? '' : ' (inativo)'}</span>
             <Button variant="secondary" onClick={() => toggle.mutate(s)}>{s.active ? 'Desativar' : 'Ativar'}</Button>
           </li>
@@ -150,7 +154,7 @@ function ProfessionalsSection({ shopId, membershipId }: { shopId: string; member
       ) : null}
       <ul className="space-y-2">
         {list.data?.map((p) => (
-          <li key={p.id} className="rounded-md border border-slate-300 p-3">
+          <li key={p.id} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
             <div className="flex items-center justify-between gap-2 text-sm">
               <span>{p.display_name}{p.active ? '' : ' (inativo)'}</span>
               <span className="flex gap-2">
@@ -237,10 +241,10 @@ function ProfessionalDetail({ shopId, professionalId, slotMode }: { shopId: stri
   const err = addPs.error ?? togglePs.error ?? addWh.error ?? toggleWh.error ?? slotModeMutation.error;
 
   return (
-    <div className="mt-3 space-y-5 border-t border-slate-200 pt-3">
+    <div className="mt-4 space-y-6 border-t border-slate-200 pt-5">
       {err ? <Alert>{describeError(err)}</Alert> : null}
-      <div className="space-y-2">
-        <h3 className="text-sm font-semibold">Frequência dos horários</h3>
+      <div className="space-y-3 rounded-xl bg-slate-50 p-4">
+        <h3 className="text-sm font-semibold text-slate-900">Frequência dos horários</h3>
         <p className="text-sm text-slate-600">
           Padrão: horários a cada 1 hora. Flexível: horários conforme a duração de cada serviço.
         </p>
