@@ -17,6 +17,13 @@ const schema = z.object({
 });
 type Values = z.infer<typeof schema>;
 
+function getSignupErrorMessage(message?: string) {
+  if (/failed to fetch|fetch failed|network|load failed/i.test(message ?? '')) {
+    return 'Não foi possível conectar ao servidor de autenticação. O cadastro não foi concluído. Verifique se o Supabase está iniciado e tente novamente.';
+  }
+  return message || 'Não foi possível criar sua conta. Tente novamente.';
+}
+
 export function SignupPage() {
   const { session } = useAuth();
   const [error, setError] = useState<string | null>(null);
@@ -27,39 +34,42 @@ export function SignupPage() {
 
   const onSubmit = handleSubmit(async (values) => {
     setError(null);
-    const { data, error: authError } = await supabase.auth.signUp({
-      email: values.email,
-      password: values.password,
-      options: { data: { full_name: values.fullName }, emailRedirectTo: `${window.location.origin}/login` },
-    });
-   if (authError) {
-  console.error('Erro original do cadastro:', authError);
-  setError(authError.message);
-  return;
-}
-    if (!data.session) setCheckEmail(true);
+    try {
+      const { data, error: authError } = await supabase.auth.signUp({
+        email: values.email,
+        password: values.password,
+        options: { data: { full_name: values.fullName }, emailRedirectTo: `${window.location.origin}/login` },
+      });
+      if (authError) {
+        setError(getSignupErrorMessage(authError.message));
+        return;
+      }
+      if (!data.session) setCheckEmail(true);
+    } catch (authError) {
+      setError(getSignupErrorMessage(authError instanceof Error ? authError.message : undefined));
+    }
   });
 
   if (checkEmail) {
     return (
-      <CenteredCard title="Confirme seu e-mail">
-        <Alert tone="info">Enviamos um link de confirmação. Depois de confirmar, volte e entre na sua conta.</Alert>
-        <Link to="/login" className="text-sm font-medium text-brand-700 underline">Ir para o login</Link>
+      <CenteredCard title="Confira seu e-mail">
+        <Alert tone="info">O cadastro foi recebido. Se estiver usando o Supabase local, a mensagem de confirmação fica no painel de e-mails de teste (Inbucket), e não na sua caixa de entrada real. Para enviar e-mails reais em produção, será necessário configurar um provedor SMTP.</Alert>
+        <Link to="/login" className="inline-flex text-sm font-semibold text-brand-700 underline-offset-4 hover:underline">Voltar para o login</Link>
       </CenteredCard>
     );
   }
 
   return (
-    <CenteredCard title="Criar conta">
-      <form onSubmit={onSubmit} className="space-y-4" noValidate>
+    <CenteredCard title="Crie sua conta">
+      <form onSubmit={onSubmit} className="space-y-5" noValidate>
         {error ? <Alert>{error}</Alert> : null}
-        <TextField label="Nome completo" autoComplete="name" error={formState.errors.fullName?.message} {...register('fullName')} />
-        <TextField label="E-mail" type="email" autoComplete="email" error={formState.errors.email?.message} {...register('email')} />
-        <TextField label="Senha" type="password" autoComplete="new-password" hint="Mínimo de 10 caracteres." error={formState.errors.password?.message} {...register('password')} />
-        <Button type="submit" loading={formState.isSubmitting} className="w-full">Criar conta</Button>
+        <TextField label="Nome completo" autoComplete="name" placeholder="Seu nome" error={formState.errors.fullName?.message} {...register('fullName')} />
+        <TextField label="E-mail" type="email" autoComplete="email" placeholder="voce@exemplo.com" error={formState.errors.email?.message} {...register('email')} />
+        <TextField label="Senha" type="password" autoComplete="new-password" placeholder="Crie uma senha" hint="Use pelo menos 10 caracteres." error={formState.errors.password?.message} {...register('password')} />
+        <Button type="submit" loading={formState.isSubmitting} className="mt-2 w-full rounded-xl">Criar conta</Button>
       </form>
-      <p className="text-sm text-slate-700">
-        Já tem conta? <Link to="/login" className="font-medium text-brand-700 underline">Entrar</Link>
+      <p className="text-center text-sm text-slate-500">
+        Já tem uma conta? <Link to="/login" className="font-semibold text-brand-700 underline-offset-4 hover:underline">Entrar</Link>
       </p>
     </CenteredCard>
   );
