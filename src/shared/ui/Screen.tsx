@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-export function CenteredCard({ title, children }: { title: string; children: ReactNode }) {
+export function CenteredCard({ title, subtitle = 'Acesse sua conta para continuar.', children }: { title: string; subtitle?: string; children: ReactNode }) {
   return (
     <main className="min-h-screen bg-slate-100 px-4 py-6 sm:px-6 sm:py-8 lg:p-10">
       <div className="mx-auto grid min-h-[calc(100vh-3rem)] max-w-6xl overflow-hidden rounded-3xl bg-white shadow-xl shadow-slate-900/5 md:min-h-[calc(100vh-5rem)] md:grid-cols-[0.9fr_1.1fr]">
@@ -54,7 +54,7 @@ export function CenteredCard({ title, children }: { title: string; children: Rea
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-700">Acesso à plataforma</p>
               <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950">{title}</h1>
-              <p className="mt-2 text-sm leading-6 text-slate-500">Entre para continuar gerenciando sua barbearia.</p>
+              <p className="mt-2 text-sm leading-6 text-slate-500">{subtitle}</p>
             </div>
             <div className="mt-8 space-y-5">{children}</div>
           </div>
