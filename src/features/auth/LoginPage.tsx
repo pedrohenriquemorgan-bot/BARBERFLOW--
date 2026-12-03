@@ -48,7 +48,7 @@ export function LoginPage() {
   });
 
   return (
-    <CenteredCard title="Entre na sua conta">
+    <CenteredCard title="Entre na sua conta" subtitle="Acesse sua conta para continuar gerenciando sua barbearia.">
       <form onSubmit={onSubmit} className="space-y-5" noValidate>
         {error ? <Alert>{error}</Alert> : null}
         <TextField label="E-mail" type="email" autoComplete="email" placeholder="voce@exemplo.com" error={formState.errors.email?.message} {...register('email')} />
