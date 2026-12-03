@@ -2,5 +2,53 @@
 @tailwind components;
 @tailwind utilities;
 
-:focus-visible { outline: 2px solid theme('colors.brand.600'); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+/* BarberFlow — tema escuro violeta */
+:root {
+  color-scheme: dark;
+  background: #11101b;
+  color: #eeeaf7;
+}
+html, body, #root { min-height: 100%; }
+body {
+  margin: 0;
+  background: #11101b;
+  color: #eeeaf7;
+}
+:focus-visible { outline: 2px solid #a78bfa; outline-offset: 2px; }
+
+/* Superfícies claras antigas passam para grafite, inclusive nas telas ainda não redesenhadas. */
+.bg-white { background-color: #1d1b2b !important; }
+.bg-white\/90, .bg-white\/95 { background-color: rgb(29 27 43 / 94%) !important; }
+.bg-slate-50 { background-color: #252336 !important; }
+.bg-slate-100 { background-color: #171624 !important; }
+.bg-brand-50 { background-color: #2b2340 !important; }
+.bg-red-50 { background-color: #3a202a !important; }
+
+.text-slate-950, .text-slate-900 { color: #f4f1fb !important; }
+.text-slate-800 { color: #e7e2f1 !important; }
+.text-slate-700 { color: #d5cfe2 !important; }
+.text-slate-600 { color: #b5aec6 !important; }
+.text-slate-500 { color: #9992ad !important; }
+.text-slate-400 { color: #817a98 !important; }
+.text-brand-900 { color: #e9ddff !important; }
+.text-brand-700 { color: #c4b5fd !important; }
+.text-red-900 { color: #fecdd3 !important; }
+
+.border-slate-100, .border-slate-200, .border-slate-200\/80, .border-slate-300 {
+  border-color: #39354d !important;
+}
+.border-brand-600 { border-color: #8b5cf6 !important; }
+
+input, select, textarea {
+  color-scheme: dark;
+  background-color: #252336;
+  color: #f4f1fb;
+  border-color: #45405b;
+}
+input::placeholder, textarea::placeholder { color: #8f89a3; }
+option { background: #252336; color: #f4f1fb; }
+button, a { -webkit-tap-highlight-color: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
