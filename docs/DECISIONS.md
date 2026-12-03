@@ -1,0 +1,101 @@
+# BarberFlow — Registro técnico de decisões (implementação)
+
+Origem: autonomia técnica concedida pelo proprietário (mensagem "Início do desenvolvimento real").
+Estas decisões são **técnicas** e reversíveis. Decisões de negócio abertas ficam em "Provisórias".
+
+## Confirmadas pelo proprietário
+- Stack: React + TypeScript, Tailwind, Supabase (PostgreSQL, Auth, RLS, Storage), Vercel, GitHub Codespaces.
+- Estados de agendamento: 7 (`pending`, `confirmed`, `rejected`, `cancelled`, `expired`, `completed`, `no_show`).
+- Barbeiro vê só os próprios atendimentos, valores recebidos, comissões e histórico financeiro individual.
+- `completed`/`no_show`: barbeiro responsável, proprietário e admin global autorizado; suporte não; com auditoria.
+- BF-021: pagamento corrigido fica `voided`, nunca apagado.
+
+## Técnicas tomadas
+| ID | Decisão | Motivo |
+|---|---|---|
+| TD-01 | Nomenclatura: `starts_at/ends_at`, `*_minutes`, `entity_type`, `created_by`, `avatar_url`, `event_type` | Convenção única (resolve divergências modelo × migrações) |
+| TD-02 | Fuso só em `barbershops.timezone` | Fonte única |
+| TD-03 | `professionals.membership_id` obrigatório (FK composta); proprietário que atende ganha profissional ligado ao próprio membership `owner` | Mantém integridade multiempresa |
+| TD-04 | `profiles` sem e-mail (vem de `auth.users`) | Evita divergência |
+| TD-05 | Funções de autorização no schema `private` (fora da API) | Não exponíveis via RPC |
+| TD-06 | Privilégios padrão revogados para `anon`/`authenticated`; GRANT mínimo por coluna | RLS não substitui GRANT |
+| TD-07 | `profiles.id` → `auth.users` com `ON DELETE RESTRICT` | Excluir usuário exige processo de anonimização (LGPD), não cascata |
+| TD-08 | Slug validado por CHECK + lista de reservados; imutável via API | URL pública estável |
+| TD-09 | Owner único por barbearia (índice parcial) + constraint trigger deferida ligando `owner_id` ao membership | Consistência sem ciclo de criação |
+| TD-10 | `owner_id`, `role`, `user_id` imutáveis; transferência de propriedade exigirá procedimento próprio | Evita escalonamento |
+| TD-11 | `audit_logs` append-only (trigger, inclusive TRUNCATE) com `old_data/new_data/actor_type/origin/reason` | Auditoria imutável |
+| TD-12 | Triggers de auditoria em tabelas de identidade; segredos (`token_hash`) omitidos | Rastreabilidade sem vazar segredo |
+| TD-13 | Admin global exige registro ativo **e** sessão `aal2` (MFA) | MFA obrigatório para o primeiro super_admin |
+| TD-14 | Último `super_admin` ativo protegido por trigger | Evita perder acesso global |
+| TD-15 | Telefones em E.164 | Necessário para WhatsApp |
+| TD-16 | Front valida resposta do banco com Zod; recusa iniciar com chave `service_role` | Defesa em profundidade |
+
+| TD-17 | `plans` nasce vazia: nenhum nome, preço ou limite inventado. O super_admin cadastra o plano único | Valores comerciais são parâmetros pendentes |
+| TD-18 | `subscriptions.plan_id` nulo durante o trial; `contracted_price` preservado ao contratar | Histórico de preço; trial sem plano |
+| TD-19 | Teste único: índice parcial `trial_started_at is not null` + datas imutáveis + linhas nunca apagadas | Não burlável por recriar a assinatura |
+| TD-20 | Uma assinatura viva por barbearia (índice parcial `status <> 'cancelled'`) | Garantia no banco |
+| TD-21 | `private.is_subscription_operational` calculada pelo relógio do servidor (trial vigente ou active com período vigente, e barbearia `active`) | Bloqueio imediato sem depender de job |
+| TD-22 | Transições de status validadas por trigger; `cancelled` é terminal | Sem ressuscitar assinatura |
+| TD-23 | Limite de profissionais no banco (trigger com lock da assinatura) na criação e na reativação; `max_professionals` nulo = ilimitado | Seguro sob concorrência |
+| TD-24 | `webhook_events` sem GRANT nem policy (só backend) | Payload não exposto |
+| TD-25 | SQLSTATE próprios: `BF402` (não operacional), `BF403` (limite de profissionais) | Front distingue o erro |
+
+| TD-26 | `weekday` 0=domingo..6=sábado; expediente não cruza meia-noite; sobreposição vetada por EXCLUDE (`btree_gist`) | Garantia no banco |
+| TD-27 | Dados sensíveis do cliente (e-mail, notas, consentimento) em `customer_details`, só o proprietário lê; auditoria omite `notes` e `email` | PR-07 / LGPD |
+| TD-28 | Funções públicas (disponibilidade, reserva, token) executáveis só por `service_role`, via Edge Function com captcha/rate limit por IP | Sem acesso anônimo direto |
+| TD-29 | Disponibilidade com fonte única (`interval_is_free`), usada na consulta, reserva, aprovação e agendamento manual | Sem divergência |
+| TD-30 | EXCLUDE de `appointments` (`pending`+`confirmed`) + (A) job de expiração + (B) trigger que expira pendentes vencidos sobrepostos no INSERT | Pendente vencido nunca bloqueia |
+| TD-31 | Eventos de agendamento e auditoria gerados por trigger (não dependem da função) | Histórico não esquecível |
+| TD-32 | Aprovação trava nova e original em ordem de id; reagendamento aprova a nova e cancela a original na mesma transação | Sem deadlock nem estado parcial |
+| TD-33 | Reserva pública nunca altera cadastro de cliente existente | Evita adulteração por telefone |
+| TD-34 | Token do cliente: hash SHA-256, erro único `invalid_token`, validade até 24 h após o fim | Sem enumeração |
+
+| TD-35 | Notificações enfileiradas por trigger em `appointment_events`, protegidas por EXCEPTION (nunca derrubam o agendamento); consentimento rechecado no claim | AP-08, falha não impede agendar |
+| TD-36 | Lembretes 24 h/2 h criados na aprovação e cancelados ao cancelar/recusar/expirar | Sem lembrete obsoleto |
+| TD-37 | Retries 1/5/15/60 min, 5 tentativas, lease de 120 s, `SKIP LOCKED` | Provisório, confirmar |
+| TD-38 | Financeiro: valores sempre positivos; tipo define o sentido; nunca DELETE; BF-021 via `voided` + `replaces_transaction_id` | BF-021 |
+| TD-39 | Receita só de atendimento `completed`; teto = preço do atendimento; idempotência por `(barbershop_id, idempotency_key)` | AP-38 |
+| TD-40 | Comissão: regras imutáveis com vigência (EXCLUDE), lançamentos append-only com snapshot e estornos negativos rastreáveis | AP-43 |
+| TD-41 | Barbeiro lê financeiro só por funções (`my_received_payments`, `commission_summary`), sem descrição/notas | AP-17/18 |
+| TD-42 | Admin: toda ação com MFA (aal2); override de estado exige flag `can_override_appointments` + justificativa ≥10 caracteres + auditoria | Diretriz PE-04 |
+| TD-43 | Rate limit no banco (`hit_rate_limit`) + captcha Turnstile na Edge Function; falha de limite nega | Abuso na reserva pública |
+
+## Provisórias (negócio pendente — requisito seguro adotado)
+| Pendência | Provisório adotado | Onde |
+|---|---|---|
+| Limite de barbearias por usuário (PE-19) | 3 | `create_barbershop` (constante `c_max_owned`) |
+| Leitura de `audit_logs` | só `super_admin` | RLS |
+| Matriz do `support` | sem acesso a nada ainda | RLS |
+| Barbeiro edita perfil próprio | `display_name`, `bio`, `avatar_url`; `active` só o proprietário | RLS + trigger |
+| Estado `past_due` × `blocked` (PE-20) | Ambos não operacionais; fim do trial → `blocked` | `subscriptions_guard`, `expire_barbershop_trials` |
+| Limite durante o trial | Sem limite (trial não tem plano) | `professionals_capacity_guard` |
+| Contagem do proprietário-profissional no limite (PE-11) | Conta como profissional ativo | `professionals_capacity_guard` |
+| Estados de `subscription_payments` | pending, confirmed, refused, refunded (proposta Fase 012) | CHECK |
+| PE-08 expediente | Só o proprietário edita `working_hours`; barbeiro gerencia os próprios bloqueios | RLS |
+| PE-09 bloqueio sobre horário ocupado | Permitido; não cancela agendamentos | sem restrição |
+| PE-17 pendentes por cliente | Máximo 3 | `create_public_appointment` |
+| PE-26 token | Uma finalidade `manage` (consultar, cancelar confirmada, reagendar) | `appointment_access_tokens` |
+| PE-05/PE-28 cancelamento pela equipe | Motivo obrigatório; barbeiro responsável e proprietário cancelam pendente ou confirmada | `cancel_appointment_by_staff` |
+| PE-06 | Cancelar a original cancela o reagendamento pendente | funções de cancelamento |
+| PE-03 | Reagendamento mantém profissional e serviço; usa preço vigente; novo horário não pode sobrepor o original | `request_appointment_reschedule` |
+| PE-07 | `completed`/`no_show` terminais; sem função de correção ainda | `appointments_guard` |
+| PE-04 | Admin global NÃO tem caminho para marcar estados ainda | só barbeiro responsável e proprietário |
+| PE-13/PE-27 | Barbeiro vê nome e telefone; histórico só dos próprios agendamentos | RLS |
+| Convite | Validade 72 h (veio de análise anterior, não do Mestre); envio do link é manual até haver provedor de e-mail | `create_barber_invitation` |
+| PE-14 estorno | Só proprietário; limite = valor ainda não estornado do pagamento | `register_refund` |
+| PE-15 desconto | Não existe desconto; base da comissão = valor recebido | `commission_on_transaction` |
+| PE-17 parcial não quitado | Apenas sinalizado por `unsettled_appointments`; sem job/bloqueio | consulta |
+| Quem registra pagamento | Só o proprietário (barbeiro só consulta os próprios) | funções |
+| Captcha | Cloudflare Turnstile (provedor não escolhido por você; trocável) | Edge Function |
+| Telefone sem + | Tratado como Brasil (+55) | Edge Function |
+| Matriz do suporte | `support` lê/atende só chamados | RLS `support_tickets` |
+| Identidade visual | tokens neutros em `tailwind.config.js` | front |
+
+## Estado das etapas
+Feitas (escritas, não executadas): fundação, assinaturas, catálogo, clientes/convites, agendamentos, notificações (fila), financeiro, comissões, administração, Edge Function, telas de reserva/solicitações.
+
+## Próximas etapas (ordem)
+1. ~~Assinaturas~~ (feito, migrações 7 e 8). Pendente nela: `apply_verified_subscription_event` (depende do gateway) e agendamento do job `expire_barbershop_trials`.
+2. Fila de notificações (disparada por `appointment_events`), financeiro (`voided`, parciais, despesas), comissões.
+3. Edge Functions (reserva pública com captcha e rate limit), páginas públicas e painéis.
+4. Administração global, integrações reais (WhatsApp, e-mail, gateway), testes finais, LGPD, publicação.

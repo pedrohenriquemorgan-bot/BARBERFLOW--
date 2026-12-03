@@ -1,0 +1,14 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+supabase/.branches
+supabase/.temp
+*.log
+
+# Backups e arquivos locais
+*.tar.gz
+*.zip
+*.backup
+*.tsbuildinfo

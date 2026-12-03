@@ -1,0 +1,3 @@
+# Acrescente ao supabase/config.toml (gerado por `npx supabase init`):
+[functions.public-booking]
+verify_jwt = false   # endpoint público; a proteção é captcha + rate limit + validação interna

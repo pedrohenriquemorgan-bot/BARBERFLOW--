@@ -1,0 +1,248 @@
+
+import { Link, Navigate } from 'react-router-dom';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { z } from 'zod';
+import { getSubscriptionAccess } from '@/features/barbershops/api';
+import type { SubscriptionAccess } from '@/features/barbershops/api';
+import { useBarbershops } from '@/features/barbershops/BarbershopContext';
+import { Alert } from '@/shared/ui/Alert';
+import { supabase } from '@/shared/lib/supabase';
+import { describeError } from '@/shared/lib/errors';
+import { FullPageMessage } from '@/shared/ui/Screen';
+
+const ROLE_LABEL = { owner: 'Proprietário', barber: 'Barbeiro' } as const;
+const STATUS_LABEL = { active: 'Ativa', suspended: 'Suspensa', closed: 'Encerrada' } as const;
+
+const professionalSlotSchema = z.object({
+  id: z.string().uuid(),
+  slot_mode: z.enum(['hourly', 'flexible']),
+});
+
+function BarberSlotPreference({ membershipId }: { membershipId: string }) {
+  const qc = useQueryClient();
+
+  const profile = useQuery({
+    queryKey: ['own-professional-slot-mode', membershipId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('professionals')
+        .select('id,slot_mode')
+        .eq('membership_id', membershipId)
+        .maybeSingle();
+
+      if (error) throw error;
+      return data ? professionalSlotSchema.parse(data) : null;
+    },
+  });
+
+  const update = useMutation({
+    mutationFn: async (mode: 'hourly' | 'flexible') => {
+      if (!profile.data) throw new Error('Perfil profissional não encontrado.');
+      const { error } = await supabase
+        .from('professionals')
+        .update({ slot_mode: mode })
+        .eq('id', profile.data.id);
+
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: ['own-professional-slot-mode', membershipId] });
+    },
+  });
+
+  return (
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" aria-labelledby="slot-preference">
+      <h2 id="slot-preference" className="text-base font-semibold text-slate-900">
+        Minha frequência de horários
+      </h2>
+      <p className="mt-2 text-sm leading-6 text-slate-500">
+        Padrão: novos horários a cada 1 hora. Flexível: novos horários conforme a duração de cada serviço.
+      </p>
+
+      {profile.isLoading ? <p className="mt-3 text-sm text-slate-600">Carregando preferência…</p> : null}
+      {profile.isError ? <Alert>{describeError(profile.error)}</Alert> : null}
+      {profile.data === null && !profile.isLoading && !profile.isError ? (
+        <Alert tone="info">Seu perfil profissional ainda não foi cadastrado pelo proprietário.</Alert>
+      ) : null}
+
+      {profile.data ? (
+        <div className="mt-4 space-y-3">
+          {update.isError ? <Alert>{describeError(update.error)}</Alert> : null}
+          <label htmlFor="own-slot-mode" className="block text-sm font-medium text-slate-800">
+            Frequência dos horários
+          </label>
+          <select
+            id="own-slot-mode"
+            className="min-h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
+            value={profile.data.slot_mode}
+            onChange={(e) => update.mutate(e.target.value as 'hourly' | 'flexible')}
+            disabled={update.isPending}
+          >
+            <option value="hourly">Padrão — a cada 1 hora</option>
+            <option value="flexible">Flexível — conforme duração do serviço</option>
+          </select>
+          {update.isPending ? <p className="text-sm text-slate-500">Salvando preferência…</p> : null}
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+function describeAccess(access: SubscriptionAccess | null): { text: string; operational: boolean } {
+  const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('pt-BR') : '');
+  if (!access) return { text: 'Sem assinatura. O acesso operacional está bloqueado.', operational: false };
+  if (access.status === 'trialing') {
+    return access.operational
+      ? { text: `Teste gratuito até ${fmt(access.trial_ends_at)}.`, operational: true }
+      : { text: 'Teste gratuito encerrado. O painel operacional está bloqueado até a contratação.', operational: false };
+  }
+  if (access.status === 'active') {
+    return access.operational
+      ? { text: `Assinatura ativa até ${fmt(access.current_period_end)}.`, operational: true }
+      : { text: 'Assinatura vencida sem pagamento confirmado. O painel operacional está bloqueado.', operational: false };
+  }
+  if (access.status === 'past_due') return { text: 'Pagamento vencido não confirmado. O painel operacional está bloqueado.', operational: false };
+  if (access.status === 'blocked') return { text: 'Acesso operacional bloqueado. Seus dados estão preservados.', operational: false };
+  return { text: 'Assinatura cancelada. Seus dados estão preservados.', operational: false };
+}
+
+export function HomePage() {
+  const { loading, error, options, active, setActive } = useBarbershops();
+
+  const accessQuery = useQuery({
+    queryKey: ['subscription-access', active?.barbershop.id],
+    queryFn: () => getSubscriptionAccess(active!.barbershop.id),
+    enabled: Boolean(active),
+  });
+
+  if (loading) return <FullPageMessage>Carregando…</FullPageMessage>;
+  if (error) {
+    return (
+      <FullPageMessage>
+        <Alert>Não foi possível carregar suas barbearias. Atualize a página.</Alert>
+      </FullPageMessage>
+    );
+  }
+  if (!active) return <Navigate to="/onboarding" replace />;
+
+  const access = accessQuery.data ?? null;
+  const accessDescription = describeAccess(access);
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-6">
+      <section className="overflow-hidden rounded-3xl bg-[#171521] p-6 text-white shadow-sm sm:p-8">
+        <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
+          <div>
+            <p className="text-sm font-medium text-violet-300">PAINEL DE CONTROLE</p>
+            <h1 className="mt-2 text-2xl font-bold sm:text-3xl">
+              {active.barbershop.name}
+            </h1>
+            <p className="mt-2 text-sm text-slate-300">
+              Gerencie sua barbearia em um só lugar.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <span className="rounded-full bg-white/10 px-4 py-2 text-xs font-medium text-white">
+              {ROLE_LABEL[active.membership.role]}
+            </span>
+            <span className="rounded-full bg-white/10 px-4 py-2 text-xs font-medium text-white">
+              {STATUS_LABEL[active.barbershop.status]}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      {options.length > 1 ? (
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <label htmlFor="switch" className="mb-2 block text-sm font-semibold text-slate-800">
+            Barbearia selecionada
+          </label>
+          <select
+            id="switch"
+            value={active.barbershop.id}
+            onChange={(e) => setActive(e.target.value)}
+            className="min-h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
+          >
+            {options.map((o) => (
+              <option key={o.barbershop.id} value={o.barbershop.id}>
+                {o.barbershop.name} ({ROLE_LABEL[o.membership.role]})
+              </option>
+            ))}
+          </select>
+        </section>
+      ) : null}
+
+      <section className="grid gap-4 sm:grid-cols-2">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <p className="text-sm font-medium text-slate-500">Situação da barbearia</p>
+          <p className="mt-2 text-xl font-bold text-slate-900">
+            {STATUS_LABEL[active.barbershop.status]}
+          </p>
+          <p className="mt-1 text-xs text-slate-500">Status cadastral</p>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <p className="text-sm font-medium text-slate-500">Assinatura</p>
+          <p className="mt-2 text-sm font-semibold leading-6 text-slate-900">
+            {accessQuery.isLoading
+              ? 'Carregando…'
+              : accessQuery.isError
+                ? 'Não foi possível carregar.'
+                : accessDescription.text}
+          </p>
+          <p className={`mt-2 text-xs font-medium ${accessDescription.operational ? 'text-emerald-600' : 'text-amber-600'}`}>
+            {accessDescription.operational ? 'Acesso operacional disponível' : 'Acesso operacional bloqueado'}
+          </p>
+        </div>
+      </section>
+
+      <section className="space-y-4">
+        <div>
+          <h2 className="text-lg font-bold text-slate-900">Acesso rápido</h2>
+          <p className="mt-1 text-sm text-slate-500">Encontre as principais áreas do sistema.</p>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Link to="/solicitacoes" className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-violet-300 hover:shadow-md">
+            <span className="text-2xl">▦</span>
+            <h3 className="mt-3 font-semibold text-slate-900 group-hover:text-violet-700">Agenda e solicitações</h3>
+            <p className="mt-1 text-sm text-slate-500">Acompanhe os agendamentos da barbearia.</p>
+          </Link>
+
+          {active.membership.role === 'owner' ? (
+            <>
+              <Link to="/catalogo" className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-violet-300 hover:shadow-md">
+                <span className="text-2xl">✂</span>
+                <h3 className="mt-3 font-semibold text-slate-900 group-hover:text-violet-700">Catálogo e expediente</h3>
+                <p className="mt-1 text-sm text-slate-500">Gerencie serviços e profissionais.</p>
+              </Link>
+
+              <Link to="/financeiro" className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-violet-300 hover:shadow-md">
+                <span className="text-2xl">◈</span>
+                <h3 className="mt-3 font-semibold text-slate-900 group-hover:text-violet-700">Financeiro</h3>
+                <p className="mt-1 text-sm text-slate-500">Consulte pagamentos e despesas.</p>
+              </Link>
+            </>
+          ) : null}
+
+          <Link to="/onboarding" className="group rounded-2xl border border-dashed border-slate-300 bg-white p-5 transition hover:border-violet-400 hover:bg-violet-50/40">
+            <span className="text-2xl">＋</span>
+            <h3 className="mt-3 font-semibold text-slate-900 group-hover:text-violet-700">Criar outra barbearia</h3>
+            <p className="mt-1 text-sm text-slate-500">Cadastre uma nova unidade no sistema.</p>
+          </Link>
+        </div>
+      </section>
+
+      {active.membership.role === 'barber' ? (
+        <BarberSlotPreference membershipId={active.membership.id} />
+      ) : null}
+
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p className="text-sm font-semibold text-slate-800">Página pública da barbearia</p>
+        <p className="mt-2 break-all text-sm text-violet-700">/b/{active.barbershop.slug}</p>
+      </section>
+    </div>
+  );
+}
+
