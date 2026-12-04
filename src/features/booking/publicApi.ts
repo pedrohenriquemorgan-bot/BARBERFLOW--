@@ -32,7 +32,7 @@ const serviceSchema = z.object({
 const barbershopSchema = z.object({
   barbershop: z.object({
     id: z.string().uuid(), name: z.string(), slug: z.string(), description: z.string().nullable(), phone: z.string().nullable(),
-    address: z.string().nullable(), logo_url: z.string().nullable(), cover_url: z.string().nullable(), timezone: z.string(),
+    address: z.string().nullable(), instagram_url: z.string().nullable().optional(), postal_code: z.string().nullable().optional(),\n    street: z.string().nullable().optional(), street_number: z.string().nullable().optional(),\n    address_complement: z.string().nullable().optional(), neighborhood: z.string().nullable().optional(),\n    city: z.string().nullable().optional(), state: z.string().nullable().optional(),\n    latitude: z.number().nullable().optional(), longitude: z.number().nullable().optional(),\n    logo_url: z.string().nullable(), cover_url: z.string().nullable(), timezone: z.string(),
   }),
   professionals: z.array(z.object({
     id: z.string().uuid(), display_name: z.string(), bio: z.string().nullable(), avatar_url: z.string().nullable(),
