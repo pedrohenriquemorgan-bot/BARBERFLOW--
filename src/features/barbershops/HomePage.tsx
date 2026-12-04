@@ -1,4 +1,4 @@
-
+import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
@@ -108,6 +108,7 @@ function describeAccess(access: SubscriptionAccess | null): { text: string; oper
 
 export function HomePage() {
   const { loading, error, options, active, setActive } = useBarbershops();
+  const [linkFeedback, setLinkFeedback] = useState('');
 
   const accessQuery = useQuery({
     queryKey: ['subscription-access', active?.barbershop.id],
@@ -127,6 +128,17 @@ export function HomePage() {
 
   const access = accessQuery.data ?? null;
   const accessDescription = describeAccess(access);
+  const publicPath = `/b/${active.barbershop.slug}`;
+  const publicUrl = `${window.location.origin}${publicPath}`;
+
+  const copyPublicLink = async () => {
+    try {
+      await navigator.clipboard.writeText(publicUrl);
+      setLinkFeedback('Link copiado. Você já pode compartilhar com seus clientes.');
+    } catch {
+      setLinkFeedback('Não foi possível copiar automaticamente. Selecione e copie o endereço exibido acima.');
+    }
+  };
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -244,11 +256,26 @@ export function HomePage() {
         <BarberSlotPreference membershipId={active.membership.id} />
       ) : null}
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <p className="text-sm font-semibold text-slate-800">Página pública da barbearia</p>
-        <p className="mt-2 break-all text-sm text-violet-700">/b/{active.barbershop.slug}</p>
+      <section className="rounded-2xl border border-violet-200 bg-white p-5 shadow-sm sm:p-6">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold text-slate-800">Página pública da barbearia</p>
+            <p className="mt-1 text-sm text-slate-500">Compartilhe este endereço para seus clientes agendarem online.</p>
+            <p className="mt-3 break-all rounded-xl bg-slate-50 px-3 py-3 text-sm font-medium text-violet-700" aria-label="Link público da barbearia">
+              {publicUrl}
+            </p>
+            {linkFeedback ? <p className="mt-2 text-xs text-slate-600" role="status" aria-live="polite">{linkFeedback}</p> : null}
+          </div>
+          <div className="flex shrink-0 flex-col gap-2 sm:w-44">
+            <button type="button" onClick={() => void copyPublicLink()} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-violet-600 px-4 text-sm font-semibold text-white transition hover:bg-violet-700 focus:outline-none focus:ring-2 focus:ring-violet-400 focus:ring-offset-2">
+              Copiar link
+            </button>
+            <a href={publicPath} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-violet-400 focus:ring-offset-2">
+              Abrir página pública
+            </a>
+          </div>
+        </div>
       </section>
     </div>
   );
 }
-
