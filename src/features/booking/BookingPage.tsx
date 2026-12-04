@@ -105,7 +105,51 @@ export function BookingPage() {
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-violet-300">Agendamento online</p>
               <h1 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">{data.barbershop.name}</h1>
               {data.barbershop.description ? <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">{data.barbershop.description}</p> : <p className="mt-2 text-sm text-slate-400">Escolha seu serviço, profissional e melhor horário.</p>}
-              {data.barbershop.address ? <p className="mt-3 flex items-center gap-2 text-xs text-slate-400"><span className="text-violet-300">⌖</span>{data.barbershop.address}</p> : null}
+              {data.barbershop.address ? (
+                <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-slate-400">
+                  <span className="flex items-center gap-2"><span className="text-violet-300">⌖</span>{data.barbershop.address}</span>
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(data.barbershop.address)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-semibold text-violet-300 underline underline-offset-4 hover:text-violet-200"
+                  >
+                    Ver no mapa
+                  </a>
+                </div>
+              ) : null}
+              {data.barbershop.phone || data.barbershop.instagram_url ? (
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {data.barbershop.phone ? (
+                    <>
+                      <a
+                        href={`https://wa.me/${data.barbershop.phone.replace(/\\D/g, '')}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex min-h-10 items-center rounded-xl border border-emerald-400/20 bg-emerald-500/10 px-3 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/20"
+                      >
+                        WhatsApp
+                      </a>
+                      <a
+                        href={`tel:${data.barbershop.phone}`}
+                        className="inline-flex min-h-10 items-center rounded-xl border border-white/10 bg-white/[0.04] px-3 text-xs font-semibold text-slate-200 transition hover:bg-white/[0.08]"
+                      >
+                        Ligar
+                      </a>
+                    </>
+                  ) : null}
+                  {data.barbershop.instagram_url ? (
+                    <a
+                      href={data.barbershop.instagram_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex min-h-10 items-center rounded-xl border border-violet-400/20 bg-violet-500/10 px-3 text-xs font-semibold text-violet-200 transition hover:bg-violet-500/20"
+                    >
+                      Instagram
+                    </a>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
             <div className="hidden shrink-0 rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-right sm:block">
               <p className="text-xs text-slate-500">Agendamento</p><p className="mt-1 text-sm font-semibold text-slate-200">Simples e rápido</p><p className="mt-1 text-xs text-violet-300">Online · 24 horas</p>
