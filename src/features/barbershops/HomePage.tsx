@@ -212,6 +212,12 @@ export function HomePage() {
 
           {active.membership.role === 'owner' ? (
             <>
+              <Link to="/perfil" className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-violet-300 hover:shadow-md">
+                <span className="text-2xl">⌖</span>
+                <h3 className="mt-3 font-semibold text-slate-900 group-hover:text-violet-700">Perfil público</h3>
+                <p className="mt-1 text-sm text-slate-500">Edite endereço, telefone e Instagram da barbearia.</p>
+              </Link>
+
               <Link to="/catalogo" className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-violet-300 hover:shadow-md">
                 <span className="text-2xl">✂</span>
                 <h3 className="mt-3 font-semibold text-slate-900 group-hover:text-violet-700">Catálogo e expediente</h3>
