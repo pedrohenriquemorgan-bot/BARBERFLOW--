@@ -36,7 +36,6 @@ export function OnboardingPage() {
   const [error, setError] = useState<string | null>(null);
   const { register, handleSubmit, setValue, getFieldState, formState } = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { state: 'SP' },
   });
 
   const nameField = register('name');
