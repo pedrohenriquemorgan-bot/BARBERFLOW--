@@ -87,11 +87,11 @@ reset role;
 set local role authenticated;
 select set_config('request.jwt.claims',
   '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated","aal":"aal1"}', true);
-select throws_ok($ select public.create_barbershop(
+select throws_ok($test$ select public.create_barbershop(
   'Instagram inválido', 'instagram-invalido', '+5511999999999', '01001000',
   'Praça da Sé', '100', null, 'Sé', 'São Paulo', 'SP',
   'https://example.com/perfil'
-) $, '23514', null, '14. URL que não pertence ao Instagram é rejeitada');
+) $test$, '23514', null, '14. URL que não pertence ao Instagram é rejeitada');
 
 select * from finish();
 rollback;
