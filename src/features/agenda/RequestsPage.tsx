@@ -64,8 +64,8 @@ const statusLabel: Record<Row['status'], string> = {
 };
 const statusStyle: Record<Row['status'], string> = {
   pending: 'bg-amber-100 text-amber-800', confirmed: 'bg-emerald-100 text-emerald-800',
-  rejected: 'bg-rose-100 text-rose-800', cancelled: 'bg-slate-100 text-slate-600',
-  expired: 'bg-slate-100 text-slate-600', completed: 'bg-sky-100 text-sky-800',
+  rejected: 'bg-rose-100 text-rose-800', cancelled: 'bg-[#303334] text-[#aaa69e]',
+  expired: 'bg-[#303334] text-[#aaa69e]', completed: 'bg-sky-100 text-sky-800',
   no_show: 'bg-orange-100 text-orange-800',
 };
 
@@ -160,27 +160,27 @@ export function RequestsPage() {
     const isPending = r.status === 'pending';
     const isConfirmed = r.status === 'confirmed';
     return (
-      <li key={r.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+      <li key={r.id} className="overflow-hidden rounded-2xl border border-[#3a3c3d] bg-[#1c1d1e] shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#3a3c3d] px-5 py-4">
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Data e horário</p>
-            <p className="mt-1 font-semibold text-slate-900">{formatDateTime(r.starts_at, tz)} – {formatTime(r.ends_at, tz)}</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-[#918d85]">Data e horário</p>
+            <p className="mt-1 font-semibold text-[#f2f0eb]">{formatDateTime(r.starts_at, tz)} – {formatTime(r.ends_at, tz)}</p>
           </div>
           <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${statusStyle[r.status]}`}>{statusLabel[r.status]}</span>
         </div>
         <div className="space-y-4 p-5">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">{r.service_name_snapshot}</h2>
-            <p className="mt-1 text-sm font-semibold text-violet-700">{brl(r.price_snapshot)}</p>
+            <h2 className="text-lg font-bold text-[#f2f0eb]">{r.service_name_snapshot}</h2>
+            <p className="mt-1 text-sm font-semibold text-[#d6a77e]">{brl(r.price_snapshot)}</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <div><p className="text-xs font-medium text-slate-500">Cliente</p><p className="mt-1 text-sm font-semibold text-slate-800">{r.customer_name_snapshot}</p><p className="text-sm text-slate-500">{r.customer_phone_snapshot}</p></div>
-            <div><p className="text-xs font-medium text-slate-500">Profissional</p><p className="mt-1 text-sm font-semibold text-slate-800">{r.professional_name_snapshot}</p></div>
+            <div><p className="text-xs font-medium text-[#918d85]">Cliente</p><p className="mt-1 text-sm font-semibold text-[#e3e0d9]">{r.customer_name_snapshot}</p><p className="text-sm text-[#918d85]">{r.customer_phone_snapshot}</p></div>
+            <div><p className="text-xs font-medium text-[#918d85]">Profissional</p><p className="mt-1 text-sm font-semibold text-[#e3e0d9]">{r.professional_name_snapshot}</p></div>
           </div>
-          {r.rescheduled_from ? <p className="rounded-xl bg-violet-50 px-3 py-2 text-xs font-medium text-violet-800">Solicitação de reagendamento</p> : null}
-          {r.expires_at && isPending ? <p className="text-xs text-slate-500">Expira às {formatDateTime(r.expires_at, tz)}</p> : null}
+          {r.rescheduled_from ? <p className="rounded-xl bg-[#30271f] px-3 py-2 text-xs font-medium text-violet-800">Solicitação de reagendamento</p> : null}
+          {r.expires_at && isPending ? <p className="text-xs text-[#918d85]">Expira às {formatDateTime(r.expires_at, tz)}</p> : null}
           {isPending || isConfirmed ? (
-            <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+            <div className="flex flex-wrap gap-2 border-t border-[#3a3c3d] pt-4">
               {isPending ? <>
                 <Button loading={act.isPending} onClick={() => act.mutate({ fn: 'approve_appointment', args: { p_appointment_id: r.id } })}>Aprovar</Button>
                 <Button variant="secondary" onClick={() => { setReason(''); setReasonFor({ id: r.id, kind: 'reject' }); }}>Recusar</Button>
@@ -193,16 +193,16 @@ export function RequestsPage() {
             </div>
           ) : null}
           {reasonFor?.id === r.id ? (
-            <form className="space-y-3 rounded-xl bg-slate-50 p-4" onSubmit={(e) => {
+            <form className="space-y-3 rounded-xl bg-[#252728] p-4" onSubmit={(e) => {
               e.preventDefault();
               act.mutate(reasonFor.kind === 'reject'
                 ? { fn: 'reject_appointment', args: { p_appointment_id: r.id, p_reason: reason || null } }
                 : { fn: 'cancel_appointment_by_staff', args: { p_appointment_id: r.id, p_reason: reason } });
             }}>
-              <label className="block text-sm font-semibold text-slate-800" htmlFor={`reason-${r.id}`}>
+              <label className="block text-sm font-semibold text-[#e3e0d9]" htmlFor={`reason-${r.id}`}>
                 {reasonFor.kind === 'reject' ? 'Motivo da recusa (opcional)' : 'Motivo do cancelamento (obrigatório)'}
               </label>
-              <input id={`reason-${r.id}`} className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100" value={reason} onChange={(e) => setReason(e.target.value)} />
+              <input id={`reason-${r.id}`} className="min-h-11 w-full rounded-xl border border-[#3a3c3d] bg-[#1c1d1e] px-3 text-sm outline-none focus:border-[#c58a5a] focus:ring-2 focus:ring-violet-100" value={reason} onChange={(e) => setReason(e.target.value)} />
               <div className="flex flex-wrap gap-2">
                 <Button type="submit" loading={act.isPending} disabled={reasonFor.kind === 'cancel' && reason.trim().length < 3}>Confirmar</Button>
                 <Button type="button" variant="secondary" onClick={() => { setReasonFor(null); setReason(''); }}>Voltar</Button>
@@ -227,9 +227,9 @@ export function RequestsPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <section>
-        <p className="text-sm font-medium text-violet-600">GERENCIAMENTO</p>
-        <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">Agenda</h1>
-        <p className="mt-2 text-sm text-slate-500">Visualize os atendimentos, filtre por profissional e gerencie as solicitações.</p>
+        <p className="text-sm font-medium text-[#d6a77e]">GERENCIAMENTO</p>
+        <h1 className="mt-1 text-2xl font-bold text-[#f2f0eb] sm:text-3xl">Agenda</h1>
+        <p className="mt-2 text-sm text-[#918d85]">Visualize os atendimentos, filtre por profissional e gerencie as solicitações.</p>
       </section>
 
       <section className="grid grid-cols-2 gap-4">
@@ -239,34 +239,34 @@ export function RequestsPage() {
 
       {act.isError ? <Alert>{describe(act.error)}</Alert> : null}
       {list.isError ? <Alert>Não foi possível carregar a agenda.</Alert> : null}
-      {list.isLoading ? <p className="text-sm text-slate-500">Carregando agenda…</p> : null}
+      {list.isLoading ? <p className="text-sm text-[#918d85]">Carregando agenda…</p> : null}
 
-      <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+      <section className="space-y-4 rounded-2xl border border-[#3a3c3d] bg-[#1c1d1e] p-4 shadow-sm sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex rounded-xl bg-slate-100 p-1">
+          <div className="flex rounded-xl bg-[#303334] p-1">
             {(['day', 'week', 'month'] as const).map((item) => (
-              <button key={item} type="button" onClick={() => setMode(item)} className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${mode === item ? 'bg-white text-violet-700 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>
+              <button key={item} type="button" onClick={() => setMode(item)} className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${mode === item ? 'bg-[#1c1d1e] text-[#d6a77e] shadow-sm' : 'text-[#918d85] hover:text-[#e3e0d9]'}`}>
                 {item === 'day' ? 'Dia' : item === 'week' ? 'Semana' : 'Mês'}
               </button>
             ))}
           </div>
           <div className="flex items-center gap-2">
-            <button type="button" onClick={() => changePeriod(-1)} className="rounded-lg border border-slate-200 px-3 py-2 text-slate-700 hover:bg-slate-50" aria-label="Período anterior">‹</button>
-            <strong className="min-w-36 text-center text-sm capitalize text-slate-800">{periodLabel}</strong>
-            <button type="button" onClick={() => changePeriod(1)} className="rounded-lg border border-slate-200 px-3 py-2 text-slate-700 hover:bg-slate-50" aria-label="Próximo período">›</button>
-            <button type="button" onClick={() => setSelectedDate(dateKey(new Date(), tz))} className="rounded-lg border border-violet-200 px-3 py-2 text-xs font-semibold text-violet-700 hover:bg-violet-50">Hoje</button>
+            <button type="button" onClick={() => changePeriod(-1)} className="rounded-lg border border-[#3a3c3d] px-3 py-2 text-[#d0ccc4] hover:bg-[#252728]" aria-label="Período anterior">‹</button>
+            <strong className="min-w-36 text-center text-sm capitalize text-[#e3e0d9]">{periodLabel}</strong>
+            <button type="button" onClick={() => changePeriod(1)} className="rounded-lg border border-[#3a3c3d] px-3 py-2 text-[#d0ccc4] hover:bg-[#252728]" aria-label="Próximo período">›</button>
+            <button type="button" onClick={() => setSelectedDate(dateKey(new Date(), tz))} className="rounded-lg border border-[#76543b] px-3 py-2 text-xs font-semibold text-[#d6a77e] hover:bg-[#30271f]">Hoje</button>
           </div>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="text-xs font-semibold text-slate-600">Profissional
-            <select value={professionalFilter} onChange={(e) => setProfessionalFilter(e.target.value)} className="mt-1 block min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-normal text-slate-800">
+          <label className="text-xs font-semibold text-[#aaa69e]">Profissional
+            <select value={professionalFilter} onChange={(e) => setProfessionalFilter(e.target.value)} className="mt-1 block min-h-11 w-full rounded-xl border border-[#3a3c3d] bg-[#1c1d1e] px-3 text-sm font-normal text-[#e3e0d9]">
               <option value="all">Todos os profissionais</option>
               {professionals.map((name) => <option key={name} value={name}>{name}</option>)}
             </select>
           </label>
-          <label className="text-xs font-semibold text-slate-600">Situação
-            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as StatusFilter)} className="mt-1 block min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-normal text-slate-800">
+          <label className="text-xs font-semibold text-[#aaa69e]">Situação
+            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as StatusFilter)} className="mt-1 block min-h-11 w-full rounded-xl border border-[#3a3c3d] bg-[#1c1d1e] px-3 text-sm font-normal text-[#e3e0d9]">
               <option value="active">Pendentes e confirmados</option>
               <option value="all">Todas as situações</option>
               {Object.entries(statusLabel).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
@@ -276,7 +276,7 @@ export function RequestsPage() {
 
         {mode === 'month' ? (
           <div>
-            <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-slate-500">
+            <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-[#918d85]">
               {['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'].map((d) => <div key={d} className="py-2">{d}</div>)}
             </div>
             <div className="grid grid-cols-7 gap-1">
@@ -285,30 +285,30 @@ export function RequestsPage() {
                   (statusFilter === 'all' || (statusFilter === 'active' ? r.status === 'pending' || r.status === 'confirmed' : r.status === statusFilter)) &&
                   (professionalFilter === 'all' || r.professional_name_snapshot === professionalFilter)).length : 0;
                 return key ? (
-                  <button key={key} type="button" onClick={() => setSelectedDate(key)} className={`min-h-16 rounded-xl border p-1 text-left transition sm:min-h-20 sm:p-2 ${selectedDate === key ? 'border-violet-500 bg-violet-50 ring-1 ring-violet-300' : 'border-slate-100 hover:border-violet-200 hover:bg-slate-50'}`}>
-                    <span className="text-xs font-semibold text-slate-700">{Number(key.slice(8, 10))}</span>
-                    {count > 0 ? <span className="mt-1 block rounded-md bg-violet-100 px-1 py-1 text-center text-[10px] font-bold text-violet-700">{count} {count === 1 ? 'agenda' : 'agendas'}</span> : null}
+                  <button key={key} type="button" onClick={() => setSelectedDate(key)} className={`min-h-16 rounded-xl border p-1 text-left transition sm:min-h-20 sm:p-2 ${selectedDate === key ? 'border-violet-500 bg-[#30271f] ring-1 ring-violet-300' : 'border-[#3a3c3d] hover:border-[#76543b] hover:bg-[#252728]'}`}>
+                    <span className="text-xs font-semibold text-[#d0ccc4]">{Number(key.slice(8, 10))}</span>
+                    {count > 0 ? <span className="mt-1 block rounded-md bg-[#3a2d22] px-1 py-1 text-center text-[10px] font-bold text-[#d6a77e]">{count} {count === 1 ? 'agenda' : 'agendas'}</span> : null}
                   </button>
                 ) : <div key={`empty-${index}`} className="min-h-16 sm:min-h-20" />;
               })}
             </div>
-            <p className="mt-2 text-xs text-slate-500">Selecione um dia para ver os detalhes dos atendimentos.</p>
+            <p className="mt-2 text-xs text-[#918d85]">Selecione um dia para ver os detalhes dos atendimentos.</p>
           </div>
         ) : null}
       </section>
 
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-bold text-slate-900">{mode === 'month' ? `Atendimentos de ${labelDate(selectedDate, { day: '2-digit', month: 'long' })}` : 'Atendimentos do período'}</h2>
-          <span className="text-xs text-slate-500">{(mode === 'month' ? selectedRows : periodRows).length} registro(s)</span>
+          <h2 className="text-lg font-bold text-[#f2f0eb]">{mode === 'month' ? `Atendimentos de ${labelDate(selectedDate, { day: '2-digit', month: 'long' })}` : 'Atendimentos do período'}</h2>
+          <span className="text-xs text-[#918d85]">{(mode === 'month' ? selectedRows : periodRows).length} registro(s)</span>
         </div>
         {mode === 'month' ? (
           selectedRows.length ? <ul className="space-y-4">{selectedRows.map(renderAppointment)}</ul> :
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-10 text-center text-sm text-slate-500">Nenhum atendimento neste dia.</div>
+            <div className="rounded-2xl border border-dashed border-[#484a4b] bg-[#1c1d1e] px-5 py-10 text-center text-sm text-[#918d85]">Nenhum atendimento neste dia.</div>
         ) : periodRows.length ? (
           <ul className="space-y-4">{periodRows.map(renderAppointment)}</ul>
         ) : (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-10 text-center text-sm text-slate-500">Nenhum atendimento encontrado neste período com os filtros selecionados.</div>
+          <div className="rounded-2xl border border-dashed border-[#484a4b] bg-[#1c1d1e] px-5 py-10 text-center text-sm text-[#918d85]">Nenhum atendimento encontrado neste período com os filtros selecionados.</div>
         )}
       </section>
     </div>
