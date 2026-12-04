@@ -244,11 +244,13 @@ export function HomePage() {
             </>
           ) : null}
 
-          <Link to="/onboarding" className="group rounded-2xl border border-dashed border-slate-300 bg-white p-5 transition hover:border-violet-400 hover:bg-violet-50/40">
-            <span className="text-2xl">＋</span>
-            <h3 className="mt-3 font-semibold text-slate-900 group-hover:text-violet-700">Criar outra barbearia</h3>
-            <p className="mt-1 text-sm text-slate-500">Cadastre uma nova unidade no sistema.</p>
-          </Link>
+          {!options.some((option) => option.membership.role === 'owner') ? (
+            <Link to="/onboarding" className="group rounded-2xl border border-dashed border-slate-300 bg-white p-5 transition hover:border-violet-400 hover:bg-violet-50/40">
+              <span className="text-2xl">＋</span>
+              <h3 className="mt-3 font-semibold text-slate-900 group-hover:text-violet-700">Criar minha barbearia</h3>
+              <p className="mt-1 text-sm text-slate-500">Crie sua própria barbearia. Você pode continuar participando de outras por convite.</p>
+            </Link>
+          ) : null}
         </div>
       </section>
 
