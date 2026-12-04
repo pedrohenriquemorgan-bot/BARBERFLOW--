@@ -23,7 +23,7 @@ const schema = z.object({
   addressComplement: z.string().trim().max(100).optional(),
   neighborhood: z.string().trim().min(2, 'Informe o bairro.').max(100),
   city: z.string().trim().min(2, 'Informe a cidade.').max(100),
-  state: z.string().trim().length(2, 'Use a sigla do estado, por exemplo SP.'),
+  state: z.string().trim().regex(/^[A-Za-z]{2}$/, 'Use a sigla do estado, por exemplo SP.'),
   instagramUrl: z.string().trim().max(300).optional().or(z.literal(''))
     .refine((value) => !value || /^https:\/\/(www\.)?instagram\.com\/[A-Za-z0-9._]+\/?$/i.test(value), 'Informe um link válido do Instagram.'),
 });
