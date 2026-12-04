@@ -16,7 +16,7 @@ alter table public.barbershops
 alter table public.barbershops
   add constraint barbershops_contact_profile_check check (
     phone is not null
-    and phone ~ '^\\+[1-9][0-9]{7,14}$'
+    and phone ~ '^[+][1-9][0-9]{7,14}$'
     and postal_code is not null and postal_code ~ '^[0-9]{8}$'
     and street is not null and char_length(btrim(street)) between 2 and 180
     and street_number is not null and char_length(btrim(street_number)) between 1 and 30
@@ -24,7 +24,7 @@ alter table public.barbershops
     and neighborhood is not null and char_length(btrim(neighborhood)) between 2 and 100
     and city is not null and char_length(btrim(city)) between 2 and 100
     and state is not null and state ~ '^[A-Z]{2}$'
-    and (instagram_url is null or instagram_url ~ '^https://(www\\.)?instagram\\.com/[A-Za-z0-9._]+/?$')
+    and (instagram_url is null or instagram_url ~ '^https://(www[.])?instagram[.]com/[A-Za-z0-9._]+/?$')
   ) not valid,
   add constraint barbershops_coordinates_pair_check check (
     (latitude is null and longitude is null)
@@ -89,7 +89,7 @@ begin
     raise exception 'barbershop_limit_reached';
   end if;
 
-  if v_phone !~ '^\\+[1-9][0-9]{7,14}$'
+  if v_phone !~ '^[+][1-9][0-9]{7,14}$'
      or v_postal !~ '^[0-9]{8}$'
      or char_length(btrim(coalesce(p_street, ''))) not between 2 and 180
      or char_length(btrim(coalesce(p_street_number, ''))) not between 1 and 30
