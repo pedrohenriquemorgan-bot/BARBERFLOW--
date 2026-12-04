@@ -25,7 +25,7 @@ alter table public.barbershops
     or
     (
       phone is not null
-      and phone ~ '^\\+55[1-9][0-9]{9,10}$'
+      and phone ~ '^[+]55[1-9][0-9]{9,10}$'
       and postal_code is not null and postal_code ~ '^[0-9]{8}$'
       and street is not null and char_length(btrim(street)) between 2 and 180
       and street_number is not null and char_length(btrim(street_number)) between 1 and 30
@@ -105,7 +105,7 @@ begin
   end if;
 
   -- Aceita telefone brasileiro digitado com ou sem máscara, mas persiste sempre em E.164.
-  if v_phone !~ '^\\+55[1-9][0-9]{9,10}$' then
+  if v_phone !~ '^[+]55[1-9][0-9]{9,10}$' then
     if v_phone ~ '^55[1-9][0-9]{9,10}$' then
       v_phone := '+' || v_phone;
     elsif v_phone ~ '^[1-9][0-9]{9,10}$' then
@@ -113,7 +113,7 @@ begin
     end if;
   end if;
 
-  if v_phone !~ '^\\+55[1-9][0-9]{9,10}$'
+  if v_phone !~ '^[+]55[1-9][0-9]{9,10}$'
      or v_postal !~ '^[0-9]{8}$'
      or char_length(btrim(coalesce(p_street, ''))) not between 2 and 180
      or char_length(btrim(coalesce(p_street_number, ''))) not between 1 and 30
