@@ -24,7 +24,7 @@ function StepHeading({ number, title, detail }: { number: string; title: string;
 export function BookingPage() {
   const { slug = '' } = useParams();
   const shop = useQuery({ queryKey: ['public-shop', slug], queryFn: () => publicApi.barbershop(slug), retry: false });
-  const [professionalId, setProfessionalId] = useState('');
+  const [professionalId, setProfessionalId] = useState(() => new URLSearchParams(window.location.search).get('profissional') ?? '');
   const [serviceId, setServiceId] = useState('');
   const [date, setDate] = useState('');
   const [startsAt, setStartsAt] = useState('');
