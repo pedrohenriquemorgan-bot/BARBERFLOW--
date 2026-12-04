@@ -16,11 +16,11 @@ set local role authenticated;
 select set_config('request.jwt.claims',
   '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated","aal":"aal1"}', true);
 
-select lives_ok($$ select public.create_barbershop('Barbearia Central', 'barbearia-central') $$,
+select lives_ok($$ select public.create_barbershop('Barbearia Central', 'barbearia-central',' +5511999999999', '01001000', 'Praça da Sé', '100', null, 'Sé', 'São Paulo', 'SP', null) $$,
   '2. A cria barbearia');
 select is((select count(*) from public.barbershops), 1::bigint, '3. A vê a própria barbearia');
 select is((select count(*) from public.memberships where role = 'owner'), 1::bigint, '4. membership owner criado');
-select throws_ok($$ select public.create_barbershop('Reservada', 'admin') $$, '23514', null,
+select throws_ok($$ select public.create_barbershop('Reservada', 'admin',' +5511999999999', '01001000', 'Praça da Sé', '100', null, 'Sé', 'São Paulo', 'SP', null) $$, '23514', null,
   '5. slug reservado é rejeitado');
 select throws_ok($$ update public.barbershops set owner_id = '00000000-0000-0000-0000-0000000000b1' $$, '42501', null,
   '6. A não altera owner_id (sem privilégio de coluna)');
