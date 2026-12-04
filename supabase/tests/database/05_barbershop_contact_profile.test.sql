@@ -54,13 +54,15 @@ insert into public.memberships (barbershop_id, user_id, role)
 select id, '00000000-0000-0000-0000-0000000000b1', 'barber'
 from public.barbershops where slug = 'barbearia-central';
 
-select lives_ok($$ update public.barbershops set name = 'Loja antiga atualizada'
-  where slug = 'loja-antiga' $$,
-  '8. registro antigo sem endereço estruturado continua editável');
+set local role authenticated;
+select set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated","aal":"aal1"}', true);
+select lives_ok($ update public.barbershops set name = 'Loja antiga atualizada'
+  where slug = 'loja-antiga' $,
+  '8. proprietário consegue editar registro antigo sem endereço estruturado');
 select is((select name from public.barbershops where slug = 'loja-antiga'),
   'Loja antiga atualizada', '9. atualização do registro antigo foi persistida');
 
-set local role authenticated;
 select set_config('request.jwt.claims',
   '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated","aal":"aal1"}', true);
 select is((
