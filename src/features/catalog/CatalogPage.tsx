@@ -46,7 +46,7 @@ export function CatalogPage() {
         </div>
       </header>
       <ServicesSection shopId={shopId} />
-      <ProfessionalsSection shopId={shopId} membershipId={active.membership.id} />
+      <ProfessionalsSection shopId={shopId} shopSlug={active.barbershop.slug} membershipId={active.membership.id} />
     </div>
   );
 }
@@ -102,12 +102,12 @@ function ServicesSection({ shopId }: { shopId: string }) {
   );
 }
 
-function ProfessionalsSection({ shopId, membershipId }: { shopId: string; membershipId: string }) {
+function ProfessionalsSection({ shopId, shopSlug, membershipId }: { shopId: string; shopSlug: string; membershipId: string }) {
   const qc = useQueryClient();
   const [selected, setSelected] = useState<string | null>(null);
   const [ownName, setOwnName] = useState('');
   const [email, setEmail] = useState('');
-  const [inviteLink, setInviteLink] = useState<string | null>(null);
+  const [inviteLink, setInviteLink] = useState<string | null>(null);\n  const [copiedProfessionalId, setCopiedProfessionalId] = useState<string | null>(null);
   const list = useQuery({
     queryKey: ['professionals', shopId],
     queryFn: async () => {
@@ -155,13 +155,28 @@ function ProfessionalsSection({ shopId, membershipId }: { shopId: string; member
       <ul className="space-y-2">
         {list.data?.map((p) => (
           <li key={p.id} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-            <div className="flex items-center justify-between gap-2 text-sm">
-              <span>{p.display_name}{p.active ? '' : ' (inativo)'}</span>
-              <span className="flex gap-2">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <span className="text-sm font-medium text-slate-900">{p.display_name}{p.active ? '' : ' (inativo)'}</span>
+              <div className="flex flex-wrap gap-2">
+                {p.active ? (
+                  <>
+                    <Button variant="secondary" onClick={async () => {
+                      const link = `${window.location.origin}/b/${shopSlug}?profissional=${encodeURIComponent(p.id)}`;
+                      try {
+                        await navigator.clipboard.writeText(link);
+                        setCopiedProfessionalId(p.id);
+                      } catch {
+                        setCopiedProfessionalId(null);
+                      }
+                    }}>Copiar link de agendamento</Button>
+                    <a href={`/b/${shopSlug}?profissional=${encodeURIComponent(p.id)}`} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center rounded-xl border border-violet-200 bg-violet-50 px-3 text-xs font-semibold text-violet-700 hover:bg-violet-100">Abrir link</a>
+                  </>
+                ) : null}
                 <Button variant="secondary" onClick={() => setSelected(selected === p.id ? null : p.id)}>{selected === p.id ? 'Fechar' : 'Serviços e horários'}</Button>
                 <Button variant="secondary" onClick={() => toggle.mutate(p)}>{p.active ? 'Desativar' : 'Ativar'}</Button>
-              </span>
+              </div>
             </div>
+            {copiedProfessionalId === p.id ? <p className="mt-2 text-xs text-emerald-700" role="status">Link individual copiado. Compartilhe com os clientes deste profissional.</p> : null}
             {selected === p.id ? <ProfessionalDetail shopId={shopId} professionalId={p.id} slotMode={p.slot_mode} /> : null}
           </li>
         ))}
