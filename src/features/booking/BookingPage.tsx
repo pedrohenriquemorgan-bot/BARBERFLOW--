@@ -32,6 +32,7 @@ export function BookingPage() {
   const [phone, setPhone] = useState('');
   const [consent, setConsent] = useState(false);
   const [captcha, setCaptcha] = useState<string | null>(null);
+  const [copyFeedback, setCopyFeedback] = useState('');
   const onToken = useCallback((t: string | null) => setCaptcha(t), []);
 
   const professional = shop.data?.professionals.find((p) => p.id === professionalId);
@@ -60,6 +61,15 @@ export function BookingPage() {
     : data.barbershop.address ?? '';
   const selectedDateLabel = date ? new Date(date + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' }) : '';
   const step = !professionalId ? 1 : !serviceId ? 2 : !date || !startsAt ? 3 : 4;
+  const copyTrackingLink = async (link: string) => {
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(link);
+      setCopyFeedback('Link copiado. Salve-o para acompanhar sua solicitação.');
+    } catch {
+      setCopyFeedback('Não foi possível copiar automaticamente. Abra o link acima e copie o endereço.');
+    }
+  };
 
   if (create.isSuccess) {
     const link = `${window.location.origin}/r/${create.data.accessToken}`;
@@ -85,7 +95,8 @@ export function BookingPage() {
                 <p className="mb-2 text-xs font-semibold text-slate-400">LINK DE ACOMPANHAMENTO</p>
                 <a href={link} className="block break-all rounded-xl border border-violet-400/20 bg-violet-500/10 p-3 text-sm text-violet-200 underline underline-offset-4">{link}</a>
               </div>
-              <Button type="button" className="w-full" onClick={() => { void navigator.clipboard?.writeText(link); }}>Copiar link de acompanhamento</Button>
+              <Button type="button" className="w-full" onClick={() => void copyTrackingLink(link)}>Copiar link de acompanhamento</Button>
+              {copyFeedback ? <p role="status" aria-live="polite" className="text-center text-xs text-slate-400">{copyFeedback}</p> : null}
             </div>
           </div>
         </div>
