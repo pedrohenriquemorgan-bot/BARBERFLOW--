@@ -10,6 +10,30 @@ import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
 import { FullPageMessage } from '@/shared/ui/Screen';
 
+const dateKey = (date: Date, timeZone: string) => {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(date);
+  const part = (type: string) => parts.find((item) => item.type === type)?.value ?? '';
+  return `${part('year')}-${part('month')}-${part('day')}`;
+};
+
+const zonedMidnightToIso = (key: string, timeZone: string) => {
+  const [year, month, day] = key.split('-').map(Number);
+  const target = Date.UTC(year!, month! - 1, day!);
+  let timestamp = target;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+    }).formatToParts(new Date(timestamp));
+    const value = (type: string) => Number(parts.find((part) => part.type === type)?.value ?? 0);
+    const represented = Date.UTC(value('year'), value('month') - 1, value('day'), value('hour'), value('minute'), value('second'));
+    timestamp += target - represented;
+  }
+  return new Date(timestamp).toISOString();
+};
+
 const input = 'block min-h-12 w-full rounded-xl border border-slate-300 bg-slate-50 px-4 text-base text-slate-900 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20';
 const reportSchema = z.array(z.object({ income_total: z.number(), refunds_total: z.number(), expenses_total: z.number(), result: z.number() }));
 const unsettledSchema = z.array(z.object({
@@ -24,9 +48,16 @@ export function FinancePage() {
   const shopId = active?.barbershop.id ?? '';
   const tz = active?.barbershop.timezone ?? 'America/Sao_Paulo';
   const range = useMemo(() => {
-    const n = new Date();
-    return { from: new Date(n.getFullYear(), n.getMonth(), 1).toISOString(), to: new Date(n.getFullYear(), n.getMonth() + 1, 1).toISOString() };
-  }, []);
+    const today = dateKey(new Date(), tz);
+    const firstDay = `${today.slice(0, 7)}-01`;
+    const nextMonth = new Date(`${firstDay}T12:00:00Z`);
+    nextMonth.setUTCMonth(nextMonth.getUTCMonth() + 1);
+    const nextMonthKey = `${nextMonth.getUTCFullYear()}-${String(nextMonth.getUTCMonth() + 1).padStart(2, '0')}-01`;
+    return {
+      from: zonedMidnightToIso(firstDay, tz),
+      to: zonedMidnightToIso(nextMonthKey, tz),
+    };
+  }, [tz]);
   const enabled = Boolean(active) && active?.membership.role === 'owner';
 
   const report = useQuery({ queryKey: ['report', shopId], enabled, queryFn: async () => {
@@ -47,7 +78,7 @@ export function FinancePage() {
   const [method, setMethod] = useState('');
   const [category, setCategory] = useState('');
   const [expAmount, setExpAmount] = useState('');
-  const [expDate, setExpDate] = useState(new Date().toISOString().slice(0, 10));
+  const [expDate, setExpDate] = useState(dateKey(new Date(), tz));
   const refreshAll = async () => { await Promise.all(['report', 'unsettled', 'expenses'].map((k) => qc.invalidateQueries({ queryKey: [k, shopId] }))); };
 
   const pay = useMutation({
