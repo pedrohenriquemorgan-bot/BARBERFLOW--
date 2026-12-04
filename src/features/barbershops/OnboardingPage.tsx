@@ -17,7 +17,7 @@ const schema = z.object({
   slug: z.string().trim().min(3, 'Mínimo de 3 caracteres.').max(60)
     .regex(SLUG_REGEX, 'Use letras minúsculas, números e hífens.'),
   phone: z.string().trim().min(10, 'Informe o telefone com DDD.').max(25),
-  postalCode: z.string().trim().regex(/^\\d{5}-?\\d{3}$/, 'Informe um CEP válido.'),
+  postalCode: z.string().trim().regex(/^\d{5}-?\d{3}$/, 'Informe um CEP válido.'),
   street: z.string().trim().min(2, 'Informe a rua ou avenida.').max(180),
   streetNumber: z.string().trim().min(1, 'Informe o número.').max(30),
   addressComplement: z.string().trim().max(100).optional(),
@@ -25,7 +25,7 @@ const schema = z.object({
   city: z.string().trim().min(2, 'Informe a cidade.').max(100),
   state: z.string().trim().length(2, 'Use a sigla do estado, por exemplo SP.'),
   instagramUrl: z.string().trim().max(300).optional().or(z.literal(''))
-    .refine((value) => !value || /^https:\/\/(www\\.)?instagram\\.com\/[A-Za-z0-9._/]+\/?$/i.test(value), 'Informe um link válido do Instagram.'),
+    .refine((value) => !value || /^https:\/\/(www\.)?instagram\.com\/[A-Za-z0-9._/]+\/?$/i.test(value), 'Informe um link válido do Instagram.'),
 });
 type Values = z.infer<typeof schema>;
 
