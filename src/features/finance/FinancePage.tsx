@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
@@ -79,6 +79,9 @@ export function FinancePage() {
   const [category, setCategory] = useState('');
   const [expAmount, setExpAmount] = useState('');
   const [expDate, setExpDate] = useState(dateKey(new Date(), tz));
+  useEffect(() => {
+    setExpDate(dateKey(new Date(), tz));
+  }, [tz]);
   const refreshAll = async () => { await Promise.all(['report', 'unsettled', 'expenses'].map((k) => qc.invalidateQueries({ queryKey: [k, shopId] }))); };
 
   const pay = useMutation({
