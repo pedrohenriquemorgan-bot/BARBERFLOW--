@@ -133,8 +133,10 @@ As decisões abaixo foram aprovadas pelo proprietário do produto. **O registro 
 - A listagem pública exibirá somente barbearias cadastradas no BarberFlow que estejam com assinatura operacional/ativa e tenham perfil público habilitado.
 - A página de cada barbearia poderá apresentar fotos, endereço, profissionais, serviços e preços, além do acesso ao agendamento.
 - O cliente poderá pesquisar e visualizar barbearias sem criar uma conta. O fluxo de agendamento público existente continuará sendo aproveitado.
-- O proprietário precisará informar e manter o endereço da barbearia; a busca por distância poderá exigir coordenadas geográficas armazenadas para o endereço.
-- **Ainda pendente para detalhamento técnico:** campos de endereço/coordenadas, política de visibilidade e consentimento de localização, ordenação/paginação dos resultados e critérios de qualidade dos perfis.
+- O proprietário precisará informar e manter o endereço da barbearia; a busca por distância exigirá coordenadas geográficas armazenadas para o endereço.
+- A estrutura de endereço e os campos de latitude/longitude foram preparados na migration 19. As coordenadas continuam nulas até a integração de um provedor de geocodificação.
+- **Ainda pendente:** escolher um provedor de geocodificação adequado ao uso comercial, definir cache/limites/custos e implementar o preenchimento automático de coordenadas. Não usar a localização do dispositivo do proprietário como substituto do endereço comercial.
+- Também seguem pendentes a política de visibilidade/consentimento de localização, ordenação/paginação dos resultados e critérios de qualidade dos perfis.
 
 ### Cadastro e contato público da barbearia
 
@@ -144,6 +146,7 @@ As decisões abaixo foram aprovadas pelo proprietário do produto. **O registro 
 - O telefone de contato da barbearia será **obrigatório**, com DDD e validação/normalização para E.164. Ele será exibido no perfil público como opção de contato.
 - O link do Instagram será **opcional**. Quando informado, deverá ser validado/normalizado e exibido como link no perfil público.
 - Esses dados deverão poder ser editados pelo proprietário depois do cadastro. A ausência de Instagram não poderá impedir o cadastro nem a publicação do perfil.
+- A implementação de cadastro, edição e exposição dos dados na página pública está preparada na branch `redesign/catalogo-visual`, incluindo compatibilidade dos registros antigos; a migration 19 ainda não foi aplicada ao banco remoto.
 - O telefone de contato da barbearia é um dado comercial público e deverá permanecer distinto dos telefones pessoais dos profissionais e dos clientes.
 
 ### Separação entre decisões e implementação
