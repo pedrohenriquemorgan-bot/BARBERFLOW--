@@ -43,7 +43,7 @@ export interface CreateBarbershopInput {
 }
 
 function normalizeBrazilianPhone(value: string): string {
-  const digits = value.replace(/\\D/g, '');
+  const digits = value.replace(/\D/g, '');
   if (digits.startsWith('55') && (digits.length === 12 || digits.length === 13)) return `+${digits}`;
   if (digits.length === 10 || digits.length === 11) return `+55${digits}`;
   return value.trim();
@@ -54,7 +54,7 @@ export async function createBarbershop(input: CreateBarbershopInput): Promise<st
     p_name: input.name.trim(),
     p_slug: input.slug.trim(),
     p_phone: normalizeBrazilianPhone(input.phone),
-    p_postal_code: input.postalCode.replace(/\\D/g, ''),
+    p_postal_code: input.postalCode.replace(/\D/g, ''),
     p_street: input.street.trim(),
     p_street_number: input.streetNumber.trim(),
     p_address_complement: input.addressComplement?.trim() || null,
