@@ -99,7 +99,278 @@ begin
      or v_state !~ '^[A-Z]{2}$'
      or (
        v_instagram is not null
-       and v_instagram !~ '^https://(www[.])?instagram[.]com/[A-Za-z0-9._]+/?
+       and v_instagram !~ '^https://(www[.])?instagram[.]com/[A-Za-z0-9._]+/?     ) then
+    raise exception 'invalid_barbershop_contact_profile' using errcode = '23514';
+  end if;
+
+  v_address := concat_ws(', ',
+    concat_ws(', ', btrim(p_street), btrim(p_street_number)),
+    nullif(btrim(coalesce(p_address_complement, '')), ''),
+    btrim(p_neighborhood),
+    concat_ws(' - ', btrim(p_city), v_state),
+    v_postal
+  );
+
+  if char_length(v_address) > 500 then
+    raise exception 'invalid_barbershop_contact_profile' using errcode = '23514';
+  end if;
+
+  begin
+    insert into public.barbershops (
+      owner_id, name, slug, phone, address, postal_code, street, street_number,
+      address_complement, neighborhood, city, state, instagram_url, timezone
+    ) values (
+      v_uid, btrim(p_name), lower(btrim(p_slug)), v_phone, v_address, v_postal,
+      btrim(p_street), btrim(p_street_number),
+      nullif(btrim(coalesce(p_address_complement, '')), ''),
+      btrim(p_neighborhood), btrim(p_city), v_state, v_instagram,
+      coalesce(p_timezone, 'America/Sao_Paulo')
+    )
+    returning id into v_id;
+  exception when unique_violation then
+    raise exception 'slug_unavailable' using errcode = '23505';
+  end;
+
+  insert into public.memberships (barbershop_id, user_id, role, status, joined_at)
+  values (v_id, v_uid, 'owner', 'active', now());
+
+  insert into public.barbershop_settings (barbershop_id) values (v_id);
+
+  insert into public.payment_methods (barbershop_id, name)
+  values (v_id, 'Pix'), (v_id, 'Dinheiro'), (v_id, 'Débito'), (v_id, 'Crédito');
+
+  -- O fluxo de trial será removido na migration específica de cobrança.
+  perform private.start_barbershop_trial(v_id);
+
+  return v_id;
+end;
+$$;
+
+revoke all on function public.create_barbershop(text, text, text, text, text, text, text, text, text, text, text, text)
+  from public, anon;
+grant execute on function public.create_barbershop(text, text, text, text, text, text, text, text, text, text, text, text)
+  to authenticated;
+
+-- Mantém o contrato JSON existente e acrescenta os campos do perfil comercial.
+create or replace function public.get_public_barbershop(p_slug text)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_b public.barbershops%rowtype;
+begin
+  select * into v_b
+  from public.barbershops
+  where slug = lower(btrim(p_slug)) and status = 'active';
+
+  if not found or not private.is_subscription_operational(v_b.id) then
+    return null;
+  end if;
+
+  return jsonb_build_object(
+    'barbershop', jsonb_build_object(
+      'id', v_b.id,
+      'name', v_b.name,
+      'slug', v_b.slug,
+      'description', v_b.description,
+      'phone', v_b.phone,
+      'address', v_b.address,
+      'instagram_url', v_b.instagram_url,
+      'postal_code', v_b.postal_code,
+      'street', v_b.street,
+      'street_number', v_b.street_number,
+      'address_complement', v_b.address_complement,
+      'neighborhood', v_b.neighborhood,
+      'city', v_b.city,
+      'state', v_b.state,
+      'latitude', v_b.latitude,
+      'longitude', v_b.longitude,
+      'logo_url', v_b.logo_url,
+      'cover_url', v_b.cover_url,
+      'timezone', v_b.timezone
+    ),
+    'professionals', coalesce((
+      select jsonb_agg(
+        jsonb_build_object(
+          'id', p.id,
+          'display_name', p.display_name,
+          'bio', p.bio,
+          'avatar_url', p.avatar_url,
+          'services', (
+            select coalesce(jsonb_agg(
+              jsonb_build_object(
+                'service_id', ps.service_id,
+                'name', sv.name,
+                'description', sv.description,
+                'price', ps.price,
+                'duration_minutes', ps.duration_minutes
+              ) order by sv.name
+            ), '[]'::jsonb)
+            from public.professional_services ps
+            join public.services sv
+              on sv.barbershop_id = ps.barbershop_id
+             and sv.id = ps.service_id
+            where ps.barbershop_id = p.barbershop_id
+              and ps.professional_id = p.id
+              and ps.active
+              and sv.active
+          )
+        ) order by p.display_name
+      )
+      from public.professionals p
+      join public.memberships m
+        on m.barbershop_id = p.barbershop_id
+       and m.id = p.membership_id
+      where p.barbershop_id = v_b.id
+        and p.active
+        and m.status = 'active'
+    ), '[]'::jsonb)
+  );
+end;
+$$;
+
+revoke all on function public.get_public_barbershop(text) from public, anon, authenticated;
+grant execute on function public.get_public_barbershop(text) to service_role;
+
+     ) then
+    raise exception 'invalid_barbershop_contact_profile' using errcode = '23514';
+  end if;
+
+  v_address := concat_ws(', ',
+    concat_ws(', ', btrim(p_street), btrim(p_street_number)),
+    nullif(btrim(coalesce(p_address_complement, '')), ''),
+    btrim(p_neighborhood),
+    concat_ws(' - ', btrim(p_city), v_state),
+    v_postal
+  );
+
+  if char_length(v_address) > 500 then
+    raise exception 'invalid_barbershop_contact_profile' using errcode = '23514';
+  end if;
+
+  begin
+    insert into public.barbershops (
+      owner_id, name, slug, phone, address, postal_code, street, street_number,
+      address_complement, neighborhood, city, state, instagram_url, timezone
+    ) values (
+      v_uid, btrim(p_name), lower(btrim(p_slug)), v_phone, v_address, v_postal,
+      btrim(p_street), btrim(p_street_number),
+      nullif(btrim(coalesce(p_address_complement, '')), ''),
+      btrim(p_neighborhood), btrim(p_city), v_state, v_instagram,
+      coalesce(p_timezone, 'America/Sao_Paulo')
+    )
+    returning id into v_id;
+  exception when unique_violation then
+    raise exception 'slug_unavailable' using errcode = '23505';
+  end;
+
+  insert into public.memberships (barbershop_id, user_id, role, status, joined_at)
+  values (v_id, v_uid, 'owner', 'active', now());
+
+  insert into public.barbershop_settings (barbershop_id) values (v_id);
+
+  insert into public.payment_methods (barbershop_id, name)
+  values (v_id, 'Pix'), (v_id, 'Dinheiro'), (v_id, 'Débito'), (v_id, 'Crédito');
+
+  -- O fluxo de trial será removido na migration específica de cobrança.
+  perform private.start_barbershop_trial(v_id);
+
+  return v_id;
+end;
+$$;
+
+revoke all on function public.create_barbershop(text, text, text, text, text, text, text, text, text, text, text, text)
+  from public, anon;
+grant execute on function public.create_barbershop(text, text, text, text, text, text, text, text, text, text, text, text)
+  to authenticated;
+
+-- Mantém o contrato JSON existente e acrescenta os campos do perfil comercial.
+create or replace function public.get_public_barbershop(p_slug text)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_b public.barbershops%rowtype;
+begin
+  select * into v_b
+  from public.barbershops
+  where slug = lower(btrim(p_slug)) and status = 'active';
+
+  if not found or not private.is_subscription_operational(v_b.id) then
+    return null;
+  end if;
+
+  return jsonb_build_object(
+    'barbershop', jsonb_build_object(
+      'id', v_b.id,
+      'name', v_b.name,
+      'slug', v_b.slug,
+      'description', v_b.description,
+      'phone', v_b.phone,
+      'address', v_b.address,
+      'instagram_url', v_b.instagram_url,
+      'postal_code', v_b.postal_code,
+      'street', v_b.street,
+      'street_number', v_b.street_number,
+      'address_complement', v_b.address_complement,
+      'neighborhood', v_b.neighborhood,
+      'city', v_b.city,
+      'state', v_b.state,
+      'latitude', v_b.latitude,
+      'longitude', v_b.longitude,
+      'logo_url', v_b.logo_url,
+      'cover_url', v_b.cover_url,
+      'timezone', v_b.timezone
+    ),
+    'professionals', coalesce((
+      select jsonb_agg(
+        jsonb_build_object(
+          'id', p.id,
+          'display_name', p.display_name,
+          'bio', p.bio,
+          'avatar_url', p.avatar_url,
+          'services', (
+            select coalesce(jsonb_agg(
+              jsonb_build_object(
+                'service_id', ps.service_id,
+                'name', sv.name,
+                'description', sv.description,
+                'price', ps.price,
+                'duration_minutes', ps.duration_minutes
+              ) order by sv.name
+            ), '[]'::jsonb)
+            from public.professional_services ps
+            join public.services sv
+              on sv.barbershop_id = ps.barbershop_id
+             and sv.id = ps.service_id
+            where ps.barbershop_id = p.barbershop_id
+              and ps.professional_id = p.id
+              and ps.active
+              and sv.active
+          )
+        ) order by p.display_name
+      )
+      from public.professionals p
+      join public.memberships m
+        on m.barbershop_id = p.barbershop_id
+       and m.id = p.membership_id
+      where p.barbershop_id = v_b.id
+        and p.active
+        and m.status = 'active'
+    ), '[]'::jsonb)
+  );
+end;
+$$;
+
+revoke all on function public.get_public_barbershop(text) from public, anon, authenticated;
+grant execute on function public.get_public_barbershop(text) to service_role;
+
      ) then
     raise exception 'invalid_barbershop_contact_profile' using errcode = '23514';
   end if;
