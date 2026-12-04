@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { useBarbershops } from '@/features/barbershops/BarbershopContext';
-import { normalizeBrazilianPhone } from '@/features/barbershops/api';
+import { isValidBrazilianPhone, normalizeBrazilianPhone } from '@/features/barbershops/api';
 import { supabase } from '@/shared/lib/supabase';
 import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
@@ -12,7 +12,7 @@ import { TextField } from '@/shared/ui/TextField';
 import { FullPageMessage } from '@/shared/ui/Screen';
 
 const schema = z.object({
-  phone: z.string().trim().min(10, 'Informe o telefone com DDD.').max(25),
+  phone: z.string().trim().min(10, 'Informe o telefone com DDD.').max(25).refine(isValidBrazilianPhone, 'Informe um telefone brasileiro válido com DDD.'),
   postalCode: z.string().trim().regex(/^\d{5}-?\d{3}$/, 'Informe um CEP válido.'),
   street: z.string().trim().min(2, 'Informe a rua ou avenida.').max(180),
   streetNumber: z.string().trim().min(1, 'Informe o número.').max(30),
@@ -21,7 +21,7 @@ const schema = z.object({
   city: z.string().trim().min(2, 'Informe a cidade.').max(100),
   state: z.string().trim().length(2, 'Use a sigla do estado.'),
   instagramUrl: z.string().trim().max(300).optional().or(z.literal(''))
-    .refine((value) => !value || /^https:\/\/(www\.)?instagram\.com\/[A-Za-z0-9._/]+\/?$/i.test(value), 'Informe um link válido do Instagram.'),
+    .refine((value) => !value || /^https:\/\/(www\.)?instagram\.com\/[A-Za-z0-9._]+\/?$/i.test(value), 'Informe um link válido do Instagram.'),
 });
 type Values = z.infer<typeof schema>;
 
@@ -99,7 +99,7 @@ export function ProfilePage() {
         state,
         address,
         instagram_url: values.instagramUrl?.trim() || null,
-      }).eq('id', shopId);
+      }).eq('id', shopId).select('id').single();
       if (error) throw error;
     },
     onSuccess: async () => {
