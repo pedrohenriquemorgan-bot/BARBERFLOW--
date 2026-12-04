@@ -100,6 +100,7 @@ begin
      or (
        v_instagram is not null
        and v_instagram !~ '^https://(www[.])?instagram[.]com/[A-Za-z0-9._]+/?\Z'
+     ) then
     raise exception 'invalid_barbershop_contact_profile' using errcode = '23514';
   end if;
 
