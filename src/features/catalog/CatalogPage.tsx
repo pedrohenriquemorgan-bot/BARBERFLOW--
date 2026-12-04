@@ -10,7 +10,7 @@ import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
 import { FullPageMessage } from '@/shared/ui/Screen';
 
-const input = 'block min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:bg-white focus:ring-4 focus:ring-violet-500/10';
+const input = 'block min-h-11 w-full rounded-xl border border-[#3a3c3d] bg-[#252728] px-3 text-sm text-[#f2f0eb] outline-none transition placeholder:text-[#85817a] focus:border-[#c58a5a] focus:bg-[#1c1d1e] focus:ring-4 focus:ring-[#c58a5a]/15';
 const WEEKDAYS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 
 const serviceSchema = z.object({
@@ -22,9 +22,9 @@ const whSchema = z.object({ id: z.string().uuid(), weekday: z.number(), start_ti
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+    <section className="rounded-2xl border border-[#3a3c3d] bg-[#1c1d1e] p-5 shadow-sm sm:p-6">
       <div className="mb-5 flex items-center justify-between gap-3">
-        <h2 className="text-base font-semibold tracking-tight text-slate-900">{title}</h2>
+        <h2 className="text-base font-semibold tracking-tight text-[#f2f0eb]">{title}</h2>
       </div>
       {children}
     </section>
@@ -39,10 +39,10 @@ export function CatalogPage() {
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6">
       <header className="space-y-2">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-violet-600">Configurações</p>
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#d6a77e]">Configurações</p>
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Catálogo e expediente</h1>
-          <p className="mt-1 text-sm text-slate-500">Gerencie serviços, profissionais e horários da sua barbearia.</p>
+          <h1 className="text-2xl font-bold tracking-tight text-[#f2f0eb] sm:text-3xl">Catálogo e expediente</h1>
+          <p className="mt-1 text-sm text-[#918d85]">Gerencie serviços, profissionais e horários da sua barbearia.</p>
         </div>
       </header>
       <ServicesSection shopId={shopId} />
@@ -91,13 +91,13 @@ function ServicesSection({ shopId }: { shopId: string }) {
       </form>
       <ul className="space-y-2">
         {list.data?.map((s) => (
-          <li key={s.id} className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
+          <li key={s.id} className="flex items-center justify-between gap-2 rounded-xl border border-[#3a3c3d] bg-[#252728] p-4 text-sm">
             <span>{s.name} · {brl(s.default_price)} · {s.default_duration_minutes} min{s.active ? '' : ' (inativo)'}</span>
             <Button variant="secondary" onClick={() => toggle.mutate(s)}>{s.active ? 'Desativar' : 'Ativar'}</Button>
           </li>
         ))}
       </ul>
-      {list.data?.length === 0 ? <p className="text-sm text-slate-600">Nenhum serviço cadastrado.</p> : null}
+      {list.data?.length === 0 ? <p className="text-sm text-[#aaa69e]">Nenhum serviço cadastrado.</p> : null}
     </Section>
   );
 }
@@ -154,7 +154,7 @@ function ProfessionalsSection({ shopId, membershipId }: { shopId: string; member
       ) : null}
       <ul className="space-y-2">
         {list.data?.map((p) => (
-          <li key={p.id} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <li key={p.id} className="rounded-xl border border-[#3a3c3d] bg-[#252728] p-4">
             <div className="flex items-center justify-between gap-2 text-sm">
               <span>{p.display_name}{p.active ? '' : ' (inativo)'}</span>
               <span className="flex gap-2">
@@ -264,11 +264,11 @@ function ProfessionalDetail({ shopId, professionalId, slotMode }: { shopId: stri
   const err = addPs.error ?? togglePs.error ?? addWh.error ?? toggleWh.error ?? slotModeMutation.error;
 
   return (
-    <div className="mt-4 space-y-6 border-t border-slate-200 pt-5">
+    <div className="mt-4 space-y-6 border-t border-[#3a3c3d] pt-5">
       {err ? <Alert>{describeError(err)}</Alert> : null}
-      <div className="space-y-3 rounded-xl bg-slate-50 p-4">
-        <h3 className="text-sm font-semibold text-slate-900">Frequência dos horários</h3>
-        <p className="text-sm text-slate-600">
+      <div className="space-y-3 rounded-xl bg-[#252728] p-4">
+        <h3 className="text-sm font-semibold text-[#f2f0eb]">Frequência dos horários</h3>
+        <p className="text-sm text-[#aaa69e]">
           Padrão: horários a cada 1 hora. Flexível: horários conforme a duração de cada serviço.
         </p>
         <select
@@ -318,9 +318,9 @@ function ProfessionalDetail({ shopId, professionalId, slotMode }: { shopId: stri
             </li>
           ))}
         </ul>
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <h4 className="text-sm font-semibold text-slate-900">Definir expediente e pausa</h4>
-          <p className="mt-1 text-xs leading-5 text-slate-500">
+        <div className="rounded-xl border border-[#3a3c3d] bg-[#1c1d1e] p-4">
+          <h4 className="text-sm font-semibold text-[#f2f0eb]">Definir expediente e pausa</h4>
+          <p className="mt-1 text-xs leading-5 text-[#918d85]">
             Informe o horário de trabalho. A pausa é opcional; quando preenchida, o sistema divide o expediente em dois períodos de atendimento.
           </p>
           <form className="mt-3 grid grid-cols-2 gap-2" onSubmit={(e) => {
@@ -337,22 +337,22 @@ function ProfessionalDetail({ shopId, professionalId, slotMode }: { shopId: stri
             }
             addWh.mutate();
           }}>
-            <label className="col-span-2 text-xs font-medium text-slate-600" htmlFor={`weekday-${professionalId}`}>Dia da semana</label>
+            <label className="col-span-2 text-xs font-medium text-[#aaa69e]" htmlFor={`weekday-${professionalId}`}>Dia da semana</label>
             <select id={`weekday-${professionalId}`} aria-label="Dia da semana" className={`${input} col-span-2`} value={weekday} onChange={(e) => setWeekday(e.target.value)}>
               {WEEKDAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}
             </select>
-            <label className="text-xs font-medium text-slate-600" htmlFor={`work-start-${professionalId}`}>Início do expediente</label>
-            <label className="text-xs font-medium text-slate-600" htmlFor={`work-end-${professionalId}`}>Fim do expediente</label>
+            <label className="text-xs font-medium text-[#aaa69e]" htmlFor={`work-start-${professionalId}`}>Início do expediente</label>
+            <label className="text-xs font-medium text-[#aaa69e]" htmlFor={`work-end-${professionalId}`}>Fim do expediente</label>
             <input id={`work-start-${professionalId}`} aria-label="Início do expediente" type="time" className={input} value={workStart} onChange={(e) => setWorkStart(e.target.value)} required />
             <input id={`work-end-${professionalId}`} aria-label="Fim do expediente" type="time" className={input} value={workEnd} onChange={(e) => setWorkEnd(e.target.value)} required />
-            <label className="text-xs font-medium text-slate-600" htmlFor={`break-start-${professionalId}`}>Início da pausa (opcional)</label>
-            <label className="text-xs font-medium text-slate-600" htmlFor={`break-end-${professionalId}`}>Fim da pausa (opcional)</label>
+            <label className="text-xs font-medium text-[#aaa69e]" htmlFor={`break-start-${professionalId}`}>Início da pausa (opcional)</label>
+            <label className="text-xs font-medium text-[#aaa69e]" htmlFor={`break-end-${professionalId}`}>Fim da pausa (opcional)</label>
             <input id={`break-start-${professionalId}`} aria-label="Início da pausa" type="time" className={input} value={breakStart} onChange={(e) => setBreakStart(e.target.value)} />
             <input id={`break-end-${professionalId}`} aria-label="Fim da pausa" type="time" className={input} value={breakEnd} onChange={(e) => setBreakEnd(e.target.value)} />
             {hoursValidationError ? <p className="col-span-2 text-xs text-red-600" role="alert">{hoursValidationError}</p> : null}
             <Button type="submit" className="col-span-2" loading={addWh.isPending}>Salvar expediente do dia</Button>
           </form>
-          <p className="mt-2 text-xs leading-5 text-slate-500">
+          <p className="mt-2 text-xs leading-5 text-[#918d85]">
             Se já houver horários ativos neste dia, desative os intervalos antigos antes de cadastrar o novo expediente para evitar sobreposição.
           </p>
         </div>
