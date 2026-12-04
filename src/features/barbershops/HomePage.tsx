@@ -93,8 +93,8 @@ function describeAccess(access: SubscriptionAccess | null): { text: string; oper
   if (!access) return { text: 'Sem assinatura. O acesso operacional está bloqueado.', operational: false };
   if (access.status === 'trialing') {
     return access.operational
-      ? { text: `Teste gratuito até ${fmt(access.trial_ends_at)}.`, operational: true }
-      : { text: 'Teste gratuito encerrado. O painel operacional está bloqueado até a contratação.', operational: false };
+      ? { text: `Período de avaliação anterior até ${fmt(access.trial_ends_at)}.`, operational: true }
+      : { text: 'Período de avaliação anterior encerrado. O painel operacional está bloqueado até a contratação.', operational: false };
   }
   if (access.status === 'active') {
     return access.operational
