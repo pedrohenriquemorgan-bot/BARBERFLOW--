@@ -10,7 +10,7 @@ import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
 import { FullPageMessage } from '@/shared/ui/Screen';
 
-const input = 'block min-h-12 w-full rounded-xl border border-slate-300 bg-slate-50 px-4 text-base text-slate-100 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20';
+const input = 'block min-h-12 w-full rounded-xl border border-slate-300 bg-slate-50 px-4 text-base text-slate-900 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20';
 const reportSchema = z.array(z.object({ income_total: z.number(), refunds_total: z.number(), expenses_total: z.number(), result: z.number() }));
 const unsettledSchema = z.array(z.object({
   appointment_id: z.string().uuid(), starts_at: z.string(), customer_name: z.string(), price: z.number(), paid: z.number(), balance: z.number(), same_day_passed: z.boolean(),
@@ -81,11 +81,11 @@ export function FinancePage() {
       <header className="flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-violet-300">Controle financeiro</p>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-100 sm:text-3xl">Financeiro</h1>
-          <p className="mt-1 text-sm text-slate-400">Acompanhe entradas, despesas e valores pendentes.</p>
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Financeiro</h1>
+          <p className="mt-1 text-sm text-slate-600">Acompanhe entradas, despesas e valores pendentes.</p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-slate-300">Mês atual</span>
+          <span className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-slate-700">Mês atual</span>
           <Link to="/" className="rounded-xl border border-violet-400/30 bg-violet-500/10 px-3 py-2 text-sm font-semibold text-violet-200 transition hover:bg-violet-500/20">Voltar ao painel</Link>
         </div>
       </header>
@@ -94,17 +94,17 @@ export function FinancePage() {
 
       <section aria-labelledby="resumo">
         <div className="mb-4 flex items-center justify-between">
-          <div><h2 id="resumo" className="text-lg font-semibold text-slate-100">Resumo do período</h2><p className="text-sm text-slate-500">Visão consolidada deste mês</p></div>
+          <div><h2 id="resumo" className="text-lg font-semibold text-slate-900">Resumo do período</h2><p className="text-sm text-slate-500">Visão consolidada deste mês</p></div>
           {report.isLoading ? <span className="text-xs text-slate-500">Atualizando…</span> : null}
         </div>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {metrics.map((m) => (
             <article key={m.label} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-lg shadow-black/10">
               <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-slate-400">{m.label}</p>
+                <p className="text-sm font-medium text-slate-600">{m.label}</p>
                 <span className={`flex h-9 w-9 items-center justify-center rounded-xl bg-white/5 text-lg ${m.accent}`}>{m.icon}</span>
               </div>
-              <p className="mt-4 text-2xl font-bold tracking-tight text-slate-100">{m.value}</p>
+              <p className="mt-4 text-2xl font-bold tracking-tight text-slate-900">{m.value}</p>
               <p className="mt-1 text-xs text-slate-500">{m.detail}</p>
             </article>
           ))}
@@ -114,19 +114,20 @@ export function FinancePage() {
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-lg shadow-black/10 sm:p-6" aria-labelledby="abertos">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <div><h2 id="abertos" className="text-lg font-semibold text-slate-100">Valores a receber</h2><p className="text-sm text-slate-500">Atendimentos concluídos com saldo pendente</p></div>
+          <div><h2 id="abertos" className="text-lg font-semibold text-slate-900">Valores a receber</h2><p className="text-sm text-slate-500">Atendimentos concluídos com saldo pendente</p></div>
           <span className="rounded-full bg-violet-500/15 px-3 py-1 text-xs font-semibold text-violet-200">{unsettled.data?.length ?? 0} pendentes</span>
         </div>
         {unsettled.isLoading ? <p className="text-sm text-slate-500">Carregando atendimentos…</p> : null}
+        {unsettled.isError ? <div className="mb-3"><Alert>Não foi possível carregar os valores pendentes.</Alert></div> : null}
         {unsettled.data?.length === 0 ? <p className="rounded-xl border border-dashed border-slate-200 p-5 text-center text-sm text-slate-500">Nenhum saldo em aberto.</p> : null}
         <ul className="space-y-3">
           {unsettled.data?.map((u) => (
             <li key={u.appointment_id} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="font-semibold text-slate-100">{u.customer_name}</p>
+                  <p className="font-semibold text-slate-900">{u.customer_name}</p>
                   <p className="mt-1 text-xs text-slate-500">{formatDateTime(u.starts_at, tz)}</p>
-                  <p className="mt-2 text-sm text-slate-400">Total {brl(u.price)} · recebido {brl(u.paid)} · <strong className="text-amber-200">falta {brl(u.balance)}</strong>{u.same_day_passed ? ' · prazo do dia encerrado' : ''}</p>
+                  <p className="mt-2 text-sm text-slate-600">Total {brl(u.price)} · recebido {brl(u.paid)} · <strong className="text-amber-200">falta {brl(u.balance)}</strong>{u.same_day_passed ? ' · prazo do dia encerrado' : ''}</p>
                 </div>
                 <Button variant="secondary" onClick={() => { setPayFor({ id: u.appointment_id, key: crypto.randomUUID() }); setAmount(String(u.balance).replace('.', ',')); }}>Registrar pagamento</Button>
               </div>
@@ -148,30 +149,31 @@ export function FinancePage() {
 
       <section className="grid gap-5 xl:grid-cols-[0.85fr_1.15fr]">
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-lg shadow-black/10 sm:p-6">
-          <div className="mb-5"><h2 className="text-lg font-semibold text-slate-100">Registrar despesa</h2><p className="text-sm text-slate-500">Adicione um custo da barbearia.</p></div>
+          <div className="mb-5"><h2 className="text-lg font-semibold text-slate-900">Registrar despesa</h2><p className="text-sm text-slate-500">Adicione um custo da barbearia.</p></div>
           <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); addExpense.mutate(); }}>
-            <label className="block space-y-1.5"><span className="text-sm font-medium text-slate-300">Categoria</span><input aria-label="Categoria" placeholder="Ex.: produtos, aluguel" className={input} value={category} onChange={(e) => setCategory(e.target.value)} /></label>
+            <label className="block space-y-1.5"><span className="text-sm font-medium text-slate-700">Categoria</span><input aria-label="Categoria" placeholder="Ex.: produtos, aluguel" className={input} value={category} onChange={(e) => setCategory(e.target.value)} /></label>
             <div className="grid grid-cols-2 gap-3">
-              <label className="block space-y-1.5"><span className="text-sm font-medium text-slate-300">Valor</span><input aria-label="Valor" placeholder="R$ 0,00" inputMode="decimal" className={input} value={expAmount} onChange={(e) => setExpAmount(e.target.value)} /></label>
-              <label className="block space-y-1.5"><span className="text-sm font-medium text-slate-300">Data</span><input aria-label="Data" type="date" className={input} value={expDate} onChange={(e) => setExpDate(e.target.value)} /></label>
+              <label className="block space-y-1.5"><span className="text-sm font-medium text-slate-700">Valor</span><input aria-label="Valor" placeholder="R$ 0,00" inputMode="decimal" className={input} value={expAmount} onChange={(e) => setExpAmount(e.target.value)} /></label>
+              <label className="block space-y-1.5"><span className="text-sm font-medium text-slate-700">Data</span><input aria-label="Data" type="date" className={input} value={expDate} onChange={(e) => setExpDate(e.target.value)} /></label>
             </div>
             <Button type="submit" className="w-full" loading={addExpense.isPending} disabled={category.trim().length < 2 || !expAmount}>Registrar despesa</Button>
           </form>
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-lg shadow-black/10 sm:p-6">
-          <div className="mb-5"><h2 className="text-lg font-semibold text-slate-100">Últimas despesas</h2><p className="text-sm text-slate-500">Histórico dos lançamentos recentes</p></div>
+          <div className="mb-5"><h2 className="text-lg font-semibold text-slate-900">Últimas despesas</h2><p className="text-sm text-slate-500">Histórico dos lançamentos recentes</p></div>
           {expenses.isLoading ? <p className="text-sm text-slate-500">Carregando despesas…</p> : null}
           {expenses.data?.length === 0 ? <p className="rounded-xl border border-dashed border-slate-200 p-5 text-center text-sm text-slate-500">Nenhuma despesa registrada.</p> : null}
           <ul className="divide-y divide-slate-200">
             {expenses.data?.map((x) => (
               <li key={x.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
-                <div className="min-w-0"><p className="truncate text-sm font-medium text-slate-200">{x.category}</p><p className="mt-1 text-xs text-slate-500">{new Date(`${x.expense_date}T12:00:00`).toLocaleDateString('pt-BR')}{x.status === 'voided' ? ' · Anulada' : ''}</p></div>
-                <p className="shrink-0 text-sm font-semibold text-slate-100">{brl(x.amount)}</p>
+                <div className="min-w-0"><p className="truncate text-sm font-medium text-slate-800">{x.category}</p><p className="mt-1 text-xs text-slate-500">{new Date(`${x.expense_date}T12:00:00`).toLocaleDateString('pt-BR')}{x.status === 'voided' ? ' · Anulada' : ''}</p></div>
+                <p className="shrink-0 text-sm font-semibold text-slate-900">{brl(x.amount)}</p>
               </li>
             ))}
           </ul>
           {expenses.isError ? <div className="mt-3"><Alert>Não foi possível carregar as despesas.</Alert></div> : null}
+          {methods.isError ? <div className="mt-3"><Alert>Não foi possível carregar as formas de pagamento.</Alert></div> : null}
         </div>
       </section>
     </div>
