@@ -19,12 +19,12 @@ export function AppLayout() {
   const items = navigation.filter((item) => !item.owner || isOwner);
   const linkClass = (isActive: boolean) =>
     `flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-all duration-200 ${
-      isActive ? 'bg-violet-600 text-white shadow-lg shadow-violet-950/30' : 'text-slate-400 hover:bg-white/5 hover:text-white'
+      isActive ? 'bg-[#a96f43] text-white shadow-lg shadow-black/30' : 'text-slate-400 hover:bg-white/5 hover:text-white'
     }`;
 
   return (
-    <div className="min-h-screen bg-[#11101b] text-slate-100">
-      <aside className={`fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-white/10 bg-[#171521] text-white transition-all duration-200 lg:flex ${collapsed ? 'w-20' : 'w-64'}`}>
+    <div className="min-h-screen bg-[#101112] text-slate-100">
+      <aside className={`fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-white/10 bg-[#191b1c] text-white transition-all duration-200 lg:flex ${collapsed ? 'w-20' : 'w-64'}`}>
         <div className="flex h-20 items-center border-b border-white/10 px-5">
           <Link to="/" className="mx-auto block"><BrandLogo compact={collapsed} size="md" /></Link>
         </div>
@@ -46,22 +46,22 @@ export function AppLayout() {
         </div>
       </aside>
       <div className={`min-h-screen transition-all duration-200 ${collapsed ? 'lg:pl-20' : 'lg:pl-64'}`}>
-        <header className="sticky top-0 z-20 flex h-20 items-center justify-between border-b border-white/10 bg-[#171521]/90 px-4 backdrop-blur-xl sm:px-8">
+        <header className="sticky top-0 z-20 flex h-20 items-center justify-between border-b border-white/10 bg-[#191b1c]/90 px-4 backdrop-blur-xl sm:px-8">
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-slate-100">{active?.barbershop.name ?? 'BarberFlow'}</p>
             <p className="hidden text-xs text-slate-500 sm:block">Gestão inteligente para sua barbearia</p>
           </div>
           <div className="flex items-center gap-3">
             <div className="hidden text-right sm:block"><p className="max-w-48 truncate text-sm font-medium text-slate-200">{user?.email}</p><p className="text-xs text-slate-500">{isOwner ? 'Proprietário' : 'Profissional'}</p></div>
-            <button type="button" onClick={() => void signOut()} className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-medium text-slate-300 transition hover:border-violet-400/40 hover:bg-violet-500/10 hover:text-white">Sair</button>
+            <button type="button" onClick={() => void signOut()} className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-medium text-slate-300 transition hover:border-[#a96f43]/40 hover:bg-[#a96f43]/10 hover:text-white">Sair</button>
           </div>
         </header>
         <main className="mx-auto w-full max-w-[1440px] px-4 py-6 pb-28 sm:px-8 lg:py-8 lg:pb-8"><Outlet /></main>
       </div>
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#171521]/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#191b1c]/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden">
         <div className="mx-auto flex max-w-lg items-center justify-around">
           {items.map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.to === '/'} className={({ isActive }) => `flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl px-1 py-2 text-xs font-medium transition ${isActive ? 'bg-violet-500/15 text-violet-300' : 'text-slate-500'}`}>
+            <NavLink key={item.to} to={item.to} end={item.to === '/'} className={({ isActive }) => `flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl px-1 py-2 text-xs font-medium transition ${isActive ? 'bg-[#a96f43]/15 text-[#e0b58f]' : 'text-slate-500'}`}>
               <span className="text-xl">{item.icon}</span><span className="truncate">{item.label}</span>
             </NavLink>
           ))}
