@@ -55,6 +55,9 @@ export function BookingPage() {
   if (shop.isError || !shop.data) return <FullPageMessage>Barbearia não encontrada ou indisponível.</FullPageMessage>;
 
   const data = shop.data;
+  const mapQuery = data.barbershop.latitude != null && data.barbershop.longitude != null
+    ? `${data.barbershop.latitude},${data.barbershop.longitude}`
+    : data.barbershop.address ?? '';
   const selectedDateLabel = date ? new Date(date + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' }) : '';
   const step = !professionalId ? 1 : !serviceId ? 2 : !date || !startsAt ? 3 : 4;
 
@@ -109,7 +112,7 @@ export function BookingPage() {
                 <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-slate-400">
                   <span className="flex items-center gap-2"><span className="text-violet-300">⌖</span>{data.barbershop.address}</span>
                   <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(data.barbershop.address)}`}
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`}
                     target="_blank"
                     rel="noreferrer"
                     className="font-semibold text-violet-300 underline underline-offset-4 hover:text-violet-200"
