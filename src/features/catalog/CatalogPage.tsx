@@ -176,8 +176,11 @@ function ProfessionalDetail({ shopId, professionalId, slotMode }: { shopId: stri
   const [price, setPrice] = useState('');
   const [duration, setDuration] = useState('');
   const [weekday, setWeekday] = useState('1');
-  const [start, setStart] = useState('09:00');
-  const [end, setEnd] = useState('18:00');
+  const [workStart, setWorkStart] = useState('09:00');
+  const [workEnd, setWorkEnd] = useState('18:00');
+  const [breakStart, setBreakStart] = useState('');
+  const [breakEnd, setBreakEnd] = useState('');
+  const [hoursValidationError, setHoursValidationError] = useState('');
 
   const services = useQuery({
     queryKey: ['services', shopId],
@@ -217,10 +220,30 @@ function ProfessionalDetail({ shopId, professionalId, slotMode }: { shopId: stri
   });
   const addWh = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from('working_hours').insert({ barbershop_id: shopId, professional_id: professionalId, weekday: Number(weekday), start_time: start, end_time: end });
+      const entries = [{
+        barbershop_id: shopId,
+        professional_id: professionalId,
+        weekday: Number(weekday),
+        start_time: workStart,
+        end_time: breakStart || workEnd,
+      }];
+      if (breakStart && breakEnd) {
+        entries.push({
+          barbershop_id: shopId,
+          professional_id: professionalId,
+          weekday: Number(weekday),
+          start_time: breakEnd,
+          end_time: workEnd,
+        });
+      }
+      const { error } = await supabase.from('working_hours').insert(entries);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['wh', professionalId] }),
+    onSuccess: async () => {
+      setBreakStart('');
+      setBreakEnd('');
+      await qc.invalidateQueries({ queryKey: ['wh', professionalId] });
+    },
   });
   const toggleWh = useMutation({
     mutationFn: async (r: { id: string; active: boolean }) => { const { error } = await supabase.from('working_hours').update({ active: !r.active }).eq('id', r.id); if (error) throw error; },
@@ -295,14 +318,44 @@ function ProfessionalDetail({ shopId, professionalId, slotMode }: { shopId: stri
             </li>
           ))}
         </ul>
-        <form className="grid grid-cols-3 gap-2" onSubmit={(e) => { e.preventDefault(); addWh.mutate(); }}>
-          <select aria-label="Dia da semana" className={input} value={weekday} onChange={(e) => setWeekday(e.target.value)}>
-            {WEEKDAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}
-          </select>
-          <input aria-label="Início" type="time" className={input} value={start} onChange={(e) => setStart(e.target.value)} />
-          <input aria-label="Fim" type="time" className={input} value={end} onChange={(e) => setEnd(e.target.value)} />
-          <Button type="submit" className="col-span-3" loading={addWh.isPending}>Adicionar intervalo</Button>
-        </form>
+        <div className="rounded-xl border border-slate-200 bg-white p-4">
+          <h4 className="text-sm font-semibold text-slate-900">Definir expediente e pausa</h4>
+          <p className="mt-1 text-xs leading-5 text-slate-500">
+            Informe o horário de trabalho. A pausa é opcional; quando preenchida, o sistema divide o expediente em dois períodos de atendimento.
+          </p>
+          <form className="mt-3 grid grid-cols-2 gap-2" onSubmit={(e) => {
+            e.preventDefault();
+            setHoursValidationError('');
+            const hasBreak = Boolean(breakStart || breakEnd);
+            if (hasBreak && (!breakStart || !breakEnd || !(workStart < breakStart && breakStart < breakEnd && breakEnd < workEnd))) {
+              setHoursValidationError('A pausa precisa ter início e fim, ficar dentro do expediente e ter duração maior que zero.');
+              return;
+            }
+            if (!(workStart < workEnd)) {
+              setHoursValidationError('O fim do expediente precisa ser depois do início.');
+              return;
+            }
+            addWh.mutate();
+          }}>
+            <label className="col-span-2 text-xs font-medium text-slate-600" htmlFor={`weekday-${professionalId}`}>Dia da semana</label>
+            <select id={`weekday-${professionalId}`} aria-label="Dia da semana" className={`${input} col-span-2`} value={weekday} onChange={(e) => setWeekday(e.target.value)}>
+              {WEEKDAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}
+            </select>
+            <label className="text-xs font-medium text-slate-600" htmlFor={`work-start-${professionalId}`}>Início do expediente</label>
+            <label className="text-xs font-medium text-slate-600" htmlFor={`work-end-${professionalId}`}>Fim do expediente</label>
+            <input id={`work-start-${professionalId}`} aria-label="Início do expediente" type="time" className={input} value={workStart} onChange={(e) => setWorkStart(e.target.value)} required />
+            <input id={`work-end-${professionalId}`} aria-label="Fim do expediente" type="time" className={input} value={workEnd} onChange={(e) => setWorkEnd(e.target.value)} required />
+            <label className="text-xs font-medium text-slate-600" htmlFor={`break-start-${professionalId}`}>Início da pausa (opcional)</label>
+            <label className="text-xs font-medium text-slate-600" htmlFor={`break-end-${professionalId}`}>Fim da pausa (opcional)</label>
+            <input id={`break-start-${professionalId}`} aria-label="Início da pausa" type="time" className={input} value={breakStart} onChange={(e) => setBreakStart(e.target.value)} />
+            <input id={`break-end-${professionalId}`} aria-label="Fim da pausa" type="time" className={input} value={breakEnd} onChange={(e) => setBreakEnd(e.target.value)} />
+            {hoursValidationError ? <p className="col-span-2 text-xs text-red-600" role="alert">{hoursValidationError}</p> : null}
+            <Button type="submit" className="col-span-2" loading={addWh.isPending}>Salvar expediente do dia</Button>
+          </form>
+          <p className="mt-2 text-xs leading-5 text-slate-500">
+            Se já houver horários ativos neste dia, desative os intervalos antigos antes de cadastrar o novo expediente para evitar sobreposição.
+          </p>
+        </div>
       </div>
     </div>
   );
