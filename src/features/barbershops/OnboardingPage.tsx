@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
-import { createBarbershop, describeCreateBarbershopError } from '@/features/barbershops/api';
+import { createBarbershop, describeCreateBarbershopError, isValidBrazilianPhone } from '@/features/barbershops/api';
 import { useBarbershops } from '@/features/barbershops/BarbershopContext';
 import { SLUG_REGEX, slugify } from '@/shared/lib/slug';
 import { Alert } from '@/shared/ui/Alert';
@@ -16,7 +16,7 @@ const schema = z.object({
   name: z.string().trim().min(2, 'Informe o nome da barbearia.').max(120),
   slug: z.string().trim().min(3, 'Mínimo de 3 caracteres.').max(60)
     .regex(SLUG_REGEX, 'Use letras minúsculas, números e hífens.'),
-  phone: z.string().trim().min(10, 'Informe o telefone com DDD.').max(25),
+  phone: z.string().trim().min(10, 'Informe o telefone com DDD.').max(25).refine(isValidBrazilianPhone, 'Informe um telefone brasileiro válido com DDD.'),
   postalCode: z.string().trim().regex(/^\d{5}-?\d{3}$/, 'Informe um CEP válido.'),
   street: z.string().trim().min(2, 'Informe a rua ou avenida.').max(180),
   streetNumber: z.string().trim().min(1, 'Informe o número.').max(30),
@@ -25,7 +25,7 @@ const schema = z.object({
   city: z.string().trim().min(2, 'Informe a cidade.').max(100),
   state: z.string().trim().length(2, 'Use a sigla do estado, por exemplo SP.'),
   instagramUrl: z.string().trim().max(300).optional().or(z.literal(''))
-    .refine((value) => !value || /^https:\/\/(www\.)?instagram\.com\/[A-Za-z0-9._/]+\/?$/i.test(value), 'Informe um link válido do Instagram.'),
+    .refine((value) => !value || /^https:\/\/(www\.)?instagram\.com\/[A-Za-z0-9._]+\/?$/i.test(value), 'Informe um link válido do Instagram.'),
 });
 type Values = z.infer<typeof schema>;
 
