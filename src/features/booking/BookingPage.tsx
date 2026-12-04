@@ -48,7 +48,7 @@ export function BookingPage() {
       ...(captcha ? { captchaToken: captcha } : {}),
     }),
   });
-  const minDate = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const minDate = useMemo(() => new Intl.DateTimeFormat('sv-SE', { timeZone: tz }).format(new Date()), [tz]);
   const canSubmit = Boolean(startsAt && name.trim().length >= 2 && phone.trim().length >= 8 && (!env.VITE_TURNSTILE_SITE_KEY || captcha));
 
   if (shop.isLoading) return <FullPageMessage>Carregando página da barbearia…</FullPageMessage>;
