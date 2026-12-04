@@ -20,6 +20,7 @@ alter table public.barbershops
     and postal_code ~ '^[0-9]{8}$'
     and street is not null and char_length(btrim(street)) between 2 and 180
     and street_number is not null and char_length(btrim(street_number)) between 1 and 30
+    and (address_complement is null or char_length(address_complement) <= 100)
     and neighborhood is not null and char_length(btrim(neighborhood)) between 2 and 100
     and city is not null and char_length(btrim(city)) between 2 and 100
     and state ~ '^[A-Z]{2}$'
@@ -79,6 +80,7 @@ begin
      or v_postal !~ '^[0-9]{8}$'
      or char_length(btrim(coalesce(p_street, ''))) not between 2 and 180
      or char_length(btrim(coalesce(p_street_number, ''))) not between 1 and 30
+     or char_length(coalesce(p_address_complement, '')) > 100
      or char_length(btrim(coalesce(p_neighborhood, ''))) not between 2 and 100
      or char_length(btrim(coalesce(p_city, ''))) not between 2 and 100
      or v_state !~ '^[A-Z]{2}$'
@@ -93,6 +95,10 @@ begin
     concat_ws(' - ', btrim(p_city), v_state),
     v_postal
   );
+
+  if char_length(v_address) > 500 then
+    raise exception 'invalid_barbershop_contact_profile' using errcode = '23514';
+  end if;
 
   begin
     insert into public.barbershops (
