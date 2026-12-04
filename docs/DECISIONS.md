@@ -136,6 +136,16 @@ As decisões abaixo foram aprovadas pelo proprietário do produto. **O registro 
 - O proprietário precisará informar e manter o endereço da barbearia; a busca por distância poderá exigir coordenadas geográficas armazenadas para o endereço.
 - **Ainda pendente para detalhamento técnico:** campos de endereço/coordenadas, política de visibilidade e consentimento de localização, ordenação/paginação dos resultados e critérios de qualidade dos perfis.
 
+### Cadastro e contato público da barbearia
+
+- O endereço físico será **obrigatório** no cadastro da barbearia.
+- O formulário deverá coletar, no mínimo: CEP, logradouro, número, complemento (opcional), bairro, cidade e estado/UF. O país será Brasil por padrão no lançamento, mantendo o modelo preparado para expansão.
+- O endereço será exibido no perfil público e servirá de base para a busca por localização/proximidade. Quando tecnicamente viável, o sistema deverá obter e armazenar latitude/longitude por geocodificação do endereço; não solicitar a localização do dispositivo do proprietário como substituto do endereço comercial.
+- O telefone de contato da barbearia será **obrigatório**, com DDD e validação/normalização para E.164. Ele será exibido no perfil público como opção de contato.
+- O link do Instagram será **opcional**. Quando informado, deverá ser validado/normalizado e exibido como link no perfil público.
+- Esses dados deverão poder ser editados pelo proprietário depois do cadastro. A ausência de Instagram não poderá impedir o cadastro nem a publicação do perfil.
+- O telefone de contato da barbearia é um dado comercial público e deverá permanecer distinto dos telefones pessoais dos profissionais e dos clientes.
+
 ### Separação entre decisões e implementação
 
 - A interface pública de descoberta, a nova rota `/app), o checkout Asaas, os webhooks e a ativação/bloqueio comercial ainda precisam ser implementados e testados.
