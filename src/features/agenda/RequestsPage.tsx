@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { supabase } from '@/shared/lib/supabase';
@@ -75,6 +75,9 @@ export function RequestsPage() {
   const tz = active?.barbershop.timezone ?? 'America/Sao_Paulo';
   const [mode, setMode] = useState<ViewMode>('week');
   const [selectedDate, setSelectedDate] = useState(() => dateKey(new Date(), tz));
+  useEffect(() => {
+    setSelectedDate(dateKey(new Date(), tz));
+  }, [tz]);
   const [professionalFilter, setProfessionalFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('active');
   const [reasonFor, setReasonFor] = useState<{ id: string; kind: 'reject' | 'cancel' } | null>(null);
