@@ -125,7 +125,7 @@ export function ProfilePage() {
         <h1 className="text-2xl font-bold text-slate-900">Perfil público</h1>
         <p className="mt-1 text-sm text-slate-500">Atualize o endereço e as formas de contato que os clientes verão na sua página.</p>
       </header>
-      {saved ? <Alert tone="success">Perfil atualizado.</Alert> : null}
+      {saved ? <Alert tone="info">Perfil atualizado.</Alert> : null}
       {errorMessage ? <Alert>{errorMessage}</Alert> : null}
       <form onSubmit={handleSubmit((values) => { setSaved(false); update.mutate(values); })} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" noValidate>
         <h2 className="text-sm font-bold text-slate-900">Localização</h2>
