@@ -257,7 +257,7 @@ export function HomePage() {
       ) : null}
 
       <section className="rounded-2xl border border-violet-200 bg-white p-5 shadow-sm sm:p-6">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+        <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-slate-800">Página pública da barbearia</p>
             <p className="mt-1 text-sm text-slate-500">Compartilhe este endereço para seus clientes agendarem online.</p>
@@ -265,14 +265,36 @@ export function HomePage() {
               {publicUrl}
             </p>
             {linkFeedback ? <p className="mt-2 text-xs text-slate-600" role="status" aria-live="polite">{linkFeedback}</p> : null}
+            <div className="mt-4 flex flex-col gap-2 sm:max-w-xs">
+              <button type="button" onClick={() => void copyPublicLink()} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-violet-600 px-4 text-sm font-semibold text-white transition hover:bg-violet-700 focus:outline-none focus:ring-2 focus:ring-violet-400 focus:ring-offset-2">
+                Copiar link
+              </button>
+              <a href={publicPath} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-violet-400 focus:ring-offset-2">
+                Abrir página pública
+              </a>
+            </div>
           </div>
-          <div className="flex shrink-0 flex-col gap-2 sm:w-44">
-            <button type="button" onClick={() => void copyPublicLink()} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-violet-600 px-4 text-sm font-semibold text-white transition hover:bg-violet-700 focus:outline-none focus:ring-2 focus:ring-violet-400 focus:ring-offset-2">
-              Copiar link
-            </button>
-            <a href={publicPath} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-violet-400 focus:ring-offset-2">
-              Abrir página pública
+
+          <div className="flex shrink-0 flex-col items-center rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:w-52">
+            <p className="text-sm font-semibold text-slate-800">QR Code para compartilhar</p>
+            <img
+              src={`https://api.qrserver.com/v1/create-qr-code/?size=320x320&format=png&data=${encodeURIComponent(publicUrl)}`}
+              alt={`QR Code da página pública de ${active.barbershop.name}`}
+              width={180}
+              height={180}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              className="mt-3 h-44 w-44 rounded-lg bg-white object-contain"
+            />
+            <a
+              href={`https://api.qrserver.com/v1/create-qr-code/?size=640x640&format=png&data=${encodeURIComponent(publicUrl)}`}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-3 inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-violet-400 focus:ring-offset-2"
+            >
+              Abrir imagem para salvar
             </a>
+            <p className="mt-2 text-center text-xs leading-5 text-slate-500">A imagem é gerada por um serviço externo usando somente o link público.</p>
           </div>
         </div>
       </section>
