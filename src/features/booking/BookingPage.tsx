@@ -123,7 +123,7 @@ export function BookingPage() {
                   {data.barbershop.phone ? (
                     <>
                       <a
-                        href={`https://wa.me/${data.barbershop.phone.replace(/\\D/g, '')}`}
+                        href={`https://wa.me/${data.barbershop.phone.replace(/\D/g, '')}`}
                         target="_blank"
                         rel="noreferrer"
                         className="inline-flex min-h-10 items-center rounded-xl border border-emerald-400/20 bg-emerald-500/10 px-3 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/20"
