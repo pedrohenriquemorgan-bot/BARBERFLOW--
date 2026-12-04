@@ -1,7 +1,7 @@
 -- pgTAP: isolamento, privilégios e integridade da fundação (migrações 1 a 6).
 -- Rodar contra banco LOCAL/DEV descartável: `supabase test db`
 begin;
-select plan(16);
+select plan(18);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000000a1', 'a@example.test', '{"full_name":"Usuario A"}'),
@@ -20,6 +20,8 @@ select lives_ok($$ select public.create_barbershop('Barbearia Central', 'barbear
   '2. A cria barbearia');
 select is((select count(*) from public.barbershops), 1::bigint, '3. A vê a própria barbearia');
 select is((select count(*) from public.memberships where role = 'owner'), 1::bigint, '4. membership owner criado');
+select is((select phone from public.barbershops limit 1), '+5511999999999', '5. telefone comercial normalizado e salvo');
+select is((select address from public.barbershops limit 1), 'Praça da Sé, 100, Sé, São Paulo - SP, 01001000', '6. endereço completo montado e salvo');
 select throws_ok($$ select public.create_barbershop('Reservada', 'admin','+5511999999999', '01001000', 'Praça da Sé', '100', null, 'Sé', 'São Paulo', 'SP', null) $$, '23514', null,
   '5. slug reservado é rejeitado');
 select throws_ok($$ update public.barbershops set owner_id = '00000000-0000-0000-0000-0000000000b1' $$, '42501', null,
