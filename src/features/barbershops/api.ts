@@ -49,6 +49,10 @@ export function normalizeBrazilianPhone(value: string): string {
   return value.trim();
 }
 
+export function isValidBrazilianPhone(value: string): boolean {
+  return /^\+55[1-9]\d{9,10}$/.test(normalizeBrazilianPhone(value));
+}
+
 export async function createBarbershop(input: CreateBarbershopInput): Promise<string> {
   const { data, error } = await supabase.rpc('create_barbershop', {
     p_name: input.name.trim(),
