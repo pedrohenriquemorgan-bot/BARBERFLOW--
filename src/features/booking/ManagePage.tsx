@@ -79,8 +79,8 @@ export function ManagePage() {
 
             {a.can_cancel ? (
               <Button
-                variant="secondary"
-                className="w-full border-red-300/20 bg-red-500/10 text-red-200 hover:bg-red-500/20"
+                variant="primary"
+                className="w-full bg-red-600 text-white hover:bg-red-700"
                 loading={cancel.isPending}
                 onClick={() => { if (window.confirm('Deseja realmente cancelar esta reserva?')) cancel.mutate(); }}
               >
