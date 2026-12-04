@@ -107,7 +107,8 @@ function ProfessionalsSection({ shopId, membershipId }: { shopId: string; member
   const [selected, setSelected] = useState<string | null>(null);
   const [ownName, setOwnName] = useState('');
   const [email, setEmail] = useState('');
-  const [inviteLink, setInviteLink] = useState<string | null>(null);\n  const list = useQuery({
+  const [inviteLink, setInviteLink] = useState<string | null>(null);
+  const list = useQuery({
     queryKey: ['professionals', shopId],
     queryFn: async () => {
       const { data, error } = await supabase.from('professionals').select('id,display_name,active,membership_id,slot_mode').eq('barbershop_id', shopId).order('display_name');
