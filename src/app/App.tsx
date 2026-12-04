@@ -8,6 +8,7 @@ import { SignupPage } from '@/features/auth/SignupPage';
 import { BarbershopProvider } from '@/features/barbershops/BarbershopContext';
 import { HomePage } from '@/features/barbershops/HomePage';
 import { OnboardingPage } from '@/features/barbershops/OnboardingPage';
+import { ProfilePage } from '@/features/barbershops/ProfilePage';
 import { RequestsPage } from '@/features/agenda/RequestsPage';
 import { CatalogPage } from '@/features/catalog/CatalogPage';
 import { FinancePage } from '@/features/finance/FinancePage';
@@ -38,6 +39,7 @@ export function App() {
                 <Route element={<AppLayout />}>
                   <Route path="/" element={<HomePage />} />
                   <Route path="/onboarding" element={<OnboardingPage />} />
+                  <Route path="/perfil" element={<ProfilePage />} />
                   <Route path="/solicitacoes" element={<RequestsPage />} />
                   <Route path="/catalogo" element={<CatalogPage />} />
                   <Route path="/financeiro" element={<FinancePage />} />
