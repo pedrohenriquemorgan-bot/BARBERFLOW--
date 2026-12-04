@@ -34,6 +34,15 @@ export function OnboardingPage() {
   const queryClient = useQueryClient();
   const { options, setActive } = useBarbershops();
   const [error, setError] = useState<string | null>(null);
+  const alreadyOwnsBarbershop = options.some((option) => option.membership.role === 'owner');
+
+  if (alreadyOwnsBarbershop) {
+    return (
+      <CenteredCard title="Você já tem uma barbearia" subtitle="Cada conta pode criar uma barbearia. Para participar de outras, solicite um convite ao proprietário.">
+        <Link to="/" className="text-sm font-semibold text-brand-700 underline">Voltar ao painel</Link>
+      </CenteredCard>
+    );
+  }
   const { register, handleSubmit, setValue, getFieldState, formState } = useForm<Values>({
     resolver: zodResolver(schema),
   });
