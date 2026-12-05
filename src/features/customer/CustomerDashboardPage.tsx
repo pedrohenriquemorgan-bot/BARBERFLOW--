@@ -1,6 +1,14 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { FullPageMessage } from '@/shared/ui/Screen';
 import { supabase } from '@/shared/lib/supabase';
+
+export function CustomerRequireAuth() {
+  const { session, loading } = useAuth();
+  if (loading) return <FullPageMessage>Carregando…</FullPageMessage>;
+  if (!session) return <Navigate to="/cliente/entrar" replace />;
+  return <Outlet />;
+}
 
 const stats = [
   { label: 'Agendamentos', value: '—', detail: 'Seu histórico aparecerá aqui' },
