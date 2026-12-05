@@ -5,6 +5,7 @@ import { AuthProvider } from '@/features/auth/AuthProvider';
 import { RequireAuth } from '@/features/auth/RequireAuth';
 
 const CustomerDashboardPage = lazy(() => import('@/features/customer/CustomerDashboardPage').then((module) => ({ default: module.CustomerDashboardPage })));
+const CustomerRequireAuth = lazy(() => import('@/features/customer/CustomerDashboardPage').then((module) => ({ default: module.CustomerRequireAuth })));
 const CustomerAccessPage = lazy(() => import('@/features/customer/CustomerAccessPage').then((module) => ({ default: module.CustomerAccessPage })));
 const DiscoveryPage = lazy(() => import('@/features/discovery/DiscoveryPage').then((module) => ({ default: module.DiscoveryPage })));
 const BarberLandingPage = lazy(() => import('@/features/discovery/BarberLandingPage').then((module) => ({ default: module.BarberLandingPage })));
