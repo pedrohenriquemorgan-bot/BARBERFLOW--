@@ -154,3 +154,20 @@ As decisões abaixo foram aprovadas pelo proprietário do produto. **O registro 
 - A interface pública de descoberta, a nova rota `/app), o checkout Asaas, os webhooks e a ativação/bloqueio comercial ainda precisam ser implementados e testados.
 - O schema atual foi criado com trial de 7 dias. Remover o trial exige uma **nova migration** e ajustes nas funções de criação da barbearia e nas regras de assinatura. Não editar migrations já aplicadas nem alterar o banco remoto sem autorização explícita do proprietário.
 - Até a implementação e validação do novo fluxo, não considerar a cobrança Asaas ou o marketplace como funcionalidades disponíveis em produção.
+
+### Fluxo de entrada e separação de públicos (2026-12-05)
+
+- A rota raiz `/` será a entrada pública padrão do BarberFlow e deverá abrir a experiência de descoberta para qualquer visitante, sem exigir login.
+- O visitante será tratado como cliente por padrão: poderá pesquisar e visualizar barbearias, consultar perfis, serviços, profissionais e preços e solicitar agendamentos sem criar conta ou entrar no sistema.
+- O fluxo público de agendamento existente em `/b/:slug` será mantido e integrado à descoberta da página inicial. O acompanhamento por token em `/r/:token` também continuará público, sem login.
+- A página inicial pública deverá apresentar uma opção claramente separada, como **“Tenho uma barbearia”** ou **“Sou barbeiro”**, para quem deseja cadastrar e administrar um estabelecimento.
+- Essa opção levará a uma página comercial que explica o BarberFlow, seus benefícios e o plano único de lançamento de R$ 39,99 por mês, deixando explícito que o uso operacional exige assinatura paga.
+- Para cadastrar e administrar uma barbearia, o proprietário deverá criar uma conta e autenticar-se. A conta autenticada será usada para o painel e para administrar a assinatura. Isso não cria nem exige contas para clientes.
+- O fluxo do proprietário será: conhecer a oferta → criar conta/entrar → preencher os dados da barbearia → visualizar e concluir a contratação → aguardar confirmação segura do pagamento → receber ativação operacional automática → acessar o painel.
+- O cadastro da barbearia e a contratação deverão ser etapas distintas e com estados claros. Antes da confirmação do pagamento, o proprietário poderá acessar apenas as etapas necessárias de cadastro, checkout e regularização; não poderá usar agenda, catálogo operacional, financeiro ou demais recursos de gestão.
+- O painel de gestão será acessado por `/app` e exigirá autenticação. Rotas atuais do painel que dependem de login deverão ser migradas para esse espaço; `/` deixará de redirecionar visitantes para login ou painel.
+- A rota `/sou-barbeiro` será a página comercial. `/cadastro` será a entrada de criação de conta do proprietário; a rota atual `/signup` poderá ser mantida como alias/compatibilidade durante a transição.
+- Profissionais convidados continuarão entrando por convite e autenticação, sem alterar o fluxo de clientes públicos.
+- Não solicitar login, senha ou cadastro do cliente para pesquisar, visualizar barbearias, solicitar agendamento, consultar ou cancelar pelo link de acompanhamento.
+- Essas são decisões de produto e fluxo. **Não significam que as rotas, marketplace, checkout ou controle de acesso já estejam implementados.** A implementação deverá ser feita em etapas, preservando a segurança do backend e sem alterar o banco remoto sem autorização explícita.
+
