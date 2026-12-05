@@ -17,7 +17,7 @@ export function DiscoveryPage() {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <Link to="/" className="text-xl font-black tracking-[0.16em] text-white">BARBER<span className="text-[#c58a5a]">FLOW</span></Link>
           <nav className="flex items-center gap-3 text-sm">
-            <Link to="/sou-barbeiro" className="hidden font-semibold text-[#e0b58f] hover:text-white sm:inline">Tenho uma barbearia</Link>
+            <Link to="/sou-barbeiro" className="font-semibold text-xs text-[#e0b58f] hover:text-white sm:text-sm">Tenho uma barbearia</Link>
             <Link to="/login" className="rounded-xl border border-white/10 px-4 py-2 font-medium text-slate-300 hover:border-[#c58a5a]/50 hover:text-white">Entrar</Link>
           </nav>
         </div>
