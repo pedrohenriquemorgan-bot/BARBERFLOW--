@@ -56,7 +56,7 @@ export function LoginPage() {
         <Button type="submit" loading={formState.isSubmitting} className="mt-2 w-full rounded-xl">Entrar</Button>
       </form>
       <p className="text-center text-sm text-slate-500">
-        Ainda não tem conta? <Link to="/signup" className="font-semibold text-brand-700 underline-offset-4 hover:underline">Criar conta</Link>
+        Ainda não tem conta? <Link to="/cadastro" className="font-semibold text-brand-700 underline-offset-4 hover:underline">Criar conta</Link>
       </p>
     </CenteredCard>
   );
