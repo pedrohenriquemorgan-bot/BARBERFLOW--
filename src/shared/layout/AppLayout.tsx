@@ -5,7 +5,7 @@ import { useBarbershops } from '@/features/barbershops/BarbershopContext';
 import { BrandLogo } from '@/shared/ui/BrandLogo';
 
 const navigation = [
-  { to: '/', label: 'Visão geral', icon: '⌂', owner: false },
+  { to: '/app', label: 'Visão geral', icon: '⌂', owner: false },
   { to: '/solicitacoes', label: 'Agenda', icon: '▦', owner: false },
   { to: '/catalogo', label: 'Catálogo', icon: '✂', owner: true },
   { to: '/financeiro', label: 'Financeiro', icon: '◈', owner: true },
@@ -31,7 +31,7 @@ export function AppLayout() {
         <nav className="flex-1 space-y-2 px-3 py-6">
           {!collapsed && <p className="mb-4 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">Menu principal</p>}
           {items.map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.to === '/'} title={collapsed ? item.label : undefined} className={({ isActive }) => linkClass(isActive)}>
+            <NavLink key={item.to} to={item.to} end={item.to === '/app'} title={collapsed ? item.label : undefined} className={({ isActive }) => linkClass(isActive)}>
               <span className="w-7 text-center text-xl">{item.icon}</span>{!collapsed && <span>{item.label}</span>}
             </NavLink>
           ))}
