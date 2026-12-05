@@ -30,7 +30,7 @@ export function SignupPage() {
   const [checkEmail, setCheckEmail] = useState(false);
   const { register, handleSubmit, formState } = useForm<Values>({ resolver: zodResolver(schema) });
 
-  if (session) return <Navigate to="/" replace />;
+  if (session) return <Navigate to="/app" replace />;
 
   const onSubmit = handleSubmit(async (values) => {
     setError(null);
