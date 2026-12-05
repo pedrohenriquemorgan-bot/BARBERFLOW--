@@ -84,7 +84,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   if not exists (
     select 1 from public.profiles p
@@ -94,7 +94,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 create trigger memberships_business_account_guard
   before insert on public.memberships
