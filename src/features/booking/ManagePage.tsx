@@ -17,7 +17,7 @@ const STATUS_STYLE = {
   rejected: 'border-red-400/20 bg-red-400/10 text-red-200',
   cancelled: 'border-slate-400/20 bg-slate-400/10 text-slate-300',
   expired: 'border-slate-400/20 bg-slate-400/10 text-slate-300',
-  completed: 'border-violet-400/20 bg-violet-400/10 text-violet-200',
+  completed: 'border-[#c58a5a]/20 bg-[#c58a5a]/10 text-[#f0d8c1]',
   no_show: 'border-slate-400/20 bg-slate-400/10 text-slate-300',
 } as const;
 
@@ -37,25 +37,25 @@ export function ManagePage() {
   const tz = 'America/Sao_Paulo'; // A API ainda não devolve o fuso horário da barbearia.
 
   return (
-    <main className="min-h-screen bg-[#11101b] px-4 py-8 text-slate-100 sm:py-12">
+    <main className="min-h-screen bg-[#101112] px-4 py-8 text-slate-100 sm:py-12">
       <div className="mx-auto max-w-xl">
         <header className="mb-6">
-          <Link to={`/b/${a.barbershop_slug}`} className="inline-flex items-center gap-2 text-sm font-medium text-violet-300 transition hover:text-violet-200">
+          <Link to={`/b/${a.barbershop_slug}`} className="inline-flex items-center gap-2 text-sm font-medium text-[#d6a77e] transition hover:text-[#f0d8c1]">
             <span aria-hidden="true">←</span> Página da barbearia
           </Link>
-          <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-violet-300">Área do cliente</p>
+          <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-[#d6a77e]">Área do cliente</p>
           <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{a.barbershop_name}</h1>
           <p className="mt-2 text-sm text-slate-400">Consulte os detalhes e a situação da sua reserva.</p>
         </header>
 
-        <section className="overflow-hidden rounded-3xl border border-white/10 bg-[#1d1b2b] shadow-2xl shadow-black/20">
+        <section className="overflow-hidden rounded-3xl border border-white/10 bg-[#1c1d1e] shadow-2xl shadow-black/20">
           <div className="border-b border-white/10 p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm font-semibold text-slate-200">Detalhes do agendamento</p>
               <span className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${STATUS_STYLE[a.status]}`}>{STATUS_LABEL[a.status]}</span>
             </div>
-            <div className="mt-6 rounded-2xl border border-violet-400/15 bg-violet-500/[0.07] p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-violet-300">Data e horário</p>
+            <div className="mt-6 rounded-2xl border border-[#c58a5a]/15 bg-[#a96f43]/[0.07] p-4">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#d6a77e]">Data e horário</p>
               <p className="mt-2 text-lg font-bold capitalize text-white">{formatDateTime(a.starts_at, tz)}</p>
             </div>
             <dl className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -90,7 +90,7 @@ export function ManagePage() {
               <p className="rounded-xl border border-white/10 bg-white/[0.025] p-3 text-xs leading-5 text-slate-400">O prazo para cancelamento online terminou. Entre em contato diretamente com a barbearia.</p>
             ) : null}
 
-            <Link to={`/b/${a.barbershop_slug}`} className="flex min-h-12 w-full items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] px-4 text-sm font-semibold text-slate-200 transition hover:border-violet-400/30 hover:bg-violet-500/10 hover:text-white">
+            <Link to={`/b/${a.barbershop_slug}`} className="flex min-h-12 w-full items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] px-4 text-sm font-semibold text-slate-200 transition hover:border-[#c58a5a]/30 hover:bg-[#a96f43]/10 hover:text-white">
               Voltar à página da barbearia
             </Link>
           </div>
