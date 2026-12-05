@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { supabase } from '@/shared/lib/supabase';
@@ -16,7 +17,7 @@ export function CustomerAccessPage({ mode }: { mode: 'login' | 'signup' }) {
   if (session) return <Navigate to="/cliente" replace />;
   const isSignup = mode === 'signup';
 
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError('');
     setBusy(true);
