@@ -9,13 +9,13 @@ import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
 import { FullPageMessage } from '@/shared/ui/Screen';
 
-const panel = 'rounded-2xl border border-white/10 bg-[#1d1b2b] shadow-xl shadow-black/10';
-const input = 'block min-h-12 w-full rounded-xl border border-white/10 bg-[#252336] px-4 text-sm text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-violet-400 focus:ring-2 focus:ring-violet-500/20';
+const panel = 'rounded-2xl border border-white/10 bg-[#1c1d1e] shadow-xl shadow-black/10';
+const input = 'block min-h-12 w-full rounded-xl border border-white/10 bg-[#252728] px-4 text-sm text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-[#c58a5a] focus:ring-2 focus:ring-[#a96f43]/20';
 
 function StepHeading({ number, title, detail }: { number: string; title: string; detail: string }) {
   return (
     <div className="mb-4 flex items-start gap-3">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-sm font-bold text-violet-200 ring-1 ring-violet-400/20">{number}</span>
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#a96f43]/15 text-sm font-bold text-[#f0d8c1] ring-1 ring-[#c58a5a]/20">{number}</span>
       <div><h2 className="font-semibold text-slate-100">{title}</h2><p className="mt-0.5 text-xs leading-5 text-slate-500">{detail}</p></div>
     </div>
   );
@@ -74,12 +74,12 @@ export function BookingPage() {
   if (create.isSuccess) {
     const link = `${window.location.origin}/r/${create.data.accessToken}`;
     return (
-      <main className="min-h-screen bg-[#11101b] px-4 py-10 text-slate-100">
+      <main className="min-h-screen bg-[#101112] px-4 py-10 text-slate-100">
         <div className="mx-auto max-w-xl">
           <div className={`${panel} overflow-hidden text-center`}>
-            <div className="bg-gradient-to-br from-violet-600/30 via-violet-500/10 to-transparent px-6 py-10">
+            <div className="bg-gradient-to-br from-[#a96f43]/30 via-[#a96f43]/10 to-transparent px-6 py-10">
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-400/15 text-3xl text-emerald-300 ring-1 ring-emerald-300/20">✓</div>
-              <p className="mt-5 text-xs font-bold uppercase tracking-[0.2em] text-violet-300">Pedido recebido</p>
+              <p className="mt-5 text-xs font-bold uppercase tracking-[0.2em] text-[#d6a77e]">Pedido recebido</p>
               <h1 className="mt-2 text-2xl font-bold">Solicitação enviada!</h1>
               <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-400">Seu horário foi solicitado e aguarda a aprovação da barbearia.</p>
             </div>
@@ -88,12 +88,12 @@ export function BookingPage() {
                 <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Resumo</p>
                 <p className="mt-2 font-semibold text-slate-100">{service?.name ?? 'Serviço selecionado'}</p>
                 <p className="mt-1 text-sm text-slate-400">{professional?.display_name} · {formatDateTime(startsAt, tz)}</p>
-                {service ? <p className="mt-2 text-sm font-semibold text-violet-200">{brl(service.price)}</p> : null}
+                {service ? <p className="mt-2 text-sm font-semibold text-[#f0d8c1]">{brl(service.price)}</p> : null}
               </div>
               <Alert tone="info">A solicitação fica reservada temporariamente até {formatTime(create.data.expiresAt, tz)}. Guarde o link abaixo: ele é a única forma de acompanhar ou cancelar sua reserva.</Alert>
               <div>
                 <p className="mb-2 text-xs font-semibold text-slate-400">LINK DE ACOMPANHAMENTO</p>
-                <a href={link} className="block break-all rounded-xl border border-violet-400/20 bg-violet-500/10 p-3 text-sm text-violet-200 underline underline-offset-4">{link}</a>
+                <a href={link} className="block break-all rounded-xl border border-[#c58a5a]/20 bg-[#a96f43]/10 p-3 text-sm text-[#f0d8c1] underline underline-offset-4">{link}</a>
               </div>
               <Button type="button" className="w-full" onClick={() => void copyTrackingLink(link)}>Copiar link de acompanhamento</Button>
               {copyFeedback ? <p role="status" aria-live="polite" className="text-center text-xs text-slate-400">{copyFeedback}</p> : null}
@@ -105,28 +105,28 @@ export function BookingPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#11101b] pb-12 text-slate-100">
+    <main className="min-h-screen bg-[#101112] pb-12 text-slate-100">
       <div className="mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-8">
-        <header className="relative mb-6 overflow-hidden rounded-3xl border border-white/10 bg-[#1d1b2b] shadow-2xl shadow-black/20">
+        <header className="relative mb-6 overflow-hidden rounded-3xl border border-white/10 bg-[#1c1d1e] shadow-2xl shadow-black/20">
           {data.barbershop.cover_url ? (
-            <div className="absolute inset-0"><img src={data.barbershop.cover_url} alt="" className="h-full w-full object-cover opacity-25" /><div className="absolute inset-0 bg-gradient-to-r from-[#171521] via-[#171521]/95 to-[#171521]/60" /></div>
-          ) : <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-violet-600/20 via-[#1d1b2b] to-[#171521]" />}
+            <div className="absolute inset-0"><img src={data.barbershop.cover_url} alt="" className="h-full w-full object-cover opacity-25" /><div className="absolute inset-0 bg-gradient-to-r from-[#151718] via-[#151718]/95 to-[#151718]/60" /></div>
+          ) : <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#a96f43]/20 via-[#1c1d1e] to-[#151718]" />}
           <div className="relative flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:p-8">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-violet-500/15 text-2xl font-bold text-violet-200 shadow-lg shadow-black/20">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-[#a96f43]/15 text-2xl font-bold text-[#f0d8c1] shadow-lg shadow-black/20">
               {data.barbershop.logo_url ? <img src={data.barbershop.logo_url} alt={data.barbershop.name} className="h-full w-full object-cover" /> : data.barbershop.name.slice(0, 1).toUpperCase()}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-violet-300">Agendamento online</p>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#d6a77e]">Agendamento online</p>
               <h1 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">{data.barbershop.name}</h1>
               {data.barbershop.description ? <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">{data.barbershop.description}</p> : <p className="mt-2 text-sm text-slate-400">Escolha seu serviço, profissional e melhor horário.</p>}
               {data.barbershop.address ? (
                 <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-slate-400">
-                  <span className="flex items-center gap-2"><span className="text-violet-300">⌖</span>{data.barbershop.address}</span>
+                  <span className="flex items-center gap-2"><span className="text-[#d6a77e]">⌖</span>{data.barbershop.address}</span>
                   <a
                     href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="font-semibold text-violet-300 underline underline-offset-4 hover:text-violet-200"
+                    className="font-semibold text-[#d6a77e] underline underline-offset-4 hover:text-[#f0d8c1]"
                   >
                     Ver no mapa
                   </a>
@@ -157,7 +157,7 @@ export function BookingPage() {
                       href={data.barbershop.instagram_url}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex min-h-10 items-center rounded-xl border border-violet-400/20 bg-violet-500/10 px-3 text-xs font-semibold text-violet-200 transition hover:bg-violet-500/20"
+                      className="inline-flex min-h-10 items-center rounded-xl border border-[#c58a5a]/20 bg-[#a96f43]/10 px-3 text-xs font-semibold text-[#f0d8c1] transition hover:bg-[#a96f43]/20"
                     >
                       Instagram
                     </a>
@@ -166,7 +166,7 @@ export function BookingPage() {
               ) : null}
             </div>
             <div className="hidden shrink-0 rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-right sm:block">
-              <p className="text-xs text-slate-500">Agendamento</p><p className="mt-1 text-sm font-semibold text-slate-200">Simples e rápido</p><p className="mt-1 text-xs text-violet-300">Online · 24 horas</p>
+              <p className="text-xs text-slate-500">Agendamento</p><p className="mt-1 text-sm font-semibold text-slate-200">Simples e rápido</p><p className="mt-1 text-xs text-[#d6a77e]">Online · 24 horas</p>
             </div>
           </div>
         </header>
@@ -175,11 +175,11 @@ export function BookingPage() {
           <div className="space-y-5">
             <section className={`${panel} p-5 sm:p-6`}>
               <div className="mb-6 flex items-center justify-between gap-3">
-                <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-violet-300">Reserve seu horário</p><h2 className="mt-1 text-lg font-semibold">Monte seu agendamento</h2></div>
-                <span className="rounded-full border border-violet-400/20 bg-violet-500/10 px-3 py-1 text-xs font-semibold text-violet-200">Etapa {step} de 4</span>
+                <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-[#d6a77e]">Reserve seu horário</p><h2 className="mt-1 text-lg font-semibold">Monte seu agendamento</h2></div>
+                <span className="rounded-full border border-[#c58a5a]/20 bg-[#a96f43]/10 px-3 py-1 text-xs font-semibold text-[#f0d8c1]">Etapa {step} de 4</span>
               </div>
               <div className="mb-7 grid grid-cols-4 gap-2" aria-label={`Etapa ${step} de 4`}>
-                {[1, 2, 3, 4].map((n) => <div key={n} className={`h-1.5 rounded-full transition ${n <= step ? 'bg-violet-400' : 'bg-white/10'}`} />)}
+                {[1, 2, 3, 4].map((n) => <div key={n} className={`h-1.5 rounded-full transition ${n <= step ? 'bg-[#c58a5a]' : 'bg-white/10'}`} />)}
               </div>
 
               <section>
@@ -191,10 +191,10 @@ export function BookingPage() {
                       return (
                         <button key={p.id} type="button" aria-pressed={selected}
                           onClick={() => { setProfessionalId(p.id); setServiceId(''); setStartsAt(''); setDate(''); }}
-                          className={`group flex min-h-[88px] items-center gap-3 rounded-2xl border p-3 text-left transition duration-200 hover:-translate-y-0.5 hover:border-violet-400/50 ${selected ? 'border-violet-400 bg-violet-500/10 ring-2 ring-violet-500/20' : 'border-white/10 bg-white/[0.025]'}`}>
-                          <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#302a43] text-lg font-bold text-violet-200">{p.avatar_url ? <img src={p.avatar_url} alt="" className="h-full w-full object-cover" /> : p.display_name.slice(0, 1).toUpperCase()}</span>
+                          className={`group flex min-h-[88px] items-center gap-3 rounded-2xl border p-3 text-left transition duration-200 hover:-translate-y-0.5 hover:border-[#c58a5a]/50 ${selected ? 'border-[#c58a5a] bg-[#a96f43]/10 ring-2 ring-[#a96f43]/20' : 'border-white/10 bg-white/[0.025]'}`}>
+                          <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#30271f] text-lg font-bold text-[#f0d8c1]">{p.avatar_url ? <img src={p.avatar_url} alt="" className="h-full w-full object-cover" /> : p.display_name.slice(0, 1).toUpperCase()}</span>
                           <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-slate-100">{p.display_name}</span><span className="mt-1 block line-clamp-2 text-xs leading-5 text-slate-500">{p.bio || `${p.services.length} serviço(s) disponível(is)`}</span></span>
-                          <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-xs ${selected ? 'border-violet-400 bg-violet-500 text-white' : 'border-white/20 text-transparent'}`}>✓</span>
+                          <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-xs ${selected ? 'border-[#c58a5a] bg-[#a96f43] text-white' : 'border-white/20 text-transparent'}`}>✓</span>
                         </button>
                       );
                     })}
@@ -213,10 +213,10 @@ export function BookingPage() {
                         return (
                           <button key={s.service_id} type="button" aria-pressed={selected}
                             onClick={() => { setServiceId(s.service_id); setStartsAt(''); setDate(''); }}
-                            className={`rounded-2xl border p-4 text-left transition duration-200 hover:-translate-y-0.5 hover:border-violet-400/50 ${selected ? 'border-violet-400 bg-violet-500/10 ring-2 ring-violet-500/20' : 'border-white/10 bg-white/[0.025]'}`}>
-                            <div className="flex items-start justify-between gap-3"><span className="font-semibold text-slate-100">{s.name}</span><span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-xs ${selected ? 'border-violet-400 bg-violet-500 text-white' : 'border-white/20 text-transparent'}`}>✓</span></div>
+                            className={`rounded-2xl border p-4 text-left transition duration-200 hover:-translate-y-0.5 hover:border-[#c58a5a]/50 ${selected ? 'border-[#c58a5a] bg-[#a96f43]/10 ring-2 ring-[#a96f43]/20' : 'border-white/10 bg-white/[0.025]'}`}>
+                            <div className="flex items-start justify-between gap-3"><span className="font-semibold text-slate-100">{s.name}</span><span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-xs ${selected ? 'border-[#c58a5a] bg-[#a96f43] text-white' : 'border-white/20 text-transparent'}`}>✓</span></div>
                             {s.description ? <p className="mt-2 line-clamp-2 text-xs leading-5 text-slate-500">{s.description}</p> : null}
-                            <div className="mt-4 flex items-end justify-between gap-2"><span className="text-xs text-slate-500">◷ {s.duration_minutes} min</span><span className="text-lg font-bold text-violet-200">{brl(s.price)}</span></div>
+                            <div className="mt-4 flex items-end justify-between gap-2"><span className="text-xs text-slate-500">◷ {s.duration_minutes} min</span><span className="text-lg font-bold text-[#f0d8c1]">{brl(s.price)}</span></div>
                           </button>
                         );
                       })}
@@ -241,7 +241,7 @@ export function BookingPage() {
                         {slots.data.slots.map((s) => {
                           const selected = startsAt === s.slot_starts_at;
                           return <button key={s.slot_starts_at} type="button" aria-pressed={selected} onClick={() => setStartsAt(s.slot_starts_at)}
-                            className={`min-h-12 rounded-xl border text-sm font-semibold transition hover:border-violet-400 hover:bg-violet-500/10 ${selected ? 'border-violet-400 bg-violet-600 text-white shadow-lg shadow-violet-950/30' : 'border-white/10 bg-white/[0.03] text-slate-300'}`}>
+                            className={`min-h-12 rounded-xl border text-sm font-semibold transition hover:border-[#c58a5a] hover:bg-[#a96f43]/10 ${selected ? 'border-[#c58a5a] bg-[#a96f43] text-white shadow-lg shadow-black/30' : 'border-white/10 bg-white/[0.03] text-slate-300'}`}>
                             {formatTime(s.slot_starts_at, tz)}
                           </button>;
                         })}
@@ -261,7 +261,7 @@ export function BookingPage() {
                     <label className="block space-y-2"><span className="text-xs font-semibold text-slate-400">WHATSAPP COM DDD</span><input required minLength={8} id="booking-phone" type="tel" className={input} value={phone} autoComplete="tel" placeholder="(11) 99999-9999" onChange={(e) => setPhone(e.target.value)} /></label>
                   </div>
                   <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-white/[0.025] p-3 text-xs leading-5 text-slate-400">
-                    <input type="checkbox" className="mt-0.5 h-4 w-4 accent-violet-500" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+                    <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#a96f43]" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
                     <span>Autorizo receber mensagens no WhatsApp sobre esta reserva, como confirmação e lembretes.</span>
                   </label>
                   <Turnstile onToken={onToken} />
@@ -275,19 +275,19 @@ export function BookingPage() {
 
           <aside className="space-y-4 lg:sticky lg:top-6">
             <section className={`${panel} p-5`}>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-violet-300">Seu agendamento</p>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#d6a77e]">Seu agendamento</p>
               <h2 className="mt-2 text-lg font-semibold text-slate-100">Resumo da reserva</h2>
               <div className="mt-5 space-y-4">
-                <div className="flex gap-3"><span className="text-violet-300">◉</span><div><p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Profissional</p><p className="mt-1 text-sm text-slate-200">{professional?.display_name ?? 'A escolher'}</p></div></div>
-                <div className="flex gap-3"><span className="text-violet-300">✂</span><div><p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Serviço</p><p className="mt-1 text-sm text-slate-200">{service?.name ?? 'A escolher'}</p></div></div>
-                <div className="flex gap-3"><span className="text-violet-300">◷</span><div><p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Data e horário</p><p className="mt-1 text-sm capitalize text-slate-200">{startsAt ? formatDateTime(startsAt, tz) : date ? selectedDateLabel : 'A escolher'}</p></div></div>
+                <div className="flex gap-3"><span className="text-[#d6a77e]">◉</span><div><p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Profissional</p><p className="mt-1 text-sm text-slate-200">{professional?.display_name ?? 'A escolher'}</p></div></div>
+                <div className="flex gap-3"><span className="text-[#d6a77e]">✂</span><div><p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Serviço</p><p className="mt-1 text-sm text-slate-200">{service?.name ?? 'A escolher'}</p></div></div>
+                <div className="flex gap-3"><span className="text-[#d6a77e]">◷</span><div><p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Data e horário</p><p className="mt-1 text-sm capitalize text-slate-200">{startsAt ? formatDateTime(startsAt, tz) : date ? selectedDateLabel : 'A escolher'}</p></div></div>
               </div>
               <div className="my-5 border-t border-white/10" />
-              <div className="flex items-center justify-between gap-3"><span className="text-sm text-slate-400">Valor do serviço</span><span className="text-xl font-bold text-violet-200">{service ? brl(service.price) : '—'}</span></div>
+              <div className="flex items-center justify-between gap-3"><span className="text-sm text-slate-400">Valor do serviço</span><span className="text-xl font-bold text-[#f0d8c1]">{service ? brl(service.price) : '—'}</span></div>
               {service ? <p className="mt-2 text-right text-xs text-slate-500">Duração aproximada: {service.duration_minutes} min</p> : null}
             </section>
-            <div className="rounded-2xl border border-violet-400/15 bg-violet-500/[0.06] p-4">
-              <p className="text-sm font-semibold text-violet-100">Como funciona?</p>
+            <div className="rounded-2xl border border-[#c58a5a]/15 bg-[#a96f43]/[0.06] p-4">
+              <p className="text-sm font-semibold text-[#f0d8c1]">Como funciona?</p>
               <p className="mt-2 text-xs leading-5 text-slate-400">1. Escolha o profissional e serviço. 2. Selecione um horário livre. 3. Envie sua solicitação e aguarde a confirmação da barbearia.</p>
             </div>
           </aside>
