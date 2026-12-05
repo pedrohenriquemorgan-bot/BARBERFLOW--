@@ -77,3 +77,29 @@ $$;
 create trigger barbershops_business_account_guard
   before insert on public.barbershops
   for each row execute function private.barbershops_business_account_guard();
+
+-- A customer account also cannot join a barbershop as a barber through an invitation.
+create or replace function private.memberships_business_account_guard()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  if not exists (
+    select 1 from public.profiles p
+    where p.id = new.user_id and p.account_type = 'business'
+  ) then
+    raise exception 'business_account_required' using errcode = '42501';
+  end if;
+  return new;
+end;
+$;
+
+create trigger memberships_business_account_guard
+  before insert on public.memberships
+  for each row execute function private.memberships_business_account_guard();
+
+revoke all on function private.profiles_account_type_guard() from public, anon, authenticated;
+revoke all on function private.barbershops_business_account_guard() from public, anon, authenticated;
+revoke all on function private.memberships_business_account_guard() from public, anon, authenticated;
