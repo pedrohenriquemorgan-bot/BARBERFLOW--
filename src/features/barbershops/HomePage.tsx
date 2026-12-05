@@ -1,4 +1,4 @@
-
+import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
@@ -93,8 +93,8 @@ function describeAccess(access: SubscriptionAccess | null): { text: string; oper
   if (!access) return { text: 'Sem assinatura. O acesso operacional está bloqueado.', operational: false };
   if (access.status === 'trialing') {
     return access.operational
-      ? { text: `Teste gratuito até ${fmt(access.trial_ends_at)}.`, operational: true }
-      : { text: 'Teste gratuito encerrado. O painel operacional está bloqueado até a contratação.', operational: false };
+      ? { text: `Período de avaliação anterior até ${fmt(access.trial_ends_at)}.`, operational: true }
+      : { text: 'Período de avaliação anterior encerrado. O painel operacional está bloqueado até a contratação.', operational: false };
   }
   if (access.status === 'active') {
     return access.operational
@@ -108,6 +108,7 @@ function describeAccess(access: SubscriptionAccess | null): { text: string; oper
 
 export function HomePage() {
   const { loading, error, options, active, setActive } = useBarbershops();
+  const [linkFeedback, setLinkFeedback] = useState('');
 
   const accessQuery = useQuery({
     queryKey: ['subscription-access', active?.barbershop.id],
@@ -127,6 +128,17 @@ export function HomePage() {
 
   const access = accessQuery.data ?? null;
   const accessDescription = describeAccess(access);
+  const publicPath = `/b/${active.barbershop.slug}`;
+  const publicUrl = `${window.location.origin}${publicPath}`;
+
+  const copyPublicLink = async () => {
+    try {
+      await navigator.clipboard.writeText(publicUrl);
+      setLinkFeedback('Link copiado. Você já pode compartilhar com seus clientes.');
+    } catch {
+      setLinkFeedback('Não foi possível copiar automaticamente. Selecione e copie o endereço exibido acima.');
+    }
+  };
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -212,6 +224,12 @@ export function HomePage() {
 
           {active.membership.role === 'owner' ? (
             <>
+              <Link to="/perfil" className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-violet-300 hover:shadow-md">
+                <span className="text-2xl">⌖</span>
+                <h3 className="mt-3 font-semibold text-slate-900 group-hover:text-violet-700">Perfil público</h3>
+                <p className="mt-1 text-sm text-slate-500">Edite endereço, telefone e Instagram da barbearia.</p>
+              </Link>
+
               <Link to="/catalogo" className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-violet-300 hover:shadow-md">
                 <span className="text-2xl">✂</span>
                 <h3 className="mt-3 font-semibold text-slate-900 group-hover:text-violet-700">Catálogo e expediente</h3>
@@ -226,11 +244,13 @@ export function HomePage() {
             </>
           ) : null}
 
-          <Link to="/onboarding" className="group rounded-2xl border border-dashed border-slate-300 bg-white p-5 transition hover:border-violet-400 hover:bg-violet-50/40">
-            <span className="text-2xl">＋</span>
-            <h3 className="mt-3 font-semibold text-slate-900 group-hover:text-violet-700">Criar outra barbearia</h3>
-            <p className="mt-1 text-sm text-slate-500">Cadastre uma nova unidade no sistema.</p>
-          </Link>
+          {!options.some((option) => option.membership.role === 'owner') ? (
+            <Link to="/onboarding" className="group rounded-2xl border border-dashed border-slate-300 bg-white p-5 transition hover:border-violet-400 hover:bg-violet-50/40">
+              <span className="text-2xl">＋</span>
+              <h3 className="mt-3 font-semibold text-slate-900 group-hover:text-violet-700">Criar minha barbearia</h3>
+              <p className="mt-1 text-sm text-slate-500">Crie sua própria barbearia. Você pode continuar participando de outras por convite.</p>
+            </Link>
+          ) : null}
         </div>
       </section>
 
@@ -238,11 +258,48 @@ export function HomePage() {
         <BarberSlotPreference membershipId={active.membership.id} />
       ) : null}
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <p className="text-sm font-semibold text-slate-800">Página pública da barbearia</p>
-        <p className="mt-2 break-all text-sm text-violet-700">/b/{active.barbershop.slug}</p>
+      <section className="rounded-2xl border border-violet-200 bg-white p-5 shadow-sm sm:p-6">
+        <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold text-slate-800">Página pública da barbearia</p>
+            <p className="mt-1 text-sm text-slate-500">Compartilhe este endereço para seus clientes agendarem online.</p>
+            <p className="mt-3 break-all rounded-xl bg-slate-50 px-3 py-3 text-sm font-medium text-violet-700" aria-label="Link público da barbearia">
+              {publicUrl}
+            </p>
+            {linkFeedback ? <p className="mt-2 text-xs text-slate-600" role="status" aria-live="polite">{linkFeedback}</p> : null}
+            <div className="mt-4 flex flex-col gap-2 sm:max-w-xs">
+              <button type="button" onClick={() => void copyPublicLink()} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-violet-600 px-4 text-sm font-semibold text-white transition hover:bg-violet-700 focus:outline-none focus:ring-2 focus:ring-violet-400 focus:ring-offset-2">
+                Copiar link
+              </button>
+              <a href={publicPath} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-violet-400 focus:ring-offset-2">
+                Abrir página pública
+              </a>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 flex-col items-center rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:w-52">
+            <p className="text-sm font-semibold text-slate-800">QR Code para compartilhar</p>
+            <img
+              src={`https://api.qrserver.com/v1/create-qr-code/?size=320x320&format=png&data=${encodeURIComponent(publicUrl)}`}
+              alt={`QR Code da página pública de ${active.barbershop.name}`}
+              width={180}
+              height={180}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              className="mt-3 h-44 w-44 rounded-lg bg-white object-contain"
+            />
+            <a
+              href={`https://api.qrserver.com/v1/create-qr-code/?size=640x640&format=png&data=${encodeURIComponent(publicUrl)}`}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-3 inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-violet-400 focus:ring-offset-2"
+            >
+              Abrir imagem para salvar
+            </a>
+            <p className="mt-2 text-center text-xs leading-5 text-slate-500">A imagem é gerada por um serviço externo usando somente o link público.</p>
+          </div>
+        </div>
       </section>
     </div>
   );
 }
-

@@ -26,6 +26,7 @@ function normalizePhone(raw: string): string | null {
 
 const uuid = z.string().uuid();
 const schema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('discover'), query: z.string().trim().max(120).default('') }),
   z.object({ action: z.literal('barbershop'), slug: z.string().min(3).max(60) }),
   z.object({ action: z.literal('slots'), barbershopId: uuid, professionalId: uuid, serviceId: uuid, date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
   z.object({
@@ -100,6 +101,11 @@ if (!ip || ip.length > 45 || ip.includes(',')) {
 
   try {
     switch (parsed.action) {
+      case 'discover': {
+        const { data, error } = await supabase.rpc('discover_public_barbershops', { p_query: parsed.query, p_limit: 40 });
+        if (error) throw error;
+        return json(200, { barbershops: data ?? [] });
+      }
       case 'barbershop': {
         const { data, error } = await supabase.rpc('get_public_barbershop', { p_slug: parsed.slug });
         if (error) throw error;

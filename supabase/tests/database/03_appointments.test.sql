@@ -14,7 +14,7 @@ where id = '00000000-0000-0000-0000-0000000000d1';
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated","aal":"aal1"}', true);
-do $$ begin perform set_config('test.shop', public.create_barbershop('Loja A', 'loja-a')::text, true); end $$;
+do $$ begin perform set_config('test.shop', public.create_barbershop('Loja A', 'loja-a','+5511999999999', '01001000', 'Praça da Sé', '100', null, 'Sé', 'São Paulo', 'SP', null)::text, true); end $$;
 reset role;
 
 insert into public.memberships (barbershop_id, user_id, role)

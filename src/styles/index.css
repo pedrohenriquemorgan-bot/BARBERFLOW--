@@ -2,5 +2,77 @@
 @tailwind components;
 @tailwind utilities;
 
-:focus-visible { outline: 2px solid theme('colors.brand.600'); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+/* BarberFlow — tema barbearia: carvão, aço e cobre */
+:root {
+  color-scheme: dark;
+  background: #101112;
+  color: #f2f0eb;
+}
+html, body, #root { min-height: 100%; }
+body {
+  margin: 0;
+  background: #101112;
+  color: #f2f0eb;
+}
+:focus-visible { outline: 2px solid #c58a5a; outline-offset: 2px; }
+
+/* Superfícies claras antigas passam para grafite, inclusive nas telas ainda não redesenhadas. */
+.bg-white { background-color: #1c1d1e !important; }
+.bg-white\/90, .bg-white\/95 { background-color: rgb(29 27 43 / 94%) !important; }
+.bg-slate-50 { background-color: #252728 !important; }
+.bg-slate-100 { background-color: #17191a !important; }
+.bg-brand-50 { background-color: #30271f !important; }
+.bg-red-50 { background-color: #3a2523 !important; }
+
+.text-slate-950, .text-slate-900 { color: #f2f0eb !important; }
+.text-slate-800 { color: #e3e0d9 !important; }
+.text-slate-700 { color: #c7c3ba !important; }
+.text-slate-600 { color: #aaa69e !important; }
+.text-slate-500 { color: #918d85 !important; }
+.text-slate-400 { color: #77736c !important; }
+.text-brand-900 { color: #f0d8c1 !important; }
+.text-brand-700 { color: #d6a77e !important; }
+.text-red-900 { color: #fecaca !important; }
+
+.border-slate-100, .border-slate-200, .border-slate-200\/80, .border-slate-300 {
+  border-color: #3a3c3d !important;
+}
+.border-brand-600 { border-color: #c58a5a !important; }
+
+input, select, textarea {
+  color-scheme: dark;
+  background-color: #252728;
+  color: #f2f0eb;
+  border-color: #484a4b;
+}
+input::placeholder, textarea::placeholder { color: #85817a; }
+option { background: #252728; color: #f2f0eb; }
+button, a { -webkit-tap-highlight-color: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+
+/* Paleta de acento cobre aplicada também às telas que ainda usam utilitários antigos. */
+.bg-violet-600, .bg-violet-500 { background-color: #a96f43 !important; }
+.hover\\:bg-violet-700:hover { background-color: #8e5935 !important; }
+.text-violet-300, .text-violet-200, .text-violet-600, .text-violet-700 { color: #d6a77e !important; }
+.border-violet-200, .border-violet-300, .border-violet-400 { border-color: #76543b !important; }
+.focus\\:border-violet-500:focus { border-color: #c58a5a !important; }
+.focus\\:ring-violet-400:focus, .focus\\:ring-violet-500:focus { --tw-ring-color: rgb(197 138 90 / 35%) !important; }
+.hover\\:text-violet-700:hover { color: #d6a77e !important; }
+.hover\\:border-violet-300:hover, .hover\\:border-violet-400:hover { border-color: #a96f43 !important; }
+.bg-violet-50 { background-color: #2b241f !important; }
+.text-brand-900 { color: #f0d8c1 !important; }
+.text-brand-700 { color: #d6a77e !important; }
+.border-brand-600 { border-color: #c58a5a !important; }
+.bg-brand-50 { background-color: #30271f !important; }
+.bg-brand-600 { background-color: #a96f43 !important; }
+.hover\\:bg-brand-700:hover { background-color: #8e5935 !important; }
+:root { color-scheme: dark; }
+body {
+  background-image: radial-gradient(ellipse at 85% 0%, rgb(169 111 67 / 9%), transparent 34%),
+    linear-gradient(135deg, #101112 0%, #151718 52%, #101112 100%);
+  background-attachment: fixed;
+}

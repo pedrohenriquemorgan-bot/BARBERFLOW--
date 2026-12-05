@@ -7,6 +7,8 @@ interface AuthState {
   session: Session | null;
   user: User | null;
   loading: boolean;
+  accountType: 'business' | 'customer' | null;
+  accountTypeLoading: boolean;
   signOut: () => Promise<void>;
 }
 
@@ -15,6 +17,8 @@ const AuthContext = createContext<AuthState | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const [accountType, setAccountType] = useState<'business' | 'customer' | null>(null);
+  const [accountTypeLoading, setAccountTypeLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
@@ -34,16 +38,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    const userId = session?.user.id;
+    if (!userId) {
+      setAccountType(null);
+      setAccountTypeLoading(false);
+      return () => { active = false; };
+    }
+
+    setAccountTypeLoading(true);
+    void supabase.from('profiles').select('account_type').eq('id', userId).maybeSingle()
+      .then(({ data, error }) => {
+        if (!active) return;
+        const value = data?.account_type;
+        setAccountType(!error && (value === 'business' || value === 'customer') ? value : null);
+        setAccountTypeLoading(false);
+      });
+
+    return () => { active = false; };
+  }, [session?.user.id]);
+
   const value = useMemo<AuthState>(
     () => ({
       session,
       user: session?.user ?? null,
       loading,
+      accountType,
+      accountTypeLoading,
       signOut: async () => {
         await supabase.auth.signOut();
       },
     }),
-    [session, loading],
+    [session, loading, accountType, accountTypeLoading],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

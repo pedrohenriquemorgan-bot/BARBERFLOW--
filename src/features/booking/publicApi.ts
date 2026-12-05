@@ -32,7 +32,12 @@ const serviceSchema = z.object({
 const barbershopSchema = z.object({
   barbershop: z.object({
     id: z.string().uuid(), name: z.string(), slug: z.string(), description: z.string().nullable(), phone: z.string().nullable(),
-    address: z.string().nullable(), logo_url: z.string().nullable(), cover_url: z.string().nullable(), timezone: z.string(),
+    address: z.string().nullable(), instagram_url: z.string().nullable().optional(), postal_code: z.string().nullable().optional(),
+    street: z.string().nullable().optional(), street_number: z.string().nullable().optional(),
+    address_complement: z.string().nullable().optional(), neighborhood: z.string().nullable().optional(),
+    city: z.string().nullable().optional(), state: z.string().nullable().optional(),
+    latitude: z.number().nullable().optional(), longitude: z.number().nullable().optional(),
+    logo_url: z.string().nullable(), cover_url: z.string().nullable(), timezone: z.string(),
   }),
   professionals: z.array(z.object({
     id: z.string().uuid(), display_name: z.string(), bio: z.string().nullable(), avatar_url: z.string().nullable(),
@@ -52,7 +57,15 @@ const appointmentSchema = z.object({
 });
 export type PublicAppointment = z.infer<typeof appointmentSchema>;
 
+const discoverySchema = z.object({ barbershops: z.array(z.object({
+  id: z.string().uuid(), name: z.string(), slug: z.string(), description: z.string().nullable(),
+  address: z.string().nullable(), phone: z.string().nullable(), instagram_url: z.string().nullable(),
+  city: z.string().nullable(), state: z.string().nullable(), logo_url: z.string().nullable(), cover_url: z.string().nullable(),
+})) });
+export type PublicBarbershopCard = z.infer<typeof discoverySchema>['barbershops'][number];
+
 export const publicApi = {
+  discover: (query = '') => call({ action: 'discover', query }, discoverySchema),
   barbershop: (slug: string) => call({ action: 'barbershop', slug }, barbershopSchema),
   slots: (p: { barbershopId: string; professionalId: string; serviceId: string; date: string }) =>
     call({ action: 'slots', ...p }, slotsSchema),

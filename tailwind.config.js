@@ -1,11 +1,11 @@
-/** Identidade visual definitiva está PENDENTE. Tokens provisórios, trocar em um só lugar. */
+/** Identidade visual provisória do BarberFlow: grafite + violeta. */
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
-        brand: { 50: '#f1f7f5', 600: '#1f6f5c', 700: '#195a4b', 900: '#0f352d' },
+        brand: { 50: '#f5f3ff', 600: '#7c3aed', 700: '#6d28d9', 900: '#4c1d95' },
       },
     },
   },

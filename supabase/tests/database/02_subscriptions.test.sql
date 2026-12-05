@@ -16,7 +16,7 @@ set local role authenticated;
 select set_config('request.jwt.claims',
   '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated","aal":"aal1"}', true);
 
-select lives_ok($$ select public.create_barbershop('Loja A', 'loja-a') $$, '1. A cria barbearia');
+select lives_ok($$ select public.create_barbershop('Loja A', 'loja-a','+5511999999999', '01001000', 'Praça da Sé', '100', null, 'Sé', 'São Paulo', 'SP', null) $$, '1. A cria barbearia');
 select lives_ok($$ select set_config('test.shop', (select id::text from public.barbershops), true) $$, '2. guarda id');
 select is((select status from public.subscriptions), 'trialing', '3. trial iniciado na criação');
 select is((select trial_ends_at - trial_started_at from public.subscriptions), interval '7 days', '4. trial de 7 dias');

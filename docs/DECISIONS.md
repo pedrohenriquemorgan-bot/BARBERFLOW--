@@ -99,3 +99,75 @@ Feitas (escritas, não executadas): fundação, assinaturas, catálogo, clientes
 2. Fila de notificações (disparada por `appointment_events`), financeiro (`voided`, parciais, despesas), comissões.
 3. Edge Functions (reserva pública com captcha e rate limit), páginas públicas e painéis.
 4. Administração global, integrações reais (WhatsApp, e-mail, gateway), testes finais, LGPD, publicação.
+
+
+## Decisões de produto e negócio aprovadas (2026-12-03)
+
+As decisões abaixo foram aprovadas pelo proprietário do produto. **O registro nesta seção não significa que os recursos já estejam implementados.** A implementação deverá ocorrer em etapas, com migrations novas quando necessárias.
+
+### Comercial e assinaturas
+
+- Gateway escolhido: **Asaas**.
+- Preço do plano único de lançamento: **R$ 39,99 por mês**.
+- **Não haverá período de teste gratuito** para novas barbearias.
+- O visitante poderá conhecer a plataforma e criar uma conta. O proprietário poderá cadastrar a barbearia e visualizar a oferta/área de contratação, mas o painel operacional e os recursos de gestão só serão liberados após confirmação do pagamento.
+- A cobrança será mensal e deverá suportar recorrência pelo Asaas.
+- A confirmação da cobrança deverá ocorrer por integração segura no backend, usando webhook validado e idempotente; nunca confiar apenas no redirecionamento do checkout.
+- Pagamento confirmado: ativar ou reativar a assinatura automaticamente.
+- Pagamento não confirmado, vencido ou inadimplente: manter a barbearia sem acesso operacional, conforme as regras de bloqueio já aprovadas; não conceder período de carência.
+- A área de assinatura/regularização deverá continuar acessível mesmo quando o painel operacional estiver bloqueado.
+- **Ainda pendente:** decidir explicitamente quais meios serão oferecidos no checkout (cartão, PIX, PIX Automático ou combinação) e confirmar as tarifas/condições comerciais da conta Asaas.
+- **Ainda pendente:** definir política operacional para falhas de cobrança recorrente, tentativas de recuperação e comunicação ao proprietário, sem criar carência automática.
+
+### Plataforma pública para clientes (marketplace)
+
+- O BarberFlow terá uma experiência pública para clientes, separada do painel de gestão.
+- Rotas aprovadas como direção de arquitetura:
+  - `/` — página pública de descoberta de barbearias.
+  - `/app` — área autenticada de gestão para proprietários e profissionais.
+  - `/b/:slug` — página pública individual da barbearia e ponto de entrada para agendamento.
+- A página pública permitirá pesquisar barbearias pelo nome.
+- Também permitirá pesquisar por localização: o cliente poderá informar uma cidade/região ou autorizar a localização do dispositivo.
+- A permissão de localização será opcional; a pesquisa manual por cidade/região continuará disponível.
+- Os resultados poderão ser ordenados por proximidade quando houver localização suficiente.
+- A listagem pública exibirá somente barbearias cadastradas no BarberFlow que estejam com assinatura operacional/ativa e tenham perfil público habilitado.
+- A página de cada barbearia poderá apresentar fotos, endereço, profissionais, serviços e preços, além do acesso ao agendamento.
+- O cliente poderá pesquisar e visualizar barbearias sem criar uma conta. O fluxo de agendamento público existente continuará sendo aproveitado.
+- O proprietário precisará informar e manter o endereço da barbearia; a busca por distância exigirá coordenadas geográficas armazenadas para o endereço.
+- A estrutura de endereço e os campos de latitude/longitude foram preparados na migration 19. As coordenadas continuam nulas até a integração de um provedor de geocodificação.
+- **Ainda pendente:** escolher um provedor de geocodificação adequado ao uso comercial, definir cache/limites/custos e implementar o preenchimento automático de coordenadas. Não usar a localização do dispositivo do proprietário como substituto do endereço comercial.
+- Também seguem pendentes a política de visibilidade/consentimento de localização, ordenação/paginação dos resultados e critérios de qualidade dos perfis.
+
+### Cadastro e contato público da barbearia
+
+- O endereço físico será **obrigatório** no cadastro da barbearia.
+- O formulário deverá coletar, no mínimo: CEP, logradouro, número, complemento (opcional), bairro, cidade e estado/UF. O país será Brasil por padrão no lançamento, mantendo o modelo preparado para expansão.
+- O endereço será exibido no perfil público e servirá de base para a busca por localização/proximidade. Quando tecnicamente viável, o sistema deverá obter e armazenar latitude/longitude por geocodificação do endereço; não solicitar a localização do dispositivo do proprietário como substituto do endereço comercial.
+- O telefone de contato da barbearia será **obrigatório**, com DDD e validação/normalização para E.164. Ele será exibido no perfil público como opção de contato.
+- O link do Instagram será **opcional**. Quando informado, deverá ser validado/normalizado e exibido como link no perfil público.
+- Esses dados deverão poder ser editados pelo proprietário depois do cadastro. A ausência de Instagram não poderá impedir o cadastro nem a publicação do perfil.
+- A implementação de cadastro, edição e exposição dos dados na página pública está preparada na branch `redesign/catalogo-visual`, incluindo compatibilidade dos registros antigos; a migration 19 ainda não foi aplicada ao banco remoto.
+- O telefone de contato da barbearia é um dado comercial público e deverá permanecer distinto dos telefones pessoais dos profissionais e dos clientes.
+
+### Separação entre decisões e implementação
+
+- A interface pública de descoberta, a nova rota `/app), o checkout Asaas, os webhooks e a ativação/bloqueio comercial ainda precisam ser implementados e testados.
+- O schema atual foi criado com trial de 7 dias. Remover o trial exige uma **nova migration** e ajustes nas funções de criação da barbearia e nas regras de assinatura. Não editar migrations já aplicadas nem alterar o banco remoto sem autorização explícita do proprietário.
+- Até a implementação e validação do novo fluxo, não considerar a cobrança Asaas ou o marketplace como funcionalidades disponíveis em produção.
+
+### Fluxo de entrada e separação de públicos (2026-12-05)
+
+- A rota raiz `/` será a entrada pública padrão do BarberFlow e deverá abrir a experiência de descoberta para qualquer visitante, sem exigir login.
+- O visitante será tratado como cliente por padrão: poderá pesquisar e visualizar barbearias, consultar perfis, serviços, profissionais e preços e solicitar agendamentos sem criar conta ou entrar no sistema.
+- O fluxo público de agendamento existente em `/b/:slug` será mantido e integrado à descoberta da página inicial. O acompanhamento por token em `/r/:token` também continuará público, sem login.
+- A página inicial pública deverá apresentar uma opção claramente separada, como **“Tenho uma barbearia”** ou **“Sou barbeiro”**, para quem deseja cadastrar e administrar um estabelecimento.
+- Essa opção levará a uma página comercial que explica o BarberFlow, seus benefícios e o plano único de lançamento de R$ 39,99 por mês, deixando explícito que o uso operacional exige assinatura paga.
+- Para cadastrar e administrar uma barbearia, o proprietário deverá criar uma conta e autenticar-se. A conta autenticada será usada para o painel e para administrar a assinatura. Isso não cria nem exige contas para clientes.
+- O fluxo do proprietário será: conhecer a oferta → criar conta/entrar → preencher os dados da barbearia → visualizar e concluir a contratação → aguardar confirmação segura do pagamento → receber ativação operacional automática → acessar o painel.
+- O cadastro da barbearia e a contratação deverão ser etapas distintas e com estados claros. Antes da confirmação do pagamento, o proprietário poderá acessar apenas as etapas necessárias de cadastro, checkout e regularização; não poderá usar agenda, catálogo operacional, financeiro ou demais recursos de gestão.
+- O painel de gestão será acessado por `/app` e exigirá autenticação. Rotas atuais do painel que dependem de login deverão ser migradas para esse espaço; `/` deixará de redirecionar visitantes para login ou painel.
+- A rota `/sou-barbeiro` será a página comercial. `/cadastro` será a entrada de criação de conta do proprietário; a rota atual `/signup` poderá ser mantida como alias/compatibilidade durante a transição.
+- Profissionais convidados continuarão entrando por convite e autenticação, sem alterar o fluxo de clientes públicos.
+- Não solicitar login, senha ou cadastro do cliente para pesquisar, visualizar barbearias, solicitar agendamento, consultar ou cancelar pelo link de acompanhamento.
+- Essas são decisões de produto e fluxo. **Não significam que as rotas, marketplace, checkout ou controle de acesso já estejam implementados.** A implementação deverá ser feita em etapas, preservando a segurança do backend e sem alterar o banco remoto sem autorização explícita.
+
