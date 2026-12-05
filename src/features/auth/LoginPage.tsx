@@ -30,7 +30,7 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const { register, handleSubmit, formState } = useForm<Values>({ resolver: zodResolver(schema) });
 
-  if (session) return <Navigate to="/" replace />;
+  if (session) return <Navigate to="/app" replace />;
 
   const onSubmit = handleSubmit(async (values) => {
     setError(null);
@@ -41,7 +41,7 @@ export function LoginPage() {
         return;
       }
       const from = (location.state as { from?: string } | null)?.from;
-      navigate(from && from.startsWith('/') ? from : '/', { replace: true });
+      navigate(from && from.startsWith('/') ? from : '/app', { replace: true });
     } catch (authError) {
       setError(getLoginErrorMessage(authError instanceof Error ? authError.message : undefined));
     }
