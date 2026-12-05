@@ -107,14 +107,14 @@ export function FinancePage() {
     { label: 'Recebido', value: r ? brl(r.income_total) : '—', detail: 'Entradas no mês', accent: 'text-emerald-300', icon: '↗' },
     { label: 'Estornos', value: r ? brl(r.refunds_total) : '—', detail: 'Valores devolvidos', accent: 'text-rose-300', icon: '↘' },
     { label: 'Despesas', value: r ? brl(r.expenses_total) : '—', detail: 'Custos registrados', accent: 'text-amber-300', icon: '−' },
-    { label: 'Resultado', value: r ? brl(r.result) : '—', detail: 'Saldo do período', accent: 'text-violet-300', icon: '=' },
+    { label: 'Resultado', value: r ? brl(r.result) : '—', detail: 'Saldo do período', accent: 'text-[#d6a77e]', icon: '=' },
   ];
 
   return (
     <div className="mx-auto max-w-6xl space-y-7">
       <header className="flex flex-col gap-4 border-b border-[#3a3c3d] pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-violet-300">Controle financeiro</p>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#d6a77e]">Controle financeiro</p>
           <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#f2f0eb] sm:text-3xl">Financeiro</h1>
           <p className="mt-1 text-sm text-[#aaa69e]">Acompanhe entradas, despesas e valores pendentes.</p>
         </div>
@@ -149,7 +149,7 @@ export function FinancePage() {
       <section className="rounded-2xl border border-[#3a3c3d] bg-[#1c1d1e] p-5 shadow-lg shadow-black/10 sm:p-6" aria-labelledby="abertos">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div><h2 id="abertos" className="text-lg font-semibold text-[#f2f0eb]">Valores a receber</h2><p className="text-sm text-[#918d85]">Atendimentos concluídos com saldo pendente</p></div>
-          <span className="rounded-full bg-[#30271f]0/15 px-3 py-1 text-xs font-semibold text-violet-200">{unsettled.data?.length ?? 0} pendentes</span>
+          <span className="rounded-full bg-[#a96f43]/15 px-3 py-1 text-xs font-semibold text-[#f0d8c1]">{unsettled.data?.length ?? 0} pendentes</span>
         </div>
         {unsettled.isLoading ? <p className="text-sm text-[#918d85]">Carregando atendimentos…</p> : null}
         {unsettled.isError ? <div className="mb-3"><Alert>Não foi possível carregar os valores pendentes.</Alert></div> : null}
