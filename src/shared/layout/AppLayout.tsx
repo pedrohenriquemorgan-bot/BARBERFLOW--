@@ -61,7 +61,7 @@ export function AppLayout() {
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#191b1c]/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden">
         <div className="mx-auto flex max-w-lg items-center justify-around">
           {items.map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.to === '/'} className={({ isActive }) => `flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl px-1 py-2 text-xs font-medium transition ${isActive ? 'bg-[#a96f43]/15 text-[#e0b58f]' : 'text-slate-500'}`}>
+            <NavLink key={item.to} to={item.to} end={item.to === '/app'} className={({ isActive }) => `flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl px-1 py-2 text-xs font-medium transition ${isActive ? 'bg-[#a96f43]/15 text-[#e0b58f]' : 'text-slate-500'}`}>
               <span className="text-xl">{item.icon}</span><span className="truncate">{item.label}</span>
             </NavLink>
           ))}
