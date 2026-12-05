@@ -4,9 +4,12 @@ import { FullPageMessage } from '@/shared/ui/Screen';
 import { supabase } from '@/shared/lib/supabase';
 
 export function CustomerRequireAuth() {
-  const { session, loading } = useAuth();
+  const { session, loading, accountType, accountTypeLoading } = useAuth();
   if (loading) return <FullPageMessage>Carregando…</FullPageMessage>;
   if (!session) return <Navigate to="/cliente/entrar" replace />;
+  if (accountTypeLoading) return <FullPageMessage>Verificando sua conta…</FullPageMessage>;
+  if (accountType === 'business') return <Navigate to="/app" replace />;
+  if (accountType !== 'customer') return <FullPageMessage>Não foi possível validar o tipo da sua conta. Entre novamente.</FullPageMessage>;
   return <Outlet />;
 }
 
