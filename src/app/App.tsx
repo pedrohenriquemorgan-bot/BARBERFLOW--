@@ -4,6 +4,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from '@/features/auth/AuthProvider';
 import { RequireAuth } from '@/features/auth/RequireAuth';
 
+const CustomerDashboardPage = lazy(() => import('@/features/customer/CustomerDashboardPage').then((module) => ({ default: module.CustomerDashboardPage })));
+const CustomerAccessPage = lazy(() => import('@/features/customer/CustomerAccessPage').then((module) => ({ default: module.CustomerAccessPage })));
 const DiscoveryPage = lazy(() => import('@/features/discovery/DiscoveryPage').then((module) => ({ default: module.DiscoveryPage })));
 const BarberLandingPage = lazy(() => import('@/features/discovery/BarberLandingPage').then((module) => ({ default: module.BarberLandingPage })));
 const LoginPage = lazy(() => import('@/features/auth/LoginPage').then((module) => ({ default: module.LoginPage })));
@@ -41,6 +43,9 @@ export function App() {
             <Routes>
               <Route path="/" element={<DiscoveryPage />} />
               <Route path="/sou-barbeiro" element={<BarberLandingPage />} />
+              <Route path="/cliente/entrar" element={<CustomerAccessPage mode="login" />} />
+              <Route path="/cliente/cadastro" element={<CustomerAccessPage mode="signup" />} />
+              <Route path="/cliente" element={<RequireAuth><CustomerDashboardPage /></RequireAuth>} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/cadastro" element={<SignupPage />} />
               <Route path="/signup" element={<SignupPage />} />
