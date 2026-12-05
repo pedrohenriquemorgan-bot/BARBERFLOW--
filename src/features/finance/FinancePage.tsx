@@ -120,7 +120,7 @@ export function FinancePage() {
         </div>
         <div className="flex items-center gap-2">
           <span className="rounded-xl border border-white/10 bg-[#1c1d1e]/5 px-3 py-2 text-sm text-[#d0ccc4]">Mês atual</span>
-          <Link to="/" className="rounded-xl border border-violet-400/30 bg-[#30271f]0/10 px-3 py-2 text-sm font-semibold text-violet-200 transition hover:bg-[#30271f]0/20">Voltar ao painel</Link>
+          <Link to="/app" className="rounded-xl border border-[#c58a5a]/30 bg-[#a96f43]/10 px-3 py-2 text-sm font-semibold text-[#f0d8c1] transition hover:bg-[#a96f43]/20">Voltar ao painel</Link>
         </div>
       </header>
 
