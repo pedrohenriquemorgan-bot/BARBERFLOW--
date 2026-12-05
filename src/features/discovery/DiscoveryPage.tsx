@@ -17,6 +17,7 @@ export function DiscoveryPage() {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <Link to="/" className="text-xl font-black tracking-[0.16em] text-white">BARBER<span className="text-[#c58a5a]">FLOW</span></Link>
           <nav className="flex items-center gap-3 text-sm">
+            <Link to="/cliente" className="font-semibold text-xs text-slate-300 hover:text-white sm:text-sm">Minha área</Link>
             <Link to="/sou-barbeiro" className="font-semibold text-xs text-[#e0b58f] hover:text-white sm:text-sm">Tenho uma barbearia</Link>
             <Link to="/login" className="rounded-xl border border-white/10 px-4 py-2 font-medium text-slate-300 hover:border-[#c58a5a]/50 hover:text-white">Entrar</Link>
           </nav>
@@ -38,6 +39,7 @@ export function DiscoveryPage() {
             <button type="submit" className="min-h-12 rounded-xl bg-[#a96f43] px-7 text-sm font-bold text-white transition hover:bg-[#bd8052]">Buscar barbearias</button>
           </form>
           <p className="mt-3 text-xs text-slate-500">Pesquise por nome, cidade ou estado.</p>
+          <p className="mt-4 text-sm text-slate-400">Quer guardar seu histórico e acompanhar seus atendimentos? <Link to="/cliente/cadastro" className="font-semibold text-[#e0b58f] hover:text-white">Crie sua conta gratuita</Link> — opcional para agendar.</p>
         </div>
       </section>
 
