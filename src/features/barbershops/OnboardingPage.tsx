@@ -39,7 +39,7 @@ export function OnboardingPage() {
   if (alreadyOwnsBarbershop) {
     return (
       <CenteredCard title="Você já tem uma barbearia" subtitle="Cada conta pode criar uma barbearia. Para participar de outras, solicite um convite ao proprietário.">
-        <Link to="/" className="text-sm font-semibold text-brand-700 underline">Voltar ao painel</Link>
+        <Link to="/app" className="text-sm font-semibold text-brand-700 underline">Voltar ao painel</Link>
       </CenteredCard>
     );
   }
@@ -55,7 +55,7 @@ export function OnboardingPage() {
       const id = await createBarbershop(values);
       await queryClient.invalidateQueries({ queryKey: ['memberships'] });
       setActive(id);
-      navigate('/', { replace: true });
+      navigate('/app', { replace: true });
     } catch (e) {
       setError(describeCreateBarbershopError(e as { code?: string; message?: string }));
     }
@@ -107,7 +107,7 @@ export function OnboardingPage() {
 
         <Button type="submit" loading={formState.isSubmitting} className="w-full">Criar barbearia</Button>
       </form>
-      {options.length > 0 ? <Link to="/" className="text-sm font-medium text-brand-700 underline">Voltar</Link> : null}
+      {options.length > 0 ? <Link to="/app" className="text-sm font-medium text-brand-700 underline">Voltar ao painel</Link> : null}
     </CenteredCard>
   );
 }
