@@ -38,7 +38,7 @@ export function SignupPage() {
       const { data, error: authError } = await supabase.auth.signUp({
         email: values.email,
         password: values.password,
-        options: { data: { full_name: values.fullName }, emailRedirectTo: `${window.location.origin}/login` },
+        options: { data: { full_name: values.fullName, account_type: 'business' }, emailRedirectTo: `${window.location.origin}/login` },
       });
       if (authError) {
         setError(getSignupErrorMessage(authError.message));
