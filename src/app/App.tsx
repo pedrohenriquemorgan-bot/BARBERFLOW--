@@ -4,6 +4,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from '@/features/auth/AuthProvider';
 import { RequireAuth } from '@/features/auth/RequireAuth';
 
+const DiscoveryPage = lazy(() => import('@/features/discovery/DiscoveryPage').then((module) => ({ default: module.DiscoveryPage })));
+const BarberLandingPage = lazy(() => import('@/features/discovery/BarberLandingPage').then((module) => ({ default: module.BarberLandingPage })));
 const LoginPage = lazy(() => import('@/features/auth/LoginPage').then((module) => ({ default: module.LoginPage })));
 const SignupPage = lazy(() => import('@/features/auth/SignupPage').then((module) => ({ default: module.SignupPage })));
 const BarbershopProvider = lazy(() => import('@/features/barbershops/BarbershopContext').then((module) => ({ default: module.BarbershopProvider })));
@@ -37,7 +39,10 @@ export function App() {
         <AuthProvider>
           <Suspense fallback={<RouteLoading />}>
             <Routes>
+              <Route path="/" element={<DiscoveryPage />} />
+              <Route path="/sou-barbeiro" element={<BarberLandingPage />} />
               <Route path="/login" element={<LoginPage />} />
+              <Route path="/cadastro" element={<SignupPage />} />
               <Route path="/signup" element={<SignupPage />} />
               <Route path="/b/:slug" element={<BookingPage />} />
               <Route path="/r/:token" element={<ManagePage />} />
@@ -47,7 +52,7 @@ export function App() {
 
                 <Route element={<BarbershopProvider><Outlet /></BarbershopProvider>}>
                   <Route element={<AppLayout />}>
-                    <Route path="/" element={<HomePage />} />
+                    <Route path="/app" element={<HomePage />} />
                     <Route path="/onboarding" element={<OnboardingPage />} />
                     <Route path="/perfil" element={<ProfilePage />} />
                     <Route path="/solicitacoes" element={<RequestsPage />} />
