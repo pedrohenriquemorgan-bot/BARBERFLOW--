@@ -96,3 +96,27 @@ option { background: #2B2B2B; color: #E5E5E5; }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Neutraliza os antigos acentos cobre e violeta das telas preservadas. */
+.text-white, .text-slate-100 { color: #E5E5E5 !important; }
+.text-slate-200 { color: #D4D4D4 !important; }
+[class~="text-[#c58a5a]"],
+[class~="text-[#d6a77e]"],
+[class~="text-[#e0b58f]"],
+[class~="text-[#f0d8c1]"] { color: #93C5FD !important; }
+
+[class~="bg-[#a96f43]"] { background-color: #2563EB !important; }
+[class~="bg-[#a96f43]/10"],
+[class~="bg-[#a96f43]/15"],
+[class~="bg-[#a96f43]/20"] { background-color: rgb(37 99 235 / 12%) !important; }
+[class~="hover:bg-[#bd8052]"]:hover { background-color: #1D4ED8 !important; }
+[class~="bg-[#101112]"] { background-color: #111111 !important; }
+[class~="bg-[#17191a]"],
+[class~="bg-[#191b1c]"] { background-color: #202020 !important; }
+[class~="bg-[#1b1d1e]"],
+[class~="bg-[#1c1d1e]"] { background-color: #242424 !important; }
+[class~="bg-[#252728]"],
+[class~="bg-[#30271f]"] { background-color: #2B2B2B !important; }
+[class~="border-[#c58a5a]"],
+[class~="border-[#76543b]"] { border-color: #315A9E !important; }
+[class*="from-[#a96f43]"] { background-image: none !important; }
