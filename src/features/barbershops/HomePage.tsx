@@ -51,15 +51,15 @@ function BarberSlotPreference({ membershipId }: { membershipId: string }) {
   });
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" aria-labelledby="slot-preference">
-      <h2 id="slot-preference" className="text-base font-semibold text-slate-900">
+    <section className="rounded-2xl border border-white/10 bg-[#141414] p-5 shadow-sm" aria-labelledby="slot-preference">
+      <h2 id="slot-preference" className="text-base font-semibold text-white">
         Minha frequência de horários
       </h2>
-      <p className="mt-2 text-sm leading-6 text-slate-500">
+      <p className="mt-2 text-sm leading-6 text-[#A1A1AA]">
         Padrão: novos horários a cada 1 hora. Flexível: novos horários conforme a duração de cada serviço.
       </p>
 
-      {profile.isLoading ? <p className="mt-3 text-sm text-slate-600">Carregando preferência…</p> : null}
+      {profile.isLoading ? <p className="mt-3 text-sm text-[#A1A1AA]">Carregando preferência…</p> : null}
       {profile.isError ? <Alert>{describeError(profile.error)}</Alert> : null}
       {profile.data === null && !profile.isLoading && !profile.isError ? (
         <Alert tone="info">Seu perfil profissional ainda não foi cadastrado pelo proprietário.</Alert>
@@ -68,12 +68,12 @@ function BarberSlotPreference({ membershipId }: { membershipId: string }) {
       {profile.data ? (
         <div className="mt-4 space-y-3">
           {update.isError ? <Alert>{describeError(update.error)}</Alert> : null}
-          <label htmlFor="own-slot-mode" className="block text-sm font-medium text-slate-800">
+          <label htmlFor="own-slot-mode" className="block text-sm font-medium text-[#E4E4E7]">
             Frequência dos horários
           </label>
           <select
             id="own-slot-mode"
-            className="min-h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
+            className="min-h-12 w-full rounded-xl border border-white/10 bg-[#1C1C1C] px-4 text-sm outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20"
             value={profile.data.slot_mode}
             onChange={(e) => update.mutate(e.target.value as 'hourly' | 'flexible')}
             disabled={update.isPending}
@@ -81,7 +81,7 @@ function BarberSlotPreference({ membershipId }: { membershipId: string }) {
             <option value="hourly">Padrão — a cada 1 hora</option>
             <option value="flexible">Flexível — conforme duração do serviço</option>
           </select>
-          {update.isPending ? <p className="text-sm text-slate-500">Salvando preferência…</p> : null}
+          {update.isPending ? <p className="text-sm text-[#A1A1AA]">Salvando preferência…</p> : null}
         </div>
       ) : null}
     </section>
@@ -130,10 +130,10 @@ export function HomePage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <section className="overflow-hidden rounded-3xl bg-[#171521] p-6 text-white shadow-sm sm:p-8">
+      <section className="overflow-hidden rounded-xl border border-white/10 bg-[#141414] p-6 text-white shadow-panel sm:p-8">
         <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
           <div>
-            <p className="text-sm font-medium text-violet-300">PAINEL DE CONTROLE</p>
+            <p className="text-sm font-medium text-[#93C5FD]">PAINEL DE CONTROLE</p>
             <h1 className="mt-2 text-2xl font-bold sm:text-3xl">
               {active.barbershop.name}
             </h1>
@@ -143,10 +143,10 @@ export function HomePage() {
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <span className="rounded-full bg-white/10 px-4 py-2 text-xs font-medium text-white">
+            <span className="rounded-full bg-[#141414]/10 px-4 py-2 text-xs font-medium text-white">
               {ROLE_LABEL[active.membership.role]}
             </span>
-            <span className="rounded-full bg-white/10 px-4 py-2 text-xs font-medium text-white">
+            <span className="rounded-full bg-[#141414]/10 px-4 py-2 text-xs font-medium text-white">
               {STATUS_LABEL[active.barbershop.status]}
             </span>
           </div>
@@ -154,15 +154,15 @@ export function HomePage() {
       </section>
 
       {options.length > 1 ? (
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <label htmlFor="switch" className="mb-2 block text-sm font-semibold text-slate-800">
+        <section className="rounded-2xl border border-white/10 bg-[#141414] p-5 shadow-sm">
+          <label htmlFor="switch" className="mb-2 block text-sm font-semibold text-[#E4E4E7]">
             Barbearia selecionada
           </label>
           <select
             id="switch"
             value={active.barbershop.id}
             onChange={(e) => setActive(e.target.value)}
-            className="min-h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
+            className="min-h-12 w-full rounded-xl border border-white/10 bg-[#1C1C1C] px-4 text-sm outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20"
           >
             {options.map((o) => (
               <option key={o.barbershop.id} value={o.barbershop.id}>
@@ -174,17 +174,17 @@ export function HomePage() {
       ) : null}
 
       <section className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <p className="text-sm font-medium text-slate-500">Situação da barbearia</p>
-          <p className="mt-2 text-xl font-bold text-slate-900">
+        <div className="rounded-2xl border border-white/10 bg-[#141414] p-5 shadow-sm">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#71717A]">Situação da barbearia</p>
+          <p className="mt-2 text-xl font-bold text-white">
             {STATUS_LABEL[active.barbershop.status]}
           </p>
-          <p className="mt-1 text-xs text-slate-500">Status cadastral</p>
+          <p className="mt-1 text-xs text-[#A1A1AA]">Status cadastral</p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <p className="text-sm font-medium text-slate-500">Assinatura</p>
-          <p className="mt-2 text-sm font-semibold leading-6 text-slate-900">
+        <div className="rounded-2xl border border-white/10 bg-[#141414] p-5 shadow-sm">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#71717A]">Assinatura</p>
+          <p className="mt-2 text-sm font-semibold leading-6 text-white">
             {accessQuery.isLoading
               ? 'Carregando…'
               : accessQuery.isError
@@ -199,37 +199,37 @@ export function HomePage() {
 
       <section className="space-y-4">
         <div>
-          <h2 className="text-lg font-bold text-slate-900">Acesso rápido</h2>
-          <p className="mt-1 text-sm text-slate-500">Encontre as principais áreas do sistema.</p>
+          <h2 className="text-lg font-bold text-white">Acesso rápido</h2>
+          <p className="mt-1 text-sm text-[#A1A1AA]">Encontre as principais áreas do sistema.</p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Link to="/solicitacoes" className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-violet-300 hover:shadow-md">
+          <Link to="/solicitacoes" className="group rounded-2xl border border-white/10 bg-[#141414] p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#2563EB] hover:shadow-md">
             <span className="text-2xl">▦</span>
-            <h3 className="mt-3 font-semibold text-slate-900 group-hover:text-violet-700">Agenda e solicitações</h3>
-            <p className="mt-1 text-sm text-slate-500">Acompanhe os agendamentos da barbearia.</p>
+            <h3 className="mt-3 font-semibold text-white group-hover:text-[#60A5FA]">Agenda e solicitações</h3>
+            <p className="mt-1 text-sm text-[#A1A1AA]">Acompanhe os agendamentos da barbearia.</p>
           </Link>
 
           {active.membership.role === 'owner' ? (
             <>
-              <Link to="/catalogo" className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-violet-300 hover:shadow-md">
+              <Link to="/catalogo" className="group rounded-2xl border border-white/10 bg-[#141414] p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#2563EB] hover:shadow-md">
                 <span className="text-2xl">✂</span>
-                <h3 className="mt-3 font-semibold text-slate-900 group-hover:text-violet-700">Catálogo e expediente</h3>
-                <p className="mt-1 text-sm text-slate-500">Gerencie serviços e profissionais.</p>
+                <h3 className="mt-3 font-semibold text-white group-hover:text-[#60A5FA]">Catálogo e expediente</h3>
+                <p className="mt-1 text-sm text-[#A1A1AA]">Gerencie serviços e profissionais.</p>
               </Link>
 
-              <Link to="/financeiro" className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-violet-300 hover:shadow-md">
+              <Link to="/financeiro" className="group rounded-2xl border border-white/10 bg-[#141414] p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#2563EB] hover:shadow-md">
                 <span className="text-2xl">◈</span>
-                <h3 className="mt-3 font-semibold text-slate-900 group-hover:text-violet-700">Financeiro</h3>
-                <p className="mt-1 text-sm text-slate-500">Consulte pagamentos e despesas.</p>
+                <h3 className="mt-3 font-semibold text-white group-hover:text-[#60A5FA]">Financeiro</h3>
+                <p className="mt-1 text-sm text-[#A1A1AA]">Consulte pagamentos e despesas.</p>
               </Link>
             </>
           ) : null}
 
-          <Link to="/onboarding" className="group rounded-2xl border border-dashed border-slate-300 bg-white p-5 transition hover:border-violet-400 hover:bg-violet-50/40">
+          <Link to="/onboarding" className="group rounded-2xl border border-dashed border-slate-300 bg-[#141414] p-5 transition hover:border-[#2563EB] hover:bg-[#2563EB]/10">
             <span className="text-2xl">＋</span>
-            <h3 className="mt-3 font-semibold text-slate-900 group-hover:text-violet-700">Criar outra barbearia</h3>
-            <p className="mt-1 text-sm text-slate-500">Cadastre uma nova unidade no sistema.</p>
+            <h3 className="mt-3 font-semibold text-white group-hover:text-[#60A5FA]">Criar outra barbearia</h3>
+            <p className="mt-1 text-sm text-[#A1A1AA]">Cadastre uma nova unidade no sistema.</p>
           </Link>
         </div>
       </section>
@@ -238,9 +238,9 @@ export function HomePage() {
         <BarberSlotPreference membershipId={active.membership.id} />
       ) : null}
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <p className="text-sm font-semibold text-slate-800">Página pública da barbearia</p>
-        <p className="mt-2 break-all text-sm text-violet-700">/b/{active.barbershop.slug}</p>
+      <section className="rounded-2xl border border-white/10 bg-[#141414] p-5 shadow-sm">
+        <p className="text-sm font-semibold text-[#E4E4E7]">Página pública da barbearia</p>
+        <p className="mt-2 break-all text-sm text-[#60A5FA]">/b/{active.barbershop.slug}</p>
       </section>
     </div>
   );
