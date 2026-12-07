@@ -151,9 +151,25 @@ As decisões abaixo foram aprovadas pelo proprietário do produto. **O registro 
 
 ### Separação entre decisões e implementação
 
-- A interface pública de descoberta, a nova rota `/app), o checkout Asaas, os webhooks e a ativação/bloqueio comercial ainda precisam ser implementados e testados.
-- O schema atual foi criado com trial de 7 dias. Remover o trial exige uma **nova migration** e ajustes nas funções de criação da barbearia e nas regras de assinatura. Não editar migrations já aplicadas nem alterar o banco remoto sem autorização explícita do proprietário.
-- Até a implementação e validação do novo fluxo, não considerar a cobrança Asaas ou o marketplace como funcionalidades disponíveis em produção.
+- A interface pública de descoberta, a nova rota `/app`, o checkout Stripe, os webhooks e a ativação/bloqueio comercial ainda precisam ser implementados e testados.
+- O schema original foi criado com trial de 7 dias. A remoção do trial automático foi preparada na migration 22; ela ainda precisa ser validada e aplicada nos ambientes apropriados.
+- Não editar migrations anteriores já aplicadas nem alterar o banco remoto sem autorização explícita do proprietário.
+- Até a implementação e validação do novo fluxo, não considerar a cobrança Stripe ou o marketplace como funcionalidades disponíveis em produção.
+
+### Cobrança BarberFlow via Stripe (aprovado em 2026-12-07)
+
+- Provedor de pagamento: **Stripe**. Não usar Asaas.
+- Plano único: **R$ 39,99 por mês**, sem período gratuito.
+- **Cartão de crédito:** Stripe Billing, assinatura mensal com renovação automática.
+- **Pix:** pagamento avulso de R$ 39,99 por ciclo, com renovação manual pelo proprietário. Não apresentar Pix como recorrente/automático: contas Stripe brasileiras aceitam Pix para pagamentos únicos, mas não Pix Automático recorrente.
+- A assinatura Pix só fica ativa após confirmação do pagamento pelo webhook assinado da Stripe. A cada ciclo, deve existir uma nova cobrança; ausência de pagamento até o vencimento encerra o acesso operacional, sem período de carência.
+- O cartão só ativa/renova o período após confirmação confiável de pagamento da Stripe; redirecionamento de sucesso do Checkout não é prova de pagamento.
+- O backend deverá validar usuário autenticado e papel owner da barbearia antes de criar Checkout. Chaves secretas e webhook signing secret ficam exclusivamente nos secrets do Supabase Edge Functions; nunca no frontend nem no Git.
+- Webhooks devem validar assinatura sobre o corpo bruto, ser idempotentes por ID do evento e registrar eventos em `webhook_events`. Não confiar em valores, status, barbershop_id ou redirects enviados pelo navegador.
+- A ativação local deve preservar uma única assinatura não cancelada por barbearia, os estados existentes e a regra de bloqueio calculada pelo relógio do servidor.
+- A implementação ainda depende de preparar a persistência dos IDs de Customer/Checkout/Subscription/PaymentIntent e a associação segura dos pagamentos com a barbearia; revisar o schema antes de criar migration nova.
+- O Pix manual exige uma tela para gerar/consultar a cobrança de cada ciclo e uma rotina de aviso/renovação. A confirmação deve ocorrer por webhook, não por botão do usuário.
+- A conta Stripe e os testes de produção só poderão ser configurados pelo titular adulto/legalmente autorizado da operação. Desenvolvimento e testes devem usar ambiente de teste até a revisão final.
 
 ### Fluxo de entrada e separação de públicos (2026-12-05)
 
