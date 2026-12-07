@@ -30,7 +30,7 @@ const queryClient = new QueryClient({
 
 function RouteLoading() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#11101b] p-6 text-sm text-slate-300" role="status" aria-live="polite">
+    <div className="flex min-h-screen items-center justify-center bg-[#111111] p-6 text-sm text-slate-300" role="status" aria-live="polite">
       Carregando…
     </div>
   );
