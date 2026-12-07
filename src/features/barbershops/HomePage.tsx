@@ -1,4 +1,5 @@
 
+import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
@@ -108,6 +109,7 @@ function describeAccess(access: SubscriptionAccess | null): { text: string; oper
 
 export function HomePage() {
   const { loading, error, options, active, setActive } = useBarbershops();
+  const [linkFeedback, setLinkFeedback] = useState('');
 
   const accessQuery = useQuery({
     queryKey: ['subscription-access', active?.barbershop.id],
@@ -127,6 +129,17 @@ export function HomePage() {
 
   const access = accessQuery.data ?? null;
   const accessDescription = describeAccess(access);
+  const publicPath = `/b/${active.barbershop.slug}`;
+  const publicUrl = `${window.location.origin}${publicPath}`;
+
+  const copyPublicLink = async () => {
+    try {
+      await navigator.clipboard.writeText(publicUrl);
+      setLinkFeedback('Link copiado. Você já pode compartilhar com seus clientes.');
+    } catch {
+      setLinkFeedback('Não foi possível copiar automaticamente. Selecione e copie o endereço exibido acima.');
+    }
+  };
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -238,9 +251,47 @@ export function HomePage() {
         <BarberSlotPreference membershipId={active.membership.id} />
       ) : null}
 
-      <section className="rounded-2xl border border-white/10 bg-[#141414] p-5 shadow-sm">
-        <p className="text-sm font-semibold text-[#E4E4E7]">Página pública da barbearia</p>
-        <p className="mt-2 break-all text-sm text-[#60A5FA]">/b/{active.barbershop.slug}</p>
+      <section className="rounded-2xl border border-[#414141] bg-[#242424] p-5 shadow-panel sm:p-6">
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold text-[#E5E5E5]">Página pública da barbearia</p>
+            <p className="mt-1 text-sm text-[#A3A3A3]">Compartilhe este endereço para seus clientes conhecerem os serviços e solicitarem horários.</p>
+            <p className="mt-3 break-all rounded-lg border border-[#454545] bg-[#2B2B2B] px-3 py-3 text-sm font-medium text-[#93C5FD]" aria-label="Link público da barbearia">
+              {publicUrl}
+            </p>
+            {linkFeedback ? <p className="mt-2 text-xs text-[#B8B8B8]" role="status" aria-live="polite">{linkFeedback}</p> : null}
+            <div className="mt-4 flex flex-col gap-2 sm:max-w-xs">
+              <button type="button" onClick={() => void copyPublicLink()} className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#2563EB] bg-[#2563EB] px-4 text-sm font-semibold text-white transition hover:bg-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:ring-offset-2 focus:ring-offset-[#242424]">
+                Copiar link
+              </button>
+              <a href={publicPath} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#505050] bg-[#303030] px-4 text-sm font-semibold text-[#D4D4D4] transition hover:bg-[#3A3A3A] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]">
+                Abrir página pública
+              </a>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 flex-col items-center rounded-xl border border-[#454545] bg-[#2B2B2B] p-4 sm:w-56">
+            <p className="text-sm font-semibold text-[#E5E5E5]">QR Code para compartilhar</p>
+            <img
+              src={`https://api.qrserver.com/v1/create-qr-code/?size=320x320&format=png&data=${encodeURIComponent(publicUrl)}`}
+              alt={`QR Code da página pública de ${active.barbershop.name}`}
+              width={180}
+              height={180}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              className="mt-3 h-44 w-44 rounded-lg bg-white object-contain p-1"
+            />
+            <a
+              href={`https://api.qrserver.com/v1/create-qr-code/?size=640x640&format=png&data=${encodeURIComponent(publicUrl)}`}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-3 inline-flex min-h-10 w-full items-center justify-center rounded-lg border border-[#505050] bg-[#343434] px-3 text-sm font-semibold text-[#D4D4D4] transition hover:bg-[#404040] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]"
+            >
+              Abrir QR Code para salvar PNG
+            </a>
+            <p className="mt-2 text-center text-xs leading-5 text-[#A3A3A3]">O QR Code direciona diretamente para a página pública desta barbearia.</p>
+          </div>
+        </div>
       </section>
     </div>
   );
