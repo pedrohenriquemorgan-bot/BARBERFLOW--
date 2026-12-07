@@ -1,4 +1,4 @@
-/** BarberFlow — identidade visual oficial: preto, branco, azul e vermelho. */
+/** BarberFlow — preto, cinza-chumbo, branco, azul e vermelho. */
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
@@ -6,11 +6,11 @@ export default {
     extend: {
       colors: {
         brand: {
-          black: '#0A0A0A',
-          surface: '#101010',
-          elevated: '#171717',
-          border: '#292929',
-          white: '#FFFFFF',
+          black: '#111111',
+          surface: '#202020',
+          elevated: '#2B2B2B',
+          border: '#3A3A3A',
+          white: '#E5E5E5',
           blue: '#2563EB',
           red: '#DC2626',
           50: '#EFF6FF',
