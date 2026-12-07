@@ -55,26 +55,26 @@ button, a {
 
 /* Azul como acento principal; vermelho reservado para alertas. */
 .bg-violet-600, .bg-violet-500, .bg-brand-600 { background-color: #2563EB !important; }
-.hover\\:bg-violet-700:hover, .hover\\:bg-brand-700:hover { background-color: #1D4ED8 !important; }
+.hover\:bg-violet-700:hover, .hover\:bg-brand-700:hover { background-color: #1D4ED8 !important; }
 .text-violet-300, .text-violet-200, .text-violet-600, .text-violet-700,
 .text-brand-700 { color: #93C5FD !important; }
 .text-brand-900 { color: #DBEAFE !important; }
 .border-violet-200, .border-violet-300, .border-violet-400,
 .border-brand-600 { border-color: #315A9E !important; }
-.focus\\:border-violet-500:focus { border-color: #3B82F6 !important; }
-.focus\\:ring-violet-400:focus, .focus\\:ring-violet-500:focus {
+.focus\:border-violet-500:focus { border-color: #3B82F6 !important; }
+.focus\:ring-violet-400:focus, .focus\:ring-violet-500:focus {
   --tw-ring-color: rgb(37 99 235 / 35%) !important;
 }
-.hover\\:text-violet-700:hover { color: #BFDBFE !important; }
-.hover\\:border-violet-300:hover, .hover\\:border-violet-400:hover { border-color: #3B82F6 !important; }
+.hover\:text-violet-700:hover { color: #BFDBFE !important; }
+.hover\:border-violet-300:hover, .hover\:border-violet-400:hover { border-color: #3B82F6 !important; }
 .bg-violet-50 { background-color: #172554 !important; }
 .bg-brand-50 { background-color: #1E293B !important; }
-.bg-red-950\\/40 { background-color: rgb(69 10 10 / 35%) !important; }
-.bg-violet-950\\/40 { background-color: rgb(30 58 138 / 25%) !important; }
+.bg-red-950\/40 { background-color: rgb(69 10 10 / 35%) !important; }
+.bg-violet-950\/40 { background-color: rgb(30 58 138 / 25%) !important; }
 .text-violet-100 { color: #DBEAFE !important; }
-.border-violet-400\\/30 { border-color: rgb(59 130 246 / 35%) !important; }
+.border-violet-400\/30 { border-color: rgb(59 130 246 / 35%) !important; }
 
-.border-slate-100, .border-slate-200, .border-slate-200\\/80, .border-slate-300 {
+.border-slate-100, .border-slate-200, .border-slate-200\/80, .border-slate-300 {
   border-color: #414141 !important;
 }
 
