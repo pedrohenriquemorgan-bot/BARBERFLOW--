@@ -7,8 +7,8 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const styles: Record<Variant, string> = {
-  primary: 'border border-[#2563EB] bg-[#2563EB] text-white hover:border-[#1D4ED8] hover:bg-[#1D4ED8] disabled:border-[#303030] disabled:bg-[#303030] disabled:text-[#71717A]',
-  secondary: 'border border-white/15 bg-[#1A1A1A] text-[#E4E4E7] hover:border-white/25 hover:bg-[#222222] disabled:text-[#71717A]',
+  primary: 'border border-[#2563EB] bg-[#2563EB] text-[#F5F5F5] hover:border-[#1D4ED8] hover:bg-[#1D4ED8] disabled:border-[#454545] disabled:bg-[#454545] disabled:text-[#A0A0A0]',
+  secondary: 'border border-[#454545] bg-[#292929] text-[#D4D4D4] hover:border-[#5A5A5A] hover:bg-[#353535] disabled:text-[#929292]',
 };
 
 export function Button({ variant = 'primary', loading = false, disabled, children, className = '', ...rest }: Props) {
@@ -17,7 +17,7 @@ export function Button({ variant = 'primary', loading = false, disabled, childre
       {...rest}
       disabled={disabled || loading}
       aria-busy={loading}
-      className={`inline-flex min-h-11 items-center justify-center rounded-lg px-4 text-sm font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] disabled:cursor-not-allowed ${styles[variant]} ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center rounded-lg px-4 text-sm font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3B82F6] disabled:cursor-not-allowed ${styles[variant]} ${className}`}
     >
       {loading ? 'Aguarde…' : children}
     </button>
