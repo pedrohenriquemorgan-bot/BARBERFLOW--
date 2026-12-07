@@ -26,7 +26,7 @@ export function AppLayout() {
     <div className="min-h-screen bg-[#111111] text-[#D4D4D4]">
       <aside className={`fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-white/10 bg-[#242424] text-white transition-all duration-200 lg:flex ${collapsed ? 'w-20' : 'w-64'}`}>
         <div className="flex h-20 items-center border-b border-white/10 px-5">
-          <Link to="/" className="mx-auto block"><BrandLogo compact={collapsed} size="md" /></Link>
+          <Link to="/app" className="mx-auto block"><BrandLogo compact={collapsed} size="md" /></Link>
         </div>
         <nav className="flex-1 space-y-2 px-3 py-6">
           {!collapsed && <p className="mb-4 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">Menu principal</p>}
