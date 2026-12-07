@@ -9,13 +9,13 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: #0A0A0A;
-  color: #F5F5F5;
+  background: #111111;
+  color: #D4D4D4;
 }
 
 html {
   min-width: 320px;
-  background: #0A0A0A;
+  background: #111111;
   scroll-behavior: smooth;
 }
 
@@ -23,16 +23,16 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-  background: #0A0A0A;
+  background: #111111;
 }
 
 ::selection {
-  color: #0A0A0A;
-  background: #FFFFFF;
+  color: #FFFFFF;
+  background: #2563EB;
 }
 
 :focus-visible {
-  outline: 2px solid #2563EB;
+  outline: 2px solid #3B82F6;
   outline-offset: 3px;
 }
 
