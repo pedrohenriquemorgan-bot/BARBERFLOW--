@@ -142,20 +142,20 @@ export function HomePage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <section className="overflow-hidden rounded-3xl bg-[#171521] p-6 text-white shadow-sm sm:p-8">
+      <section className="overflow-hidden rounded-3xl bg-[#242424] border border-[#414141] p-6 text-white shadow-sm sm:p-8">
         <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
           <div>
-            <p className="text-sm font-medium text-violet-300">PAINEL DE CONTROLE</p>
+            <p className="text-sm font-medium text-[#93C5FD]">PAINEL DE CONTROLE</p>
             <h1 className="mt-2 text-2xl font-bold sm:text-3xl">
               {active.barbershop.name}
             </h1>
-            <p className="mt-2 text-sm text-slate-300">
+            <p className="mt-2 text-sm text-[#C4C4C4]">
               Gerencie sua barbearia em um só lugar.
             </p>
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <span className="rounded-full bg-white/10 px-4 py-2 text-xs font-medium text-white">
+            <span className="rounded-full bg-[#343434] px-4 py-2 text-xs font-medium text-white">
               {ROLE_LABEL[active.membership.role]}
             </span>
             <span className="rounded-full bg-white/10 px-4 py-2 text-xs font-medium text-white">
@@ -258,7 +258,7 @@ export function HomePage() {
         <BarberSlotPreference membershipId={active.membership.id} />
       ) : null}
 
-      <section className="rounded-2xl border border-violet-200 bg-white p-5 shadow-sm sm:p-6">
+      <section className="rounded-2xl border border-[#414141] bg-[#242424] p-5 shadow-sm sm:p-6">
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-slate-800">Página pública da barbearia</p>
