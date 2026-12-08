@@ -9,7 +9,6 @@ import { Button } from '@/shared/ui/Button';
 
 const goalsSchema=z.array(z.object({id:z.string().uuid(),goal_kind:z.enum(['income','expense_limit','profit']),period_start:z.string(),target_amount:z.number(),notes:z.string().nullable()}));
 const dateMonth=(d:Date)=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-01`;
-const nextMonth=(s:string)=>{const [y,m]=s.split('-').map(Number);return `${m===12?y+1:y}-${String(m===12?1:m+1).padStart(2,'0')}-01`;};
 const field='min-h-11 w-full rounded-xl border border-[#484a4b] bg-[#252728] px-3 text-sm text-[#f2f0eb] outline-none focus:border-[#c58a5a]';
 
 export function FinancialGoals(){
