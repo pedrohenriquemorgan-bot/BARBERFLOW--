@@ -42,7 +42,11 @@ jobs:
           version: 3.5.0
       - name: Initialize local Supabase config
         run: |
+          mkdir -p /tmp/barberflow-supabase-init
+          cd /tmp/barberflow-supabase-init
           supabase init --force
+          cp supabase/config.toml "$GITHUB_WORKSPACE/supabase/config.toml"
+          cd "$GITHUB_WORKSPACE"
           sed -i 's/^project_id = .*/project_id = "barberflow-ci"/' supabase/config.toml
       - name: Start local database
         run: supabase start --debug -x studio,imgproxy,edge-runtime,logflare,vector,supavisor
