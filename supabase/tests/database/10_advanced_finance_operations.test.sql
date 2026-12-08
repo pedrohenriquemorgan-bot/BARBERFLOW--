@@ -1,6 +1,6 @@
 -- pgTAP: operações transacionais do financeiro avançado.
 begin;
-select plan(12);
+select plan(15);
 
 insert into auth.users (id,email,email_confirmed_at) values
  ('00000000-0000-0000-0000-0000000000a1','finance-ops-owner@example.test',now()),
@@ -61,9 +61,19 @@ select is((select count(*) from public.financial_cash_movements
   where barbershop_id=current_setting('test.ops_shop')::uuid and transfer_group_id is not null),2::bigint,
   '11. transferência gera duas pernas vinculadas');
 
+select lives_ok($ select set_config('test.ops_manual_income',
+  public.financial_record_movement(current_setting('test.ops_shop')::uuid,current_setting('test.ops_account')::uuid,
+    'in','income',30,now(),'manual-income-01',null,'Receita avulsa')::text,true) $,
+  '12. lançamento manual registra receita');
+select lives_ok($ select set_config('test.ops_reversal',
+  public.financial_reverse_movement(current_setting('test.ops_manual_income')::uuid,'lançamento duplicado',now(),'reverse-income-01')::text,true) $,
+  '13. estorno cria movimento compensatório sem apagar o original');
+select is((select direction from public.financial_cash_movements where id=current_setting('test.ops_reversal')::uuid),
+  'out','14. estorno de entrada gera saída no mesmo caixa');
+
 select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated","aal":"aal1"}',true);
 select throws_ok($ select public.financial_create_account(current_setting('test.ops_shop')::uuid,'Conta indevida','bank',0,current_date) $,
-  '42501',null,'12. outro usuário não pode criar conta na barbearia');
+  '42501',null,'15. outro usuário não pode criar conta na barbearia');
 
 select * from finish();
 rollback;
