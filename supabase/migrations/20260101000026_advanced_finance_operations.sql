@@ -128,6 +128,9 @@ begin
     select 1 from public.financial_categories c
     where c.id=p_category_id and c.barbershop_id=p_barbershop_id and c.kind='income' and c.active
   ) then raise exception 'invalid_category' using errcode='22023'; end if;
+  if p_customer_id is not null and not exists (
+    select 1 from public.customers c where c.id=p_customer_id and c.barbershop_id=p_barbershop_id
+  ) then raise exception 'invalid_customer' using errcode='22023'; end if;
   insert into public.financial_receivables(barbershop_id,customer_id,customer_name_snapshot,category_id,description,amount,competence_date,due_date,notes,created_by)
   values(p_barbershop_id,p_customer_id,nullif(btrim(p_customer_name_snapshot),''),p_category_id,btrim(p_description),
          round(p_amount,2),p_competence_date,p_due_date,nullif(btrim(p_notes),''),(select auth.uid()))
