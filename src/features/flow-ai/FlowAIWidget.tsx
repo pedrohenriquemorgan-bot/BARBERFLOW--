@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { useBarbershops } from '@/features/barbershops/BarbershopContext';
@@ -11,9 +12,10 @@ export function FlowAIWidget(){
  const {active}=useBarbershops();const location=useLocation();const navigate=useNavigate();
  const [messages,setMessages]=useState<ChatMessage[]>([{role:'assistant',content:'Sou o Flow.IA. Posso analisar os indicadores financeiros disponíveis da sua barbearia e ajudar a interpretar os números. Nesta versão, meu acesso é somente de leitura.'}]);
  const [conversationId,setConversationId]=useState<string>();const [draft,setDraft]=useState('');const [sending,setSending]=useState(false);const [error,setError]=useState('');
+ useEffect(()=>{setConversationId(undefined);setMessages([{role:'assistant',content:'Sou o Flow.IA. Posso analisar os indicadores financeiros disponíveis da sua barbearia e ajudar a interpretar os números. Nesta versão, meu acesso é somente de leitura.'}]);},[active?.barbershop.id]);
  const isOpen=location.pathname==='/flow-ia';const isOwner=active?.membership.role==='owner';
  if(!isOwner)return null;
- async function send(e:React.FormEvent){
+ async function send(e:FormEvent){
   e.preventDefault();const message=draft.trim();if(!message||sending||!active)return;
   setDraft('');setError('');setMessages(old=>[...old,{role:'user',content:message}]);setSending(true);
   try{
