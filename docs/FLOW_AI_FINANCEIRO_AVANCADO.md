@@ -213,3 +213,13 @@ Os agregados executivos atuais são calculados no cliente a partir dos movimento
 - RPC `financial_profitability_by_professional` com receita recebida, comissões e contribuição por profissional.
 - Interface de relatório por período; contribuição não é apresentada como lucro líquido.
 - As migrations 29 e 30 ainda precisam passar pela CI antes de qualquer aplicação em ambiente remoto.
+
+
+### Etapa 3A — primeira versão funcional do Flow.IA (somente leitura)
+- Migration 31 cria conversas e mensagens privadas por usuário e barbearia, com RLS de proprietário.
+- Edge Function `flow-ai` valida JWT, vínculo ativo de proprietário, aplica limite de chamadas e mantém a chave do provedor exclusivamente no servidor.
+- O contexto enviado ao modelo contém apenas agregados autorizados do painel financeiro, DRE e fluxo de caixa do mês atual.
+- Interface persistente no layout autenticado, acesso pela navegação e botão flutuante; troca de barbearia limpa o contexto local.
+- O assistente não possui ferramentas de escrita e recebe instruções explícitas para não afirmar que executou operações.
+- Requer configurar o segredo `OPENAI_API_KEY` no ambiente Supabase e publicar a Edge Function para uso real. Não inserir a chave no frontend ou no repositório.
+- Histórico é persistido no banco; a interface atual mantém a conversa durante a navegação na sessão, mas ainda não oferece seletor para reabrir conversas antigas após recarregar a página.
