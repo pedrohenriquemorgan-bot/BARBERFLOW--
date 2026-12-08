@@ -1,0 +1,65 @@
+import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
+import { z } from 'npm:zod@3.23.8';
+
+const url=Deno.env.get('SUPABASE_URL')!;
+const anon=Deno.env.get('SUPABASE_ANON_KEY')!;
+const service=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+const admin=createClient(url,service,{auth:{persistSession:false}});
+const cors={'Access-Control-Allow-Origin':Deno.env.get('ALLOWED_ORIGIN')??'*','Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info','Access-Control-Allow-Methods':'POST, OPTIONS'};
+const json=(status:number,body:unknown)=>new Response(JSON.stringify(body),{status,headers:{...cors,'Content-Type':'application/json'}});
+const schema=z.object({barbershopId:z.string().uuid(),conversationId:z.string().uuid().optional(),message:z.string().trim().min(1).max(5000)});
+Deno.serve(async(req)=>{
+ if(req.method==='OPTIONS')return new Response('ok',{headers:cors});
+ if(req.method!=='POST')return json(405,{error:'method_not_allowed'});
+ const auth=req.headers.get('authorization');
+ if(!auth?.startsWith('Bearer '))return json(401,{error:'unauthorized'});
+ const parsed=schema.safeParse(await req.json().catch(()=>null));
+ if(!parsed.success)return json(400,{error:'invalid_input'});
+ const {barbershopId,message}=parsed.data;
+ const userClient=createClient(url,anon,{auth:{persistSession:false},global:{headers:{Authorization:auth}}});
+ const {data:{user},error:authError}=await userClient.auth.getUser();
+ if(authError||!user)return json(401,{error:'unauthorized'});
+ const {data:membership}=await admin.from('memberships').select('role,status').eq('barbershop_id',barbershopId).eq('user_id',user.id).maybeSingle();
+ if(!membership||membership.role!=='owner'||membership.status!=='active')return json(403,{error:'owner_only'});
+ const {data:allowed,error:rateError}=await admin.rpc('hit_rate_limit',{p_key:`flow-ai:${user.id}:${barbershopId}`,p_window_seconds:60,p_max:12});
+ if(rateError||allowed!==true)return json(429,{error:'rate_limited'});
+ const key=Deno.env.get('OPENAI_API_KEY');
+ if(!key)return json(503,{error:'flow_ai_not_configured'});
+ let conversationId=parsed.data.conversationId;
+ if(conversationId){
+  const {data:existing}=await admin.from('flow_ai_conversations').select('id').eq('id',conversationId).eq('barbershop_id',barbershopId).eq('user_id',user.id).maybeSingle();
+  if(!existing)return json(404,{error:'conversation_not_found'});
+ }else{
+  const {data:created,error}=await admin.from('flow_ai_conversations').insert({barbershop_id:barbershopId,user_id:user.id,title:message.slice(0,90)}).select('id').single();
+  if(error||!created)return json(500,{error:'conversation_create_failed'});
+  conversationId=created.id;
+ }
+ const {error:saveUserError}=await admin.from('flow_ai_messages').insert({barbershop_id:barbershopId,conversation_id:conversationId,user_id:user.id,role:'user',content:message});
+ if(saveUserError)return json(500,{error:'message_save_failed'});
+ const {data:history}=await admin.from('flow_ai_messages').select('role,content').eq('conversation_id',conversationId).eq('user_id',user.id).order('created_at',{ascending:false}).limit(12);
+ const now=new Date();const from=new Date(now.getFullYear(),now.getMonth(),1).toISOString().slice(0,10);const to=new Date(now.getFullYear(),now.getMonth()+1,1).toISOString().slice(0,10);
+ const [dashboard,dre,cashflow]=await Promise.all([
+  userClient.rpc('financial_dashboard_summary',{p_barbershop_id:barbershopId}),
+  userClient.rpc('financial_dre_summary',{p_barbershop_id:barbershopId,p_from:from,p_to:to}),
+  userClient.rpc('financial_cashflow_summary',{p_barbershop_id:barbershopId,p_from:from,p_to:to}),
+ ]);
+ const financeContext={
+  currentMonth:{from,to},
+  dashboard:dashboard.error?{unavailable:true}:dashboard.data,
+  dre:dre.error?{unavailable:true}:dre.data,
+  cashflow:cashflow.error?{unavailable:true}:cashflow.data,
+ };
+ const messages=[
+  {role:'system',content:`Você é Flow.IA, assistente de gestão do BarberFlow. Responda em português brasileiro, com objetividade. Você pode analisar apenas os dados financeiros fornecidos no contexto da barbearia ativa. Nunca invente números; se um dado estiver indisponível, diga isso. Explique diferenças entre faturamento, recebimento, saldo e resultado. Não dê aconselhamento jurídico, fiscal ou contábil definitivo. IMPORTANTE: você está em modo somente leitura. Não afirme que criou, alterou, pagou, cancelou ou executou qualquer operação. Se pedirem uma ação, explique que ela ainda precisa ser feita na tela correspondente e confirmada pelo usuário. Não peça nem revele segredos, tokens ou dados de outras barbearias. Contexto financeiro autorizado: ${JSON.stringify(financeContext)}`},
+  ...(history??[]).reverse().map((m)=>({role:m.role as 'user'|'assistant',content:m.content})),
+ ];
+ const response=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify({model:'gpt-4.1-mini',messages,temperature:0.2,max_tokens:700})});
+ if(!response.ok){console.error('Flow.IA provider error',response.status);return json(502,{error:'ai_provider_error'});}
+ const payload=await response.json();
+ const answer=String(payload.choices?.[0]?.message?.content??'').trim();
+ if(!answer)return json(502,{error:'empty_ai_response'});
+ const {error:saveAssistantError}=await admin.from('flow_ai_messages').insert({barbershop_id:barbershopId,conversation_id:conversationId,user_id:user.id,role:'assistant',content:answer});
+ if(saveAssistantError)return json(500,{error:'response_save_failed'});
+ await admin.from('flow_ai_conversations').update({updated_at:new Date().toISOString()}).eq('id',conversationId).eq('user_id',user.id);
+ return json(200,{conversationId,answer});
+});
