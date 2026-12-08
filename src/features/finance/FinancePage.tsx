@@ -13,6 +13,7 @@ import { AdvancedFinanceOverview } from '@/features/finance/AdvancedFinanceOverv
 import { AdvancedFinanceOperations } from '@/features/finance/AdvancedFinanceOperations';
 import { FinancialDreReport } from '@/features/finance/FinancialDreReport';
 import { FinancialCashflowReport } from '@/features/finance/FinancialCashflowReport';
+import { FinancialGoals } from '@/features/finance/FinancialGoals';
 
 const dateKey = (date: Date, timeZone: string) => {
   const parts = new Intl.DateTimeFormat('en-CA', {
@@ -133,6 +134,8 @@ export function FinancePage() {
       <FinancialDreReport />
 
       <FinancialCashflowReport />
+
+      <FinancialGoals />
 
       <AdvancedFinanceOperations />
 
