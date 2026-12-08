@@ -72,10 +72,15 @@ export async function createBarbershop(input: CreateBarbershopInput): Promise<st
 }
 
 export function describeCreateBarbershopError(error: { code?: string; message?: string }): string {
-  if (error.message?.includes('slug_unavailable') || error.code === '23505') return 'Este endereço já está em uso. Escolha outro.';
-  if (error.message?.includes('barbershop_limit_reached')) return 'Você atingiu o limite de barbearias para esta conta.';
-  if (error.message?.includes('invalid_barbershop_contact_profile') || error.code === '23514') return 'Confira o telefone, o endereço, o CEP e o link do Instagram.';
-  return 'Não foi possível criar a barbearia. Tente novamente.';
+  const message = error.message ?? '';
+  if (message.includes('slug_unavailable') || error.code === '23505') return 'Este endereço já está em uso. Escolha outro.';
+  if (message.includes('barbershop_limit_reached')) return 'Esta conta atingiu o limite de 3 barbearias administradas.';
+  if (message.includes('business_account_required')) return 'Esta conta não está classificada como empresarial. A configuração de tipos de conta do BarberFlow precisa ser atualizada.';
+  if (error.code === 'PGRST202' || /could not find the function.*create_barbershop|function public\.create_barbershop.*not found|schema cache/i.test(message)) {
+    return 'O banco de dados do BarberFlow está desatualizado em relação ao aplicativo. As migrations pendentes precisam ser revisadas e aplicadas antes de criar a barbearia.';
+  }
+  if (message.includes('invalid_barbershop_contact_profile') || error.code === '23514') return 'Confira o telefone, o endereço, o CEP e o link do Instagram.';
+  return 'Não foi possível criar a barbearia. Tente novamente. Se persistir, envie o código e a mensagem do erro ao suporte.';
 }
 
 const accessSchema = z.object({
