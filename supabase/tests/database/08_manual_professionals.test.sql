@@ -1,6 +1,6 @@
 -- pgTAP: profissionais manuais sem conta e inclusão na disponibilidade/vitrine pública.
 begin;
-select plan(4);
+select plan(3);
 
 insert into auth.users (id, email, email_confirmed_at) values
   ('00000000-0000-0000-0000-0000000000d1', 'manual-owner@example.test', now());
