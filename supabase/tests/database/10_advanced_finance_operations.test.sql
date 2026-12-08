@@ -1,6 +1,6 @@
 -- pgTAP: operações transacionais do financeiro avançado.
 begin;
-select plan(15);
+select plan(17);
 
 insert into auth.users (id,email,email_confirmed_at) values
  ('00000000-0000-0000-0000-0000000000a1','finance-ops-owner@example.test',now()),
@@ -71,9 +71,14 @@ select lives_ok($test$ select set_config('test.ops_reversal',
 select is((select direction from public.financial_cash_movements where id=current_setting('test.ops_reversal')::uuid),
   'out','14. estorno de entrada gera saída no mesmo caixa');
 
+select is((public.financial_dashboard_summary(current_setting('test.ops_shop')::uuid)->>'cash_in')::numeric,
+  30::numeric,'15. resumo agrega entradas sem incluir transferências');
+select is((public.financial_dashboard_summary(current_setting('test.ops_shop')::uuid)->>'total_balance')::numeric,
+  800::numeric,'16. saldo consolidado soma os saldos de todas as contas');
+
 select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated","aal":"aal1"}',true);
 select throws_ok($test$ select public.financial_create_account(current_setting('test.ops_shop')::uuid,'Conta indevida','bank',0,current_date) $test$,
-  '42501',null,'15. outro usuário não pode criar conta na barbearia');
+  '42501',null,'17. outro usuário não pode criar conta na barbearia');
 
 select * from finish();
 rollback;
