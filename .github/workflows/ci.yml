@@ -1,0 +1,48 @@
+name: BarberFlow CI
+
+on:
+  pull_request:
+    branches:
+      - redesign/identidade-barberflow-completa
+  push:
+    branches:
+      - redesign/identidade-barberflow-completa
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: TypeScript and production build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Production build
+        run: npm run build
+
+  database:
+    name: Supabase migrations and pgTAP
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Initialize local Supabase config
+        run: supabase init --force
+      - name: Start local database
+        run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor
+      - name: Run database tests
+        run: supabase test db
