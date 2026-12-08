@@ -204,3 +204,12 @@ Os agregados executivos atuais são calculados no cliente a partir dos movimento
 - Interface com filtros de período, indicadores de DRE e fluxo líquido.
 - Testes pgTAP para cálculo por competência, separação entre títulos em aberto e caixa realizado e rejeição de períodos inválidos.
 - A DRE mantém a separação entre receita, estorno, despesas e comissões; o fluxo de caixa não é apresentado como lucro.
+
+
+### Etapa 2E — metas e rentabilidade
+- Tabela `financial_goals` com metas mensais de receita, limite de despesas e lucro.
+- RPC `financial_save_goal` com autorização de proprietário, validação e upsert idempotente por tipo/mês.
+- Interface para cadastrar e consultar histórico de metas.
+- RPC `financial_profitability_by_professional` com receita recebida, comissões e contribuição por profissional.
+- Interface de relatório por período; contribuição não é apresentada como lucro líquido.
+- As migrations 29 e 30 ainda precisam passar pela CI antes de qualquer aplicação em ambiente remoto.
