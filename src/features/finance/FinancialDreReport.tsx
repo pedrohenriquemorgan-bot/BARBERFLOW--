@@ -18,7 +18,7 @@ const dateKey = (date: Date) => {
 };
 const nextMonth = (key: string) => {
   const [y,m]=key.split('-').map(Number);
-  return `${m===12?y+1:y}-${String(m===12?1:m+1).padStart(2,'0')}-01`;
+  return `${m===12?y!+1:y!}-${String(m===12?1:m!+1).padStart(2,'0')}-01`;
 };
 const input = 'min-h-10 rounded-xl border border-[#484a4b] bg-[#252728] px-3 text-sm text-[#f2f0eb] outline-none focus:border-[#c58a5a]';
 
