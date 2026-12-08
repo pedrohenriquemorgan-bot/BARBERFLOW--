@@ -195,3 +195,12 @@ Os agregados executivos atuais são calculados no cliente a partir dos movimento
 - Histórico recente de movimentações.
 - Todas as gravações chamam as RPCs validadas; a interface não grava diretamente nas tabelas financeiras.
 - CI acionada para a nova branch; a validação do commit atual está em execução.
+
+
+### Etapa 2D — DRE e fluxo de caixa
+- RPC `financial_dre_summary`: resultado por competência, com receitas, estornos, despesas e comissões.
+- RPC `financial_cashflow_summary`: entradas e saídas efetivamente movimentadas, excluindo transferências internas e títulos ainda não liquidados.
+- Períodos usam datas locais da barbearia e intervalo com fim exclusivo.
+- Interface com filtros de período, indicadores de DRE e fluxo líquido.
+- Testes pgTAP para cálculo por competência, separação entre títulos em aberto e caixa realizado e rejeição de períodos inválidos.
+- A DRE mantém a separação entre receita, estorno, despesas e comissões; o fluxo de caixa não é apresentado como lucro.
