@@ -1,6 +1,6 @@
 -- pgTAP: DRE por competência separada do fluxo de caixa.
 begin;
-select plan(5);
+select plan(8);
 insert into auth.users (id,email,email_confirmed_at) values
  ('00000000-0000-0000-0000-0000000000c1','finance-dre-owner@example.test',now());
 set local role authenticated;
@@ -26,6 +26,9 @@ select lives_ok($test$ select public.financial_record_movement(current_setting('
 select is((public.financial_dre_summary(current_setting('test.dre_shop')::uuid,current_date,current_date+1)->>'income_total')::numeric,330::numeric,'2. DRE soma recebíveis e receita manual');
 select is((public.financial_dre_summary(current_setting('test.dre_shop')::uuid,current_date,current_date+1)->>'expenses_total')::numeric,500::numeric,'3. DRE soma despesas por competência');
 select is((public.financial_dre_summary(current_setting('test.dre_shop')::uuid,current_date,current_date+1)->>'result')::numeric,-170::numeric,'4. DRE calcula resultado após despesas');
-select throws_ok($test$ select public.financial_dre_summary(current_setting('test.dre_shop')::uuid,current_date,current_date) $test$,'22023',null,'5. período vazio é rejeitado');
+select is((public.financial_cashflow_summary(current_setting('test.dre_shop')::uuid,current_date,current_date+1)->>'cash_in')::numeric,30::numeric,'5. fluxo de caixa considera somente receita já movimentada');
+select is((public.financial_cashflow_summary(current_setting('test.dre_shop')::uuid,current_date,current_date+1)->>'cash_out')::numeric,0::numeric,'6. títulos em aberto não são tratados como pagamentos');
+select is((public.financial_cashflow_summary(current_setting('test.dre_shop')::uuid,current_date,current_date+1)->>'net_cashflow')::numeric,30::numeric,'7. fluxo líquido usa entradas e saídas realizadas');
+select throws_ok($test$ select public.financial_dre_summary(current_setting('test.dre_shop')::uuid,current_date,current_date) $test$,'22023',null,'8. período vazio é rejeitado');
 select * from finish();
 rollback;
