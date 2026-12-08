@@ -153,6 +153,7 @@ begin
   if not found or not private.has_barbershop_role(v_p.barbershop_id,'owner') then raise exception 'forbidden' using errcode='42501'; end if;
   perform private.assert_operational(v_p.barbershop_id);
   if p_idempotency_key is null or char_length(p_idempotency_key) not between 8 and 120 then raise exception 'invalid_idempotency_key' using errcode='22023'; end if;
+  perform pg_advisory_xact_lock(hashtextextended(v_p.barbershop_id::text||':'||p_idempotency_key,0));
   select * into v_existing from public.financial_cash_movements
    where barbershop_id=v_p.barbershop_id and idempotency_key=p_idempotency_key;
   if found then
@@ -189,6 +190,7 @@ begin
   if not found or not private.has_barbershop_role(v_r.barbershop_id,'owner') then raise exception 'forbidden' using errcode='42501'; end if;
   perform private.assert_operational(v_r.barbershop_id);
   if p_idempotency_key is null or char_length(p_idempotency_key) not between 8 and 120 then raise exception 'invalid_idempotency_key' using errcode='22023'; end if;
+  perform pg_advisory_xact_lock(hashtextextended(v_r.barbershop_id::text||':'||p_idempotency_key,0));
   select * into v_existing from public.financial_cash_movements
    where barbershop_id=v_r.barbershop_id and idempotency_key=p_idempotency_key;
   if found then
@@ -226,6 +228,7 @@ begin
   if p_idempotency_key is null or char_length(p_idempotency_key) not between 8 and 110
      or p_amount is null or p_amount<=0 or p_occurred_at is null
      or p_from_account_id=p_to_account_id then raise exception 'invalid_input' using errcode='22023'; end if;
+  perform pg_advisory_xact_lock(hashtextextended(p_barbershop_id::text||':'||p_idempotency_key,0));
   v_amount:=round(p_amount,2);
   select * into v_existing from public.financial_cash_movements
    where barbershop_id=p_barbershop_id and idempotency_key=p_idempotency_key||':out';
@@ -270,6 +273,7 @@ begin
      or p_idempotency_key is null or char_length(p_idempotency_key) not between 8 and 120 then
     raise exception 'invalid_input' using errcode='22023';
   end if;
+  perform pg_advisory_xact_lock(hashtextextended(p_barbershop_id::text||':'||p_idempotency_key,0));
   select * into v_existing from public.financial_cash_movements where barbershop_id=p_barbershop_id and idempotency_key=p_idempotency_key;
   if found then
     if v_existing.account_id=p_account_id and v_existing.direction=p_direction and v_existing.movement_kind=p_kind and v_existing.amount=round(p_amount,2) then return v_existing.id; end if;
@@ -319,6 +323,7 @@ begin
      or p_idempotency_key is null or char_length(p_idempotency_key) not between 8 and 120 then
     raise exception 'invalid_input' using errcode='22023';
   end if;
+  perform pg_advisory_xact_lock(hashtextextended(v_original.barbershop_id::text||':'||p_idempotency_key,0));
   select * into v_existing from public.financial_cash_movements
    where barbershop_id=v_original.barbershop_id and idempotency_key=p_idempotency_key;
   if found then
