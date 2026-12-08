@@ -43,6 +43,6 @@ jobs:
       - name: Initialize local Supabase config
         run: supabase init --force
       - name: Start local database
-        run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor
+        run: supabase start --debug -x studio,imgproxy,edge-runtime,logflare,vector,supavisor
       - name: Run database tests
         run: supabase test db
