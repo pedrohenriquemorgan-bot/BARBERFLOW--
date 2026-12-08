@@ -11,6 +11,18 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 do $$ begin perform set_config('test.shop', public.create_barbershop('Loja A', 'loja-a','+5511999999999', '01001000', 'Praça da Sé', '100', null, 'Sé', 'São Paulo', 'SP', null)::text, true); end $$;
 reset role;
 
+-- Migrations atuais não criam trial: os testes operacionais precisam ativar
+-- explicitamente uma assinatura de teste, como faria o webhook validado.
+insert into public.plans (id, name, price, max_professionals, active)
+values ('11111111-1111-1111-1111-111111111111', 'Plano teste operacional', 39.99, 10, true);
+insert into public.subscriptions (
+  barbershop_id, plan_id, status, current_period_start, current_period_end, contracted_price
+) values (
+  current_setting('test.shop')::uuid,
+  '11111111-1111-1111-1111-111111111111',
+  'active', now() - interval '1 minute', now() + interval '30 days', 39.99
+);
+
 insert into public.memberships (barbershop_id, user_id, role) values (current_setting('test.shop')::uuid, '00000000-0000-0000-0000-0000000000b1', 'barber');
 insert into public.professionals (id, barbershop_id, membership_id, display_name)
   select 'cccccccc-0000-0000-0000-00000000000a', m.barbershop_id, m.id, 'Pro A' from public.memberships m where m.user_id = '00000000-0000-0000-0000-0000000000a1';
