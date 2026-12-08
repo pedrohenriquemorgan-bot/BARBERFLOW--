@@ -16,6 +16,8 @@ Revisão estática do código e das migrations no repositório. Não houve acess
 - Erros de criação: mensagens específicas para slug duplicado, limite, tipo de conta, perfil comercial inválido e RPC/schema desatualizado.
 - Migration 23: preserva no JSON público os campos de contato/localização adicionados na migration 19. A versão anterior da função `get_public_barbershop` os omitia ao ser substituída.
 - Migration 24: corrige o limite de profissionais para não contar o proprietário quando ele também possui registro profissional. Profissionais manuais e barbeiros convidados continuam contando.
+- Testes pgTAP: fixtures operacionais atualizadas para criar assinatura paga de teste (o trial automático foi removido); teste de capacidade atualizado para a regra do proprietário; novo teste cobre profissional manual na disponibilidade e na vitrine pública.
+- CI: workflow GitHub Actions adicionado para typecheck/build e testes locais Supabase/pgTAP. A execução ainda não foi confirmada; a consulta ao commit não retornou runs/status.
 
 ## Outros itens pendentes identificados
 
@@ -30,7 +32,7 @@ Revisão estática do código e das migrations no repositório. Não houve acess
 
 1. Sincronizar uma branch de desenvolvimento e confirmar o estado real do histórico remoto.
 2. Aplicar migrations 19–24 somente em um projeto Supabase de desenvolvimento, após backup/exportação e revisão.
-3. Executar todos os testes pgTAP, `npm run typecheck` e `npm run build`; corrigir qualquer falha.
+3. Confirmar que o GitHub Actions executou o workflow; executar/inspecionar todos os testes pgTAP, `npm run typecheck` e `npm run build`; corrigir qualquer falha.
 4. Testar cadastro de conta empresarial, criação de barbearia, criação de profissional manual, catálogo público, disponibilidade e reserva.
 5. Implementar e testar checkout/webhook/Pix com credenciais de ambiente de teste antes de liberar cobrança real.
 6. Só depois preparar janela de implantação em produção, backup verificado e plano de rollback.
