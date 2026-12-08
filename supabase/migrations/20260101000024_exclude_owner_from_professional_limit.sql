@@ -16,8 +16,10 @@ begin
     return new;
   end if;
 
-  if tg_op = 'UPDATE' and old.active then
-    return new;
+  if tg_op = 'UPDATE' then
+    if old.active then
+      return new;
+    end if;
   end if;
 
   select s.plan_id
