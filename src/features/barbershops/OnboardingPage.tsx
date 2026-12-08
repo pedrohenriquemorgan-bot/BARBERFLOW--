@@ -29,23 +29,27 @@ const schema = z.object({
 });
 type Values = z.infer<typeof schema>;
 
+// Mantém o limite provisório definido no banco e na documentação do produto.
+const MAX_OWNED_BARBERSHOPS = 3;
+
 export function OnboardingPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { options, setActive } = useBarbershops();
   const [error, setError] = useState<string | null>(null);
-  const alreadyOwnsBarbershop = options.some((option) => option.membership.role === 'owner');
+  const ownedBarbershopCount = options.filter((option) => option.membership.role === 'owner').length;
+  const reachedOwnershipLimit = ownedBarbershopCount >= MAX_OWNED_BARBERSHOPS;
+  const { register, handleSubmit, setValue, getFieldState, formState } = useForm<Values>({
+    resolver: zodResolver(schema),
+  });
 
-  if (alreadyOwnsBarbershop) {
+  if (reachedOwnershipLimit) {
     return (
-      <CenteredCard title="Você já tem uma barbearia" subtitle="Cada conta pode criar uma barbearia. Para participar de outras, solicite um convite ao proprietário.">
+      <CenteredCard title="Limite de barbearias atingido" subtitle={`Esta conta já administra ${MAX_OWNED_BARBERSHOPS} barbearias. Para administrar outra, use uma conta diferente ou solicite orientação ao suporte.`}>
         <Link to="/app" className="text-sm font-semibold text-brand-700 underline">Voltar ao painel</Link>
       </CenteredCard>
     );
   }
-  const { register, handleSubmit, setValue, getFieldState, formState } = useForm<Values>({
-    resolver: zodResolver(schema),
-  });
 
   const nameField = register('name');
 

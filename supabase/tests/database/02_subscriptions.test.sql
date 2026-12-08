@@ -1,6 +1,6 @@
 -- pgTAP: assinaturas, acesso operacional, histórico legado e limite de profissionais.
 begin;
-select plan(20);
+select plan(21);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a1', 'a@example.test'),
@@ -37,6 +37,7 @@ select is((select count(*) from public.my_subscription_access(current_setting('t
 
 -- ===== postgres: compatibilidade com registros de trial históricos =====
 reset role;
+select set_config('request.jwt.claims', '{}', true);
 insert into public.subscriptions (barbershop_id, status, trial_started_at, trial_ends_at)
 values (current_setting('test.shop')::uuid, 'trialing', now(), now() + interval '168 hours');
 
@@ -77,10 +78,13 @@ insert into public.subscriptions (barbershop_id, plan_id, status, current_period
 
 select lives_ok($$ insert into public.professionals (barbershop_id, membership_id, display_name)
                    values ('aaaaaaaa-0000-0000-0000-000000000003', 'bbbbbbbb-0000-0000-0000-000000000001', 'Dono Barbeiro') $$,
-  '17. primeiro profissional dentro do limite');
+  '17. proprietário pode atuar como profissional sem consumir vaga');
+select lives_ok($$ insert into public.professionals (barbershop_id, membership_id, display_name)
+                   values ('aaaaaaaa-0000-0000-0000-000000000003', 'bbbbbbbb-0000-0000-0000-000000000002', 'Barbeiro contratado') $$,
+  '18. barbeiro contratado ocupa a única vaga do plano');
 select throws_ok($$ insert into public.professionals (barbershop_id, membership_id, display_name)
-                    values ('aaaaaaaa-0000-0000-0000-000000000003', 'bbbbbbbb-0000-0000-0000-000000000002', 'Segundo') $$,
-  'BF403', null, '18. segundo profissional excede o limite do plano');
+                    values ('aaaaaaaa-0000-0000-0000-000000000003', null, 'Profissional manual extra') $$,
+  'BF403', null, '18a. profissional manual excede o limite do plano');
 select throws_ok($$ insert into public.professionals (barbershop_id, membership_id, display_name)
                     values ('aaaaaaaa-0000-0000-0000-000000000002', 'bbbbbbbb-0000-0000-0000-000000000002', 'Bloqueada') $$,
   'BF402', null, '19. profissional em barbearia bloqueada é rejeitado');
