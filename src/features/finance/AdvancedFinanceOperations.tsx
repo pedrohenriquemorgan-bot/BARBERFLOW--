@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { supabase } from '@/shared/lib/supabase';
@@ -106,7 +106,6 @@ export function AdvancedFinanceOperations() {
   });
   const submit = (fn: string, args: Record<string, unknown>) => run.mutate({ fn, args });
   const activeAccounts = accounts.data?.filter((a) => a.active) ?? [];
-  const relevantCategories = useMemo(() => (categories.data ?? []).filter((c) => c.kind === (tab === 'receivables' ? 'income' : 'expense')), [categories.data, tab]);
   const openPayables = (payables.data ?? []).filter((x) => ['open','partial'].includes(x.status));
   const openReceivables = (receivables.data ?? []).filter((x) => ['open','partial'].includes(x.status));
 
