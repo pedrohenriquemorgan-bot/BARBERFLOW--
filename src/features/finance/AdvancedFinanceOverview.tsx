@@ -124,8 +124,8 @@ export function AdvancedFinanceOverview() {
             <div><h3 id="accounts-title" className="font-semibold text-[#f2f0eb]">Contas e caixas</h3><p className="mt-1 text-xs text-[#918d85]">Saldo calculado por conta</p></div>
             <span className="rounded-lg bg-[#292b2c] px-2.5 py-1 text-xs text-[#aaa69e]">{summary.accounts.length} contas</span>
           </div>
-          {accounts.isLoading ? <p className="text-sm text-[#918d85]">Carregando contas…</p> : null}
-          {accounts.data?.length === 0 ? <p className="rounded-xl border border-dashed border-[#3a3c3d] p-4 text-sm text-[#918d85]">Nenhuma conta cadastrada.</p> : null}
+          {dashboard.isLoading ? <p className="text-sm text-[#918d85]">Carregando contas…</p> : null}
+          {summary.accounts.length === 0 ? <p className="rounded-xl border border-dashed border-[#3a3c3d] p-4 text-sm text-[#918d85]">Nenhuma conta cadastrada.</p> : null}
           <ul className="divide-y divide-[#343637]">
             {summary.accounts.map((account) => (
               <li key={account.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
@@ -159,7 +159,7 @@ export function AdvancedFinanceOverview() {
 
       <div className="grid gap-5 md:grid-cols-2">
         <section className="rounded-2xl border border-[#3a3c3d] bg-[#1c1d1e] p-5 sm:p-6" aria-labelledby="payables-title">
-          <div className="mb-4 flex items-center justify-between"><div><h3 id="payables-title" className="font-semibold text-[#f2f0eb]">Próximas contas a pagar</h3><p className="mt-1 text-xs text-[#918d85]">Compromissos em aberto</p></div><span className="text-sm font-semibold text-amber-200">{currency(summary.payableOpen)}</span></div>
+          <div className="mb-4 flex items-center justify-between"><div><h3 id="payables-title" className="font-semibold text-[#f2f0eb]">Próximas contas a pagar</h3><p className="mt-1 text-xs text-[#918d85]">Compromissos em aberto</p></div><span className="text-sm font-semibold text-amber-200">{currency(summary.payables_open)}</span></div>
           {(payables.data ?? []).slice(0, 4).map((item) => <div key={item.id} className="flex items-center justify-between gap-3 border-t border-[#343637] py-3 first:border-0"><div className="min-w-0"><p className="truncate text-sm text-[#e9e6df]">{item.description}</p><p className="text-xs text-[#918d85]">Vence em {dateLabel(item.due_date)}</p></div><p className="shrink-0 text-sm font-semibold text-[#f2f0eb]">{currency(item.amount - (item.paid_amount ?? 0))}</p></div>)}
           {payables.data?.length === 0 ? <p className="text-sm text-[#918d85]">Nenhuma conta em aberto.</p> : null}
         </section>
