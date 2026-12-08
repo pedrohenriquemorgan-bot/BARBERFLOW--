@@ -37,6 +37,7 @@ select is((select count(*) from public.my_subscription_access(current_setting('t
 
 -- ===== postgres: compatibilidade com registros de trial históricos =====
 reset role;
+select set_config('request.jwt.claims', '{}', true);
 insert into public.subscriptions (barbershop_id, status, trial_started_at, trial_ends_at)
 values (current_setting('test.shop')::uuid, 'trialing', now(), now() + interval '168 hours');
 
