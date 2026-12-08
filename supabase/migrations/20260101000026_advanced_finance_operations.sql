@@ -251,7 +251,7 @@ $$;
 revoke all on function public.financial_transfer(uuid,uuid,uuid,numeric,timestamptz,text,text) from public,anon;
 grant execute on function public.financial_transfer(uuid,uuid,uuid,numeric,timestamptz,text,text) to authenticated;
 
--- Lançamento manual simples e estorno compensatório; não apaga nem altera o livro-caixa.
+-- Lançamento manual simples; correções são feitas por movimento compensatório.
 create or replace function public.financial_record_movement(
   p_barbershop_id uuid, p_account_id uuid, p_direction text, p_kind text,
   p_amount numeric, p_occurred_at timestamptz, p_idempotency_key text,
@@ -289,3 +289,60 @@ end;
 $$;
 revoke all on function public.financial_record_movement(uuid,uuid,text,text,numeric,timestamptz,text,uuid,text) from public,anon;
 grant execute on function public.financial_record_movement(uuid,uuid,text,text,numeric,timestamptz,text,uuid,text) to authenticated;
+
+
+-- Estorno compensatório de movimento manual. O lançamento original permanece imutável.
+alter table public.financial_cash_movements
+  add column reverses_movement_id uuid;
+alter table public.financial_cash_movements
+  add constraint financial_cash_movements_reversal_fk
+  foreign key (barbershop_id,reverses_movement_id)
+  references public.financial_cash_movements(barbershop_id,id) on delete restrict;
+create unique index financial_cash_movements_one_reversal
+  on public.financial_cash_movements(barbershop_id,reverses_movement_id)
+  where reverses_movement_id is not null;
+
+create or replace function public.financial_reverse_movement(
+  p_movement_id uuid, p_reason text, p_occurred_at timestamptz, p_idempotency_key text
+) returns uuid
+language plpgsql security definer set search_path = ''
+as $$
+declare v_original public.financial_cash_movements%rowtype;
+  v_existing public.financial_cash_movements%rowtype; v_id uuid;
+begin
+  select * into v_original from public.financial_cash_movements where id=p_movement_id for update;
+  if not found or not private.has_barbershop_role(v_original.barbershop_id,'owner') then
+    raise exception 'forbidden' using errcode='42501';
+  end if;
+  perform private.assert_operational(v_original.barbershop_id);
+  if p_reason is null or char_length(btrim(p_reason))<3 or p_occurred_at is null
+     or p_idempotency_key is null or char_length(p_idempotency_key) not between 8 and 120 then
+    raise exception 'invalid_input' using errcode='22023';
+  end if;
+  select * into v_existing from public.financial_cash_movements
+   where barbershop_id=v_original.barbershop_id and idempotency_key=p_idempotency_key;
+  if found then
+    if v_existing.reverses_movement_id=p_movement_id then return v_existing.id; end if;
+    raise exception 'idempotency_conflict' using errcode='BF409';
+  end if;
+  if v_original.movement_kind not in ('income','expense') then
+    raise exception 'movement_not_reversible' using errcode='BF409';
+  end if;
+  if exists(select 1 from public.financial_cash_movements
+    where barbershop_id=v_original.barbershop_id and reverses_movement_id=v_original.id) then
+    raise exception 'already_reversed' using errcode='BF409';
+  end if;
+  insert into public.financial_cash_movements(
+    barbershop_id,account_id,direction,movement_kind,amount,occurred_at,description,
+    idempotency_key,created_by,reverses_movement_id
+  ) values (
+    v_original.barbershop_id,v_original.account_id,
+    case when v_original.direction='in' then 'out' else 'in' end,
+    'adjustment',v_original.amount,p_occurred_at,
+    'Estorno: '||btrim(p_reason),p_idempotency_key,(select auth.uid()),v_original.id
+  ) returning id into v_id;
+  return v_id;
+end;
+$$;
+revoke all on function public.financial_reverse_movement(uuid,text,timestamptz,text) from public,anon;
+grant execute on function public.financial_reverse_movement(uuid,text,timestamptz,text) to authenticated;
