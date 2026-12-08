@@ -10,6 +10,7 @@ import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
 import { FullPageMessage } from '@/shared/ui/Screen';
 import { AdvancedFinanceOverview } from '@/features/finance/AdvancedFinanceOverview';
+import { AdvancedFinanceOperations } from '@/features/finance/AdvancedFinanceOperations';
 
 const dateKey = (date: Date, timeZone: string) => {
   const parts = new Intl.DateTimeFormat('en-CA', {
@@ -126,6 +127,8 @@ export function FinancePage() {
       </header>
 
       <AdvancedFinanceOverview />
+
+      <AdvancedFinanceOperations />
 
       {pay.isError || addExpense.isError ? <Alert>{describeError(pay.error ?? addExpense.error)}</Alert> : null}
 
