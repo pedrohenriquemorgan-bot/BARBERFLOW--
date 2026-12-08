@@ -16,7 +16,8 @@ begin
 
   with
   appointment_income as (
-    select coalesce(sum(case t.type when 'income' then t.amount when 'refund' then -t.amount else 0 end),0) as total
+    select coalesce(sum(case when t.type='income' then t.amount else 0 end),0) as income,
+           coalesce(sum(case when t.type='refund' then t.amount else 0 end),0) as refunds
     from public.financial_transactions t
     join public.appointments a on a.id=t.appointment_id and a.barbershop_id=t.barbershop_id
     where t.barbershop_id=p_barbershop_id and t.status='paid'
@@ -41,7 +42,8 @@ begin
   manual as (
     select
       coalesce(sum(case when m.direction='in' and m.movement_kind='income' then m.amount else 0 end),0) as income,
-      coalesce(sum(case when m.direction='out' and m.movement_kind in ('expense','refund') then m.amount else 0 end),0) as expenses
+      coalesce(sum(case when m.direction='out' and m.movement_kind='refund' then m.amount else 0 end),0) as refunds,
+      coalesce(sum(case when m.direction='out' and m.movement_kind='expense' then m.amount else 0 end),0) as expenses
     from public.financial_cash_movements m
     where m.barbershop_id=p_barbershop_id
       and m.occurred_at::date>=p_from and m.occurred_at::date<p_to
@@ -57,8 +59,8 @@ begin
   ),
   totals as (
     select
-      appointment_income.total + new_income.total + manual.income as income_total,
-      0::numeric as refunds_total,
+      appointment_income.income + new_income.total + manual.income as income_total,
+      appointment_income.refunds + manual.refunds as refunds_total,
       legacy_expenses.total + new_expenses.total + manual.expenses as expenses_total,
       commission_cost.total as commissions_total
     from appointment_income,new_income,manual,legacy_expenses,new_expenses,commission_cost
