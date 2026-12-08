@@ -183,3 +183,15 @@ Os agregados executivos atuais são calculados no cliente a partir dos movimento
 - A RPC retorna os saldos por conta e totais de contas a pagar/receber.
 - A tela consulta apenas seis movimentações para a lista recente; os totais vêm da agregação no banco.
 - Validação adicional do cliente vinculado a contas a receber para impedir referência a cliente de outra barbearia.
+
+
+### Etapa 2C — telas operacionais do financeiro
+- Nova área de operações integrada à página existente `/financeiro`, com navegação por abas.
+- Cadastro de contas (caixa, banco e carteira digital) com saldo inicial.
+- Cadastro de categorias de receita/despesa e fornecedores.
+- Cadastro de contas a pagar e valores a receber, com datas de competência e vencimento.
+- Baixa parcial ou total de contas a pagar e recebíveis diretamente pela lista.
+- Lançamentos manuais de entrada/saída e transferências entre contas.
+- Histórico recente de movimentações.
+- Todas as gravações chamam as RPCs validadas; a interface não grava diretamente nas tabelas financeiras.
+- CI acionada para a nova branch; a validação do commit atual está em execução.
