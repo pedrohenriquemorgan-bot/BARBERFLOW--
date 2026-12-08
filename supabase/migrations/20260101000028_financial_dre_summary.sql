@@ -46,7 +46,8 @@ begin
       coalesce(sum(case when m.direction='out' and m.movement_kind='expense' then m.amount else 0 end),0) as expenses
     from public.financial_cash_movements m
     where m.barbershop_id=p_barbershop_id
-      and m.occurred_at::date>=p_from and m.occurred_at::date<p_to
+      and (m.occurred_at at time zone (select b.timezone from public.barbershops b where b.id=p_barbershop_id))::date>=p_from
+      and (m.occurred_at at time zone (select b.timezone from public.barbershops b where b.id=p_barbershop_id))::date<p_to
       and m.payable_id is null and m.receivable_id is null and m.transfer_group_id is null
   ),
   commission_cost as (
@@ -103,7 +104,8 @@ begin
       coalesce(sum(case when t.type='refund' then t.amount else 0 end),0) as refunds
     from public.financial_transactions t
     where t.barbershop_id=p_barbershop_id and t.status='paid'
-      and t.received_at>=p_from::timestamptz and t.received_at<p_to::timestamptz
+      and t.received_at >= (p_from::timestamp at time zone (select b.timezone from public.barbershops b where b.id=p_barbershop_id))
+      and t.received_at < (p_to::timestamp at time zone (select b.timezone from public.barbershops b where b.id=p_barbershop_id))
   ),
   legacy_expenses as (
     select coalesce(sum(e.amount),0) as cash_out
@@ -116,7 +118,8 @@ begin
       coalesce(sum(case when m.direction='out' and m.movement_kind<>'transfer' then m.amount else 0 end),0) as cash_out
     from public.financial_cash_movements m
     where m.barbershop_id=p_barbershop_id
-      and m.occurred_at>=p_from::timestamptz and m.occurred_at<p_to::timestamptz
+      and m.occurred_at >= (p_from::timestamp at time zone (select b.timezone from public.barbershops b where b.id=p_barbershop_id))
+      and m.occurred_at < (p_to::timestamp at time zone (select b.timezone from public.barbershops b where b.id=p_barbershop_id))
   )
   select jsonb_build_object(
     'from',p_from,'to',p_to,
