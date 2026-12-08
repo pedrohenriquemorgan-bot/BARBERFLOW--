@@ -5,12 +5,14 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { getSubscriptionAccess } from '@/features/barbershops/api';
 import { useBarbershops } from '@/features/barbershops/BarbershopContext';
 import { BrandLogo } from '@/shared/ui/BrandLogo';
+import { FlowAIWidget } from '@/features/flow-ai/FlowAIWidget';
 
 const navigation = [
   { to: '/app', label: 'Visão geral', icon: '⌂', owner: false },
   { to: '/solicitacoes', label: 'Agenda', icon: '▦', owner: false },
   { to: '/catalogo', label: 'Catálogo', icon: '✂', owner: true },
   { to: '/financeiro', label: 'Financeiro', icon: '◈', owner: true },
+  { to: '/flow-ia', label: 'Flow.IA', icon: '✦', owner: true },
 ];
 
 function SubscriptionBlocked({ shopName, reason, onSignOut }: { shopName: string; reason: string; onSignOut: () => void }) {
@@ -122,6 +124,7 @@ export function AppLayout() {
           ))}
         </div>
       </nav>
+      <FlowAIWidget />
     </div>
   );
 }
