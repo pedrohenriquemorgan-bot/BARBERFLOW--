@@ -45,6 +45,17 @@ select is((select instagram_url from public.barbershops where id = current_setti
   null, '7. proprietário consegue remover Instagram');
 
 reset role;
+-- A vitrine pública exige assinatura operacional; o teste ativa uma assinatura
+-- isolada em vez de depender de trial automático, removido na migration 22.
+insert into public.plans (id, name, price, max_professionals, active)
+values ('11111111-1111-1111-1111-111111111111', 'Plano teste vitrine', 39.99, 10, true);
+insert into public.subscriptions (
+  barbershop_id, plan_id, status, current_period_start, current_period_end, contracted_price
+) values (
+  current_setting('test.contact_shop')::uuid,
+  '11111111-1111-1111-1111-111111111111',
+  'active', now() - interval '1 minute', now() + interval '30 days', 39.99
+);
 insert into public.barbershops (owner_id, name, slug)
 values ('00000000-0000-0000-0000-0000000000a1', 'Loja antiga', 'loja-antiga');
 insert into public.memberships (barbershop_id, user_id, role)
