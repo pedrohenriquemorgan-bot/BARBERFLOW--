@@ -41,7 +41,9 @@ jobs:
         with:
           version: latest
       - name: Initialize local Supabase config
-        run: supabase init --force
+        run: |
+          supabase init --force
+          sed -i 's/^project_id = .*/project_id = "barberflow-ci"/' supabase/config.toml
       - name: Start local database
         run: supabase start --debug -x studio,imgproxy,edge-runtime,logflare,vector,supavisor
       - name: Run database tests
