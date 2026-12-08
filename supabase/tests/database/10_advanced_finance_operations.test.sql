@@ -3,7 +3,8 @@ begin;
 select plan(12);
 
 insert into auth.users (id,email,email_confirmed_at) values
- ('00000000-0000-0000-0000-0000000000a1','finance-ops-owner@example.test',now());
+ ('00000000-0000-0000-0000-0000000000a1','finance-ops-owner@example.test',now()),
+ ('00000000-0000-0000-0000-0000000000b1','finance-ops-outsider@example.test',now());
 set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated","aal":"aal1"}',true);
 do $$ begin
@@ -60,7 +61,8 @@ select is((select count(*) from public.financial_cash_movements
   where barbershop_id=current_setting('test.ops_shop')::uuid and transfer_group_id is not null),2::bigint,
   '11. transferência gera duas pernas vinculadas');
 
-select throws_ok($$ select public.financial_create_account(current_setting('test.ops_shop')::uuid,'Conta indevida','bank',0,current_date) $$,
+select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated","aal":"aal1"}',true);
+select throws_ok($ select public.financial_create_account(current_setting('test.ops_shop')::uuid,'Conta indevida','bank',0,current_date) $,
   '42501',null,'12. outro usuário não pode criar conta na barbearia');
 
 select * from finish();
