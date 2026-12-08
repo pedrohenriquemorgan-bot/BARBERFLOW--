@@ -33,7 +33,7 @@ export function FlowAIWidget(){
   setMessages((data??[]) as ChatMessage[]);
  }
  const isOpen=location.pathname==='/flow-ia';const isOwner=active?.membership.role==='owner';
- if(!isOwner)return null;
+ if(!isOwner)return isOpen?<div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#151617] p-6 text-center text-[#eeeae2]"><div><h1 className="text-xl font-semibold">Acesso restrito</h1><p className="mt-2 text-sm text-[#aaa49a]">O Flow.IA está disponível somente para o proprietário da barbearia.</p><button type="button" onClick={()=>navigate('/app')} className="mt-5 rounded-xl border border-white/10 px-4 py-2 text-sm">Voltar</button></div></div>:null;
  async function send(e:FormEvent){
   e.preventDefault();const message=draft.trim();if(!message||sending||!active)return;
   setDraft('');setError('');setMessages(old=>[...old,{role:'user',content:message}]);setSending(true);
