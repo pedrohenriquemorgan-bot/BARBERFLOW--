@@ -16,7 +16,7 @@ const WEEKDAYS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', '
 const serviceSchema = z.object({
   id: z.string().uuid(), name: z.string(), default_price: z.number(), default_duration_minutes: z.number(), active: z.boolean(),
 });
-const professionalSchema = z.object({ id: z.string().uuid(), display_name: z.string(), active: z.boolean(), membership_id: z.string().uuid(), slot_mode: z.enum(['hourly', 'flexible']) });
+const professionalSchema = z.object({ id: z.string().uuid(), display_name: z.string(), active: z.boolean(), membership_id: z.string().uuid().nullable(), slot_mode: z.enum(['hourly', 'flexible']) });
 const psSchema = z.object({ id: z.string().uuid(), service_id: z.string().uuid(), price: z.number(), duration_minutes: z.number(), active: z.boolean() });
 const whSchema = z.object({ id: z.string().uuid(), weekday: z.number(), start_time: z.string(), end_time: z.string(), active: z.boolean() });
 
@@ -106,6 +106,7 @@ function ProfessionalsSection({ shopId, membershipId }: { shopId: string; member
   const qc = useQueryClient();
   const [selected, setSelected] = useState<string | null>(null);
   const [ownName, setOwnName] = useState('');
+  const [professionalName, setProfessionalName] = useState('');
   const [email, setEmail] = useState('');
   const [inviteLink, setInviteLink] = useState<string | null>(null);
   const list = useQuery({
@@ -120,6 +121,13 @@ function ProfessionalsSection({ shopId, membershipId }: { shopId: string; member
   const createOwn = useMutation({
     mutationFn: async () => { const { error } = await supabase.rpc('create_owner_professional', { p_barbershop_id: shopId, p_display_name: ownName }); if (error) throw error; },
     onSuccess: async () => { setOwnName(''); await refresh(); },
+  });
+  const createManual = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.rpc('create_manual_professional', { p_barbershop_id: shopId, p_display_name: professionalName.trim() });
+      if (error) throw error;
+    },
+    onSuccess: async () => { setProfessionalName(''); await refresh(); },
   });
   const invite = useMutation({
     mutationFn: async () => {
@@ -136,7 +144,14 @@ function ProfessionalsSection({ shopId, membershipId }: { shopId: string; member
   const hasOwnProfile = list.data?.some((p) => p.membership_id === membershipId) ?? false;
   return (
     <Section title="Profissionais">
-      {createOwn.isError || invite.isError || toggle.isError ? <Alert>{describeError(createOwn.error ?? invite.error ?? toggle.error)}</Alert> : null}
+      {createOwn.isError || createManual.isError || invite.isError || toggle.isError ? <Alert>{describeError(createOwn.error ?? createManual.error ?? invite.error ?? toggle.error)}</Alert> : null}
+      <form className="space-y-2 rounded-xl border border-[#3a3c3d] bg-[#252728] p-4" onSubmit={(e) => { e.preventDefault(); createManual.mutate(); }}>
+        <h3 className="text-sm font-semibold text-[#f2f0eb]">Adicionar profissional</h3>
+        <p className="text-xs leading-5 text-[#aaa69e]">Cadastre alguém da equipe sem exigir e-mail ou conta no BarberFlow. Depois configure serviços e horários.</p>
+        <label className="text-sm font-medium" htmlFor="professional-name">Nome do profissional</label>
+        <input id="professional-name" className={input} value={professionalName} onChange={(e) => setProfessionalName(e.target.value)} placeholder="Ex.: Lucas" maxLength={120} />
+        <Button type="submit" loading={createManual.isPending} disabled={professionalName.trim().length < 2}>Adicionar profissional</Button>
+      </form>
       {!hasOwnProfile && list.data ? (
         <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); createOwn.mutate(); }}>
           <label className="text-sm font-medium" htmlFor="on">Atender também? Nome exibido na agenda</label>
