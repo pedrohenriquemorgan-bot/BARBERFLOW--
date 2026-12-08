@@ -162,3 +162,16 @@ Status: especificação inicial aprovada pelo proprietário do produto. Nenhuma 
 - A integração automática do livro-caixa com os pagamentos de agendamentos e despesas legadas ainda precisa ser desenhada para não duplicar receita.
 - Estorno de movimento originado de baixa de título e reversão de transferência ainda não está liberado; esses casos exigem reversão coordenada do título/duas pernas.
 - Não executar migrations remotamente até CI e revisão do SQL passarem.
+
+
+### Etapa 2A — primeira interface do financeiro
+- Criado o painel executivo com cartões de entradas recebidas, saídas realizadas, saldo nas contas e contas a pagar.
+- Visão por conta com saldo inicial e movimentos conhecidos.
+- Listas de movimentações recentes, contas a pagar e valores a receber.
+- Indicadores e textos separam saldo de caixa de lucro; lucro não é calculado a partir de entradas/saídas de caixa.
+- Painel integrado à rota existente `/financeiro`, mantendo os recursos legados de pagamentos de agendamentos e despesas.
+- A UI informa quando as migrations do financeiro avançado ainda não estão disponíveis no ambiente conectado.
+- TypeScript e build de produção aprovados no CI da interface.
+
+### Observação técnica
+Os agregados executivos atuais são calculados no cliente a partir dos movimentos retornados pela API e precisam ser substituídos por uma RPC agregadora paginada/segura antes de uso com alto volume de lançamentos. A integração com transações e despesas legadas também segue pendente; portanto, estes indicadores não representam ainda o DRE consolidado.
