@@ -8,7 +8,7 @@ import { Alert } from '@/shared/ui/Alert';
 
 const schema=z.object({from:z.string(),to:z.string(),professionals:z.array(z.object({professional_id:z.string().uuid(),name:z.string(),revenue:z.number(),commission:z.number(),contribution:z.number()}))});
 const first=(d:Date)=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-01`;
-const next=(s:string)=>{const [y,m]=s.split('-').map(Number);return `${m===12?y+1:y}-${String(m===12?1:m+1).padStart(2,'0')}-01`;};
+const next=(s:string)=>{const [y,m]=s.split('-').map(Number);return `${m===12?y!+1:y!}-${String(m===12?1:m!+1).padStart(2,'0')}-01`;};
 const field='min-h-10 rounded-xl border border-[#484a4b] bg-[#252728] px-3 text-sm text-[#f2f0eb] outline-none focus:border-[#c58a5a]';
 
 export function FinancialProfitabilityReport(){
