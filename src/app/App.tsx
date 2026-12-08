@@ -65,6 +65,7 @@ export function App() {
                     <Route path="/solicitacoes" element={<RequestsPage />} />
                     <Route path="/catalogo" element={<CatalogPage />} />
                     <Route path="/financeiro" element={<FinancePage />} />
+                    <Route path="/flow-ia" element={<div className="min-h-[60vh]" />} />
                   </Route>
                 </Route>
               </Route>
