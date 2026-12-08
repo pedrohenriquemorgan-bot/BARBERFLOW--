@@ -127,3 +127,21 @@ Status: especificação inicial aprovada pelo proprietário do produto. Nenhuma 
 - Repetir uma confirmação não duplica lançamentos.
 - Relatórios conciliam com os lançamentos subjacentes e distinguem caixa de competência.
 - Testes cobrem isolamento entre barbearias, permissões, estornos, pagamentos parciais e idempotência.
+
+
+## Progresso de implementação
+
+### Concluído nesta primeira entrega de código
+- Criada a migration `20260101000025_advanced_finance_foundation.sql`.
+- Criadas estruturas isoladas por barbearia para contas financeiras, categorias, fornecedores, contas a pagar, contas a receber e livro-caixa.
+- Criado caixa principal automaticamente para novas barbearias e backfill para barbearias já existentes.
+- Ativada RLS nas novas tabelas; leitura limitada ao proprietário da barbearia.
+- Escritas diretas pela API permanecem revogadas. As próximas etapas devem expor operações por RPCs validadas, sem grants genéricos de INSERT/UPDATE.
+- Criado teste pgTAP `09_advanced_finance_foundation.test.sql` para criação do caixa padrão, bloqueio de escrita direta e isolamento entre barbearias.
+
+### Ainda não implementado
+- RPCs para cadastrar/editar contas, categorias, fornecedores, pagar/receber e transferir valores.
+- Integração do livro-caixa com os lançamentos legados de pagamentos e despesas.
+- Interface do novo financeiro e relatórios de caixa/competência.
+- Infraestrutura, interface e Edge Function do Flow.IA.
+- Execução dos testes em CI; a migration ainda não foi aplicada a nenhum banco remoto.
