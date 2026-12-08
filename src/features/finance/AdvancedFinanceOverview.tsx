@@ -6,10 +6,14 @@ import { useBarbershops } from '@/features/barbershops/BarbershopContext';
 import { brl } from '@/shared/lib/format';
 import { Alert } from '@/shared/ui/Alert';
 
-const accountSchema = z.array(z.object({
-  id: z.string().uuid(), name: z.string(), account_type: z.enum(['cash', 'bank', 'digital']),
-  opening_balance: z.number(), opening_balance_date: z.string(), active: z.boolean(),
-}));
+const summarySchema = z.object({
+  cash_in: z.number(), cash_out: z.number(), total_balance: z.number(),
+  payables_open: z.number(), receivables_open: z.number(),
+  accounts: z.array(z.object({
+    id: z.string().uuid(), name: z.string(), account_type: z.enum(['cash', 'bank', 'digital']),
+    opening_balance: z.number(), opening_balance_date: z.string(), active: z.boolean(), balance: z.number(),
+  })),
+});
 const movementSchema = z.array(z.object({
   id: z.string().uuid(), account_id: z.string().uuid(), direction: z.enum(['in', 'out']),
   movement_kind: z.string(), amount: z.number(), occurred_at: z.string(),
@@ -34,14 +38,12 @@ export function AdvancedFinanceOverview() {
   const shopId = active?.barbershop.id ?? '';
   const enabled = Boolean(active && active.membership.role === 'owner');
 
-  const accounts = useQuery({
-    queryKey: ['advanced-finance-accounts', shopId], enabled,
+  const dashboard = useQuery({
+    queryKey: ['advanced-finance-dashboard', shopId], enabled,
     queryFn: async () => {
-      const { data, error } = await supabase.from('financial_accounts')
-        .select('id,name,account_type,opening_balance,opening_balance_date,active')
-        .eq('barbershop_id', shopId).order('created_at');
+      const { data, error } = await supabase.rpc('financial_dashboard_summary', { p_barbershop_id: shopId });
       if (error) throw error;
-      return accountSchema.parse(data);
+      return summarySchema.parse(data);
     },
   });
   const movements = useQuery({
@@ -49,7 +51,7 @@ export function AdvancedFinanceOverview() {
     queryFn: async () => {
       const { data, error } = await supabase.from('financial_cash_movements')
         .select('id,account_id,direction,movement_kind,amount,occurred_at,description,account:financial_accounts(name)')
-        .eq('barbershop_id', shopId).order('occurred_at', { ascending: false }).limit(100);
+        .eq('barbershop_id', shopId).order('occurred_at', { ascending: false }).limit(6);
       if (error) throw error;
       return movementSchema.parse(data);
     },
@@ -77,33 +79,16 @@ export function AdvancedFinanceOverview() {
     },
   });
 
-  const summary = useMemo(() => {
-    const movementRows = movements.data ?? [];
-    const accountRows = accounts.data ?? [];
-    const cashIn = movementRows.filter((m) => m.direction === 'in' && m.movement_kind !== 'transfer')
-      .reduce((sum, m) => sum + m.amount, 0);
-    const cashOut = movementRows.filter((m) => m.direction === 'out' && m.movement_kind !== 'transfer')
-      .reduce((sum, m) => sum + m.amount, 0);
-    const balances = accountRows.map((account) => {
-      const accountMovements = movementRows.filter((m) => m.account_id === account.id);
-      const sinceOpening = accountMovements.filter((m) => m.occurred_at.slice(0, 10) >= account.opening_balance_date);
-      const incoming = sinceOpening.filter((m) => m.direction === 'in').reduce((sum, m) => sum + m.amount, 0);
-      const outgoing = sinceOpening.filter((m) => m.direction === 'out').reduce((sum, m) => sum + m.amount, 0);
-      return { ...account, balance: account.opening_balance + incoming - outgoing };
-    });
-    const payableOpen = (payables.data ?? []).reduce((sum, item) => sum + item.amount - (item.paid_amount ?? 0), 0);
-    const receivableOpen = (receivables.data ?? []).reduce((sum, item) => sum + item.amount - (item.received_amount ?? 0), 0);
-    return { cashIn, cashOut, balances, totalBalance: balances.reduce((sum, item) => sum + item.balance, 0), payableOpen, receivableOpen };
-  }, [accounts.data, movements.data, payables.data, receivables.data]);
+  const summary = dashboard.data ?? { cash_in: 0, cash_out: 0, total_balance: 0, payables_open: 0, receivables_open: 0, accounts: [] };
 
-  const failed = [accounts, movements, payables, receivables].some((query) => query.isError);
-  const loading = [accounts, movements, payables, receivables].some((query) => query.isLoading);
+  const failed = [dashboard, movements, payables, receivables].some((query) => query.isError);
+  const loading = [dashboard, movements, payables, receivables].some((query) => query.isLoading);
   const currency = (value: number) => money(value);
   const metrics = [
-    { label: 'Entradas recebidas', value: currency(summary.cashIn), hint: 'Movimentos registrados no livro-caixa', tone: 'text-emerald-300', symbol: '↙' },
-    { label: 'Saídas realizadas', value: currency(summary.cashOut), hint: 'Pagamentos, despesas e estornos', tone: 'text-rose-300', symbol: '↗' },
-    { label: 'Saldo nas contas', value: currency(summary.totalBalance), hint: 'Saldo inicial + entradas − saídas', tone: 'text-[#d6a77e]', symbol: '◈' },
-    { label: 'Contas a pagar', value: currency(summary.payableOpen), hint: 'Saldo ainda não quitado', tone: 'text-amber-200', symbol: '−' },
+    { label: 'Entradas recebidas', value: currency(summary.cash_in), hint: 'Total histórico no livro-caixa', tone: 'text-emerald-300', symbol: '↙' },
+    { label: 'Saídas realizadas', value: currency(summary.cash_out), hint: 'Pagamentos, despesas e estornos', tone: 'text-rose-300', symbol: '↗' },
+    { label: 'Saldo nas contas', value: currency(summary.total_balance), hint: 'Soma dos saldos de todas as contas', tone: 'text-[#d6a77e]', symbol: '◈' },
+    { label: 'Contas a pagar', value: currency(summary.payables_open), hint: 'Saldo ainda não quitado', tone: 'text-amber-200', symbol: '−' },
   ];
 
   return (
@@ -138,12 +123,12 @@ export function AdvancedFinanceOverview() {
         <section className="rounded-2xl border border-[#3a3c3d] bg-[#1c1d1e] p-5 sm:p-6" aria-labelledby="accounts-title">
           <div className="mb-4 flex items-center justify-between gap-3">
             <div><h3 id="accounts-title" className="font-semibold text-[#f2f0eb]">Contas e caixas</h3><p className="mt-1 text-xs text-[#918d85]">Saldo calculado por conta</p></div>
-            <span className="rounded-lg bg-[#292b2c] px-2.5 py-1 text-xs text-[#aaa69e]">{accounts.data?.length ?? 0} contas</span>
+            <span className="rounded-lg bg-[#292b2c] px-2.5 py-1 text-xs text-[#aaa69e]">{summary.accounts.length} contas</span>
           </div>
           {accounts.isLoading ? <p className="text-sm text-[#918d85]">Carregando contas…</p> : null}
           {accounts.data?.length === 0 ? <p className="rounded-xl border border-dashed border-[#3a3c3d] p-4 text-sm text-[#918d85]">Nenhuma conta cadastrada.</p> : null}
           <ul className="divide-y divide-[#343637]">
-            {summary.balances.map((account) => (
+            {summary.accounts.map((account) => (
               <li key={account.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                 <div className="flex min-w-0 items-center gap-3">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#292b2c] text-[#d6a77e]">◈</span>
@@ -180,7 +165,7 @@ export function AdvancedFinanceOverview() {
           {payables.data?.length === 0 ? <p className="text-sm text-[#918d85]">Nenhuma conta em aberto.</p> : null}
         </section>
         <section className="rounded-2xl border border-[#3a3c3d] bg-[#1c1d1e] p-5 sm:p-6" aria-labelledby="receivables-title">
-          <div className="mb-4 flex items-center justify-between"><div><h3 id="receivables-title" className="font-semibold text-[#f2f0eb]">Valores a receber</h3><p className="mt-1 text-xs text-[#918d85]">Créditos pendentes</p></div><span className="text-sm font-semibold text-emerald-200">{currency(summary.receivableOpen)}</span></div>
+          <div className="mb-4 flex items-center justify-between"><div><h3 id="receivables-title" className="font-semibold text-[#f2f0eb]">Valores a receber</h3><p className="mt-1 text-xs text-[#918d85]">Créditos pendentes</p></div><span className="text-sm font-semibold text-emerald-200">{currency(summary.receivables_open)}</span></div>
           {(receivables.data ?? []).slice(0, 4).map((item) => <div key={item.id} className="flex items-center justify-between gap-3 border-t border-[#343637] py-3 first:border-0"><div className="min-w-0"><p className="truncate text-sm text-[#e9e6df]">{item.description}</p><p className="text-xs text-[#918d85]">Vence em {dateLabel(item.due_date)}</p></div><p className="shrink-0 text-sm font-semibold text-[#f2f0eb]">{currency(item.amount - (item.received_amount ?? 0))}</p></div>)}
           {receivables.data?.length === 0 ? <p className="text-sm text-[#918d85]">Nenhum valor em aberto.</p> : null}
         </section>
