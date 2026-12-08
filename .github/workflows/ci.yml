@@ -45,9 +45,9 @@ jobs:
           mkdir -p /tmp/barberflow-supabase-init
           cd /tmp/barberflow-supabase-init
           supabase init --force
-          cp supabase/config.toml "$GITHUB_WORKSPACE/supabase/config.toml"
+          cp supabase/config.jsonc "$GITHUB_WORKSPACE/supabase/config.jsonc"
           cd "$GITHUB_WORKSPACE"
-          sed -i 's/^project_id = .*/project_id = "barberflow-ci"/' supabase/config.toml
+          sed -i 's/"project_id": "[^"]*"/"project_id": "barberflow-ci"/' supabase/config.jsonc
       - name: Start local database
         run: supabase start --debug -x studio,imgproxy,edge-runtime,logflare,vector,supavisor
       - name: Run database tests
