@@ -69,7 +69,7 @@ Estas decisões são **técnicas** e reversíveis. Decisões de negócio abertas
 | Barbeiro edita perfil próprio | `display_name`, `bio`, `avatar_url`; `active` só o proprietário | RLS + trigger |
 | Estado `past_due` × `blocked` (PE-20) | Ambos não operacionais; fim do trial → `blocked` | `subscriptions_guard`, `expire_barbershop_trials` |
 | Limite durante o trial | Sem limite (trial não tem plano) | `professionals_capacity_guard` |
-| Contagem do proprietário-profissional no limite (PE-11) | Conta como profissional ativo | `professionals_capacity_guard` |
+| Contagem do proprietário-profissional no limite (PE-11) | Proprietário não consome vaga; profissionais convidados e manuais ativos contam | `professionals_capacity_guard` |
 | Estados de `subscription_payments` | pending, confirmed, refused, refunded (proposta Fase 012) | CHECK |
 | PE-08 expediente | Só o proprietário edita `working_hours`; barbeiro gerencia os próprios bloqueios | RLS |
 | PE-09 bloqueio sobre horário ocupado | Permitido; não cancela agendamentos | sem restrição |
