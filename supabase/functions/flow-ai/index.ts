@@ -37,7 +37,14 @@ Deno.serve(async(req)=>{
  const {error:saveUserError}=await admin.from('flow_ai_messages').insert({barbershop_id:barbershopId,conversation_id:conversationId,user_id:user.id,role:'user',content:message});
  if(saveUserError)return json(500,{error:'message_save_failed'});
  const {data:history}=await admin.from('flow_ai_messages').select('role,content').eq('conversation_id',conversationId).eq('user_id',user.id).order('created_at',{ascending:false}).limit(12);
- const now=new Date();const from=new Date(now.getFullYear(),now.getMonth(),1).toISOString().slice(0,10);const to=new Date(now.getFullYear(),now.getMonth()+1,1).toISOString().slice(0,10);
+ const {data:shop}=await admin.from('barbershops').select('timezone').eq('id',barbershopId).maybeSingle();
+ const timezone=shop?.timezone??'America/Sao_Paulo';
+ const dateParts=new Intl.DateTimeFormat('en-CA',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+ const dateValues=Object.fromEntries(dateParts.map(part=>[part.type,part.value]));
+ const year=Number(dateValues.year);const month=Number(dateValues.month);
+ const from=`${year}-${String(month).padStart(2,'0')}-01`;
+ const nextMonth=month===12?1:month+1;const nextYear=month===12?year+1:year;
+ const to=`${nextYear}-${String(nextMonth).padStart(2,'0')}-01`;
  const [dashboard,dre,cashflow]=await Promise.all([
   userClient.rpc('financial_dashboard_summary',{p_barbershop_id:barbershopId}),
   userClient.rpc('financial_dre_summary',{p_barbershop_id:barbershopId,p_from:from,p_to:to}),
