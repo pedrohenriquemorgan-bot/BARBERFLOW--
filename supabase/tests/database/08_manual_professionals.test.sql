@@ -58,8 +58,8 @@ insert into public.professional_services (
 insert into public.working_hours (barbershop_id, professional_id, weekday, start_time, end_time)
 select current_setting('test.manual_shop')::uuid,
        current_setting('test.manual_professional')::uuid,
-       day_number, time '09:00', time '18:00'
-from generate_series(0, 6) as day_number;
+       days.weekday, time '09:00', time '18:00'
+from generate_series(0, 6) as days(weekday);
 
 select ok((
   select count(*) > 0
