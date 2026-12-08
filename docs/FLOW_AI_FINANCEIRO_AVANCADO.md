@@ -145,3 +145,20 @@ Status: especificação inicial aprovada pelo proprietário do produto. Nenhuma 
 - Interface do novo financeiro e relatórios de caixa/competência.
 - Infraestrutura, interface e Edge Function do Flow.IA.
 - Execução dos testes em CI; a migration ainda não foi aplicada a nenhum banco remoto.
+
+
+### Etapa 1B — operações financeiras seguras implementadas no código
+- RPCs SECURITY DEFINER com `search_path = ''` para criar contas, categorias, fornecedores, contas a pagar e contas a receber.
+- Baixa parcial/total de contas a pagar e recebimento parcial/total de contas a receber, atualizando o título e o livro-caixa na mesma transação.
+- Transferência entre contas registrada em duas pernas vinculadas, sem classificar transferência como receita/despesa.
+- Lançamento manual de receitas/despesas no livro-caixa.
+- Estorno compensatório para lançamentos manuais, mantendo o original imutável e impedindo estorno duplicado.
+- Chaves de idempotência nos movimentos para evitar duplicação em tentativas repetidas.
+- Teste pgTAP adicional para operações, pagamentos parciais, idempotência, transferência, estorno e bloqueio entre barbearias.
+- CI ampliada para executar também em PRs cuja base seja a branch de auditoria.
+
+### Limitações desta entrega
+- Ainda não existe interface para estas RPCs; a etapa seguinte é conectar a UI financeira.
+- A integração automática do livro-caixa com os pagamentos de agendamentos e despesas legadas ainda precisa ser desenhada para não duplicar receita.
+- Estorno de movimento originado de baixa de título e reversão de transferência ainda não está liberado; esses casos exigem reversão coordenada do título/duas pernas.
+- Não executar migrations remotamente até CI e revisão do SQL passarem.
