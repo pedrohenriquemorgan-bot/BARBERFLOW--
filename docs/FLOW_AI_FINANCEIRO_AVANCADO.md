@@ -175,3 +175,11 @@ Status: especificação inicial aprovada pelo proprietário do produto. Nenhuma 
 
 ### Observação técnica
 Os agregados executivos atuais são calculados no cliente a partir dos movimentos retornados pela API e precisam ser substituídos por uma RPC agregadora paginada/segura antes de uso com alto volume de lançamentos. A integração com transações e despesas legadas também segue pendente; portanto, estes indicadores não representam ainda o DRE consolidado.
+
+
+### Etapa 2B — agregação executiva no banco
+- Criada a RPC `financial_dashboard_summary`, com autorização do proprietário e validação da assinatura operacional.
+- Somas de entradas/saídas e saldos consolidados são calculados no PostgreSQL, sem depender do limite de linhas do endpoint REST.
+- A RPC retorna os saldos por conta e totais de contas a pagar/receber.
+- A tela consulta apenas seis movimentações para a lista recente; os totais vêm da agregação no banco.
+- Validação adicional do cliente vinculado a contas a receber para impedir referência a cliente de outra barbearia.
