@@ -1,4 +1,5 @@
 import { withSupabase } from 'npm:@supabase/server@1';
+import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3.23.8';
 
 const cors = {
@@ -27,9 +28,24 @@ const handler = withSupabase({ auth: 'user' }, async (req, ctx) => {
   if (!userId) return json(401, { error: 'unauthorized' });
 
   const { barbershopId, message } = parsed.data;
-  // Admin client is provided by @supabase/server and uses the project's
-  // configured secret key correctly, without treating sb_secret as a JWT.
-  const admin = ctx.supabaseAdmin;
+  // Supabase secret API keys must be sent in apikey only, never as Bearer JWT.
+  // supabase-js adds Authorization by default, so strip it for this admin client.
+  const secretKeys = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}');
+  const secretKey = secretKeys.default ?? Object.values(secretKeys)[0];
+  const supabaseUrl = Deno.env.get('SUPABASE_URL');
+  if (typeof secretKey !== 'string' || !supabaseUrl) {
+    console.error('Flow.IA admin client configuration is missing');
+    return json(503, { error: 'supabase_admin_not_configured' });
+  }
+  const adminFetch: typeof fetch = (input, init) => {
+    const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined));
+    headers.delete('authorization');
+    return fetch(input, { ...init, headers });
+  };
+  const admin = createClient(supabaseUrl, secretKey, {
+    global: { fetch: adminFetch },
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
   const userClient = ctx.supabase;
 
   const { data: membership, error: membershipError } = await admin
