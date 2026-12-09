@@ -11,6 +11,7 @@ const navigation = [
   { to: '/solicitacoes', label: 'Agenda', icon: '▦', owner: false },
   { to: '/catalogo', label: 'Catálogo', icon: '✂', owner: true },
   { to: '/financeiro', label: 'Financeiro', icon: '◈', owner: true },
+  { to: '/assinatura', label: 'Assinatura', icon: '◎', owner: true },
   { to: '/flow-ia', label: 'Flow.IA', icon: '✦', owner: true },
 ];
 
@@ -33,7 +34,7 @@ function SubscriptionBlocked({ shopName, reason, onSignOut }: { shopName: string
           <p className="text-sm font-semibold text-white">Plano BarberFlow</p>
           <p className="mt-2 text-3xl font-bold text-white">R$ 39,99 <span className="text-sm font-medium text-slate-400">/ mês</span></p>
           <p className="mt-2 text-sm leading-6 text-slate-300">Sem período de teste gratuito. O acesso será liberado após a confirmação segura do pagamento.</p>
-          <Link to="/sou-barbeiro#plano" className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#2563EB] px-4 text-sm font-semibold text-white transition hover:bg-blue-500">Ver informações do plano</Link>
+          <Link to="/assinatura" className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#2563EB] px-4 text-sm font-semibold text-white transition hover:bg-blue-500">Escolher forma de pagamento</Link>
         </div>
         <p className="mt-5 text-xs leading-5 text-slate-500">Se você acredita que já pagou, não tente contratar novamente. Aguarde a confirmação ou entre em contato com o suporte.</p>
         <Link to="/" className="mt-5 inline-flex text-sm font-medium text-slate-400 hover:text-white">Voltar à página pública</Link>
