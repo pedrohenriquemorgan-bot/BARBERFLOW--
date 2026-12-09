@@ -15,15 +15,43 @@ const corsHeaders = (origin: string) => ({
 const json = (status: number, body: unknown, origin: string) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders(origin), "Content-Type": "application/json" } });
 
+// Extract only diagnostic fields. Never log request headers, tokens, environment values,
+// Stripe keys, full provider payloads, or customer/payment data.
+function getSafeErrorDetails(error: unknown) {
+  if (error instanceof Error) {
+    return { name: error.name, message: error.message };
+  }
+  if (error && typeof error === "object") {
+    const value = error as Record<string, unknown>;
+    return {
+      name: typeof value.name === "string" ? value.name : undefined,
+      message: typeof value.message === "string" ? value.message : undefined,
+      code: typeof value.code === "string" ? value.code : undefined,
+      details: typeof value.details === "string" ? value.details : undefined,
+      hint: typeof value.hint === "string" ? value.hint : undefined,
+    };
+  }
+  return { message: String(error) };
+}
+
 Deno.serve(async (req) => {
   const appUrl = Deno.env.get("APP_BASE_URL")?.replace(/\/$/, "");
   const requestOrigin = req.headers.get("origin") ?? "";
   if (!appUrl) return new Response("APP_BASE_URL não configurada", { status: 500 });
-  const allowedOrigin = new URL(appUrl).origin;
+
+  let allowedOrigin: string;
+  try {
+    allowedOrigin = new URL(appUrl).origin;
+  } catch (error) {
+    console.error("[create-checkout-session] invalid APP_BASE_URL", JSON.stringify(getSafeErrorDetails(error)));
+    return new Response("APP_BASE_URL inválida", { status: 500 });
+  }
+
   if (requestOrigin && requestOrigin !== allowedOrigin) return new Response("Origin não permitido", { status: 403 });
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders(allowedOrigin) });
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" }, allowedOrigin);
 
+  let stage = "configuration";
   try {
     const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -36,6 +64,7 @@ Deno.serve(async (req) => {
       return json(503, { error: "server_configuration_incomplete" }, allowedOrigin);
     }
 
+    stage = "authentication";
     const authHeader = req.headers.get("authorization") ?? "";
     const token = authHeader.match(/^Bearer\s+(.+)$/i)?.[1];
     if (!token) return json(401, { error: "authentication_required" }, allowedOrigin);
@@ -44,6 +73,7 @@ Deno.serve(async (req) => {
     const { data: userData, error: userError } = await userClient.auth.getUser(token);
     if (userError || !userData.user) return json(401, { error: "invalid_session" }, allowedOrigin);
 
+    stage = "request_validation";
     const body = await req.json().catch(() => null);
     const barbershopId = typeof body?.barbershopId === "string" ? body.barbershopId : "";
     const interval = body?.interval as keyof typeof PRICE_IDS;
@@ -53,6 +83,7 @@ Deno.serve(async (req) => {
     }
 
     const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    stage = "membership_lookup";
     const { data: membership, error: membershipError } = await admin
       .from("memberships")
       .select("id, role, status, barbershop:barbershops(id, name, status)")
@@ -66,6 +97,7 @@ Deno.serve(async (req) => {
       return json(403, { error: "owner_access_required" }, allowedOrigin);
     }
 
+    stage = "subscription_lookup";
     const { data: existing, error: subscriptionError } = await admin
       .from("subscriptions")
       .select("id, status, provider_subscription_id")
@@ -80,10 +112,13 @@ Deno.serve(async (req) => {
       return json(409, { error: "subscription_already_exists", status: existing.status }, allowedOrigin);
     }
 
+    stage = "plan_lookup";
     const { data: plan, error: planError } = await admin
       .from("plans").select("id").eq("name", "BarberFlow").eq("active", true).single();
-    if (planError || !plan) throw new Error("Plano BarberFlow ativo não encontrado.");
+    if (planError) throw planError;
+    if (!plan) throw new Error("Plano BarberFlow ativo não encontrado.");
 
+    stage = "stripe_checkout";
     const params = new URLSearchParams();
     params.set("mode", "subscription");
     params.set("line_items[0][price]", PRICE_IDS[interval]);
@@ -112,13 +147,23 @@ Deno.serve(async (req) => {
     });
     const session = await stripeResponse.json();
     if (!stripeResponse.ok) {
-      console.error("Stripe Checkout error", stripeResponse.status, session?.error?.type);
+      console.error("[create-checkout-session] Stripe rejected checkout", JSON.stringify({
+        stage,
+        httpStatus: stripeResponse.status,
+        type: session?.error?.type,
+        code: session?.error?.code,
+        message: session?.error?.message,
+        param: session?.error?.param,
+      }));
       return json(502, { error: "stripe_checkout_failed", message: "Não foi possível iniciar o checkout." }, allowedOrigin);
     }
     if (typeof session.url !== "string") throw new Error("Stripe não retornou a URL do Checkout.");
     return json(200, { url: session.url }, allowedOrigin);
   } catch (error) {
-    console.error("create-checkout-session failed", error instanceof Error ? error.message : "unknown");
-    return json(500, { error: "internal_error" }, allowedOrigin);
+    console.error("[create-checkout-session] failed", JSON.stringify({
+      stage,
+      ...getSafeErrorDetails(error),
+    }));
+    return json(500, { error: "internal_error", stage }, allowedOrigin);
   }
 });
