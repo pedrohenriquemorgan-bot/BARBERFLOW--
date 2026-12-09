@@ -1,0 +1,98 @@
+import { useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { useBarbershops } from "@/features/barbershops/BarbershopContext";
+import { supabase } from "@/shared/lib/supabase";
+
+const options = [
+  { id: "monthly", title: "Mensal", amount: "R$ 39,99", detail: "Cobrado mensalmente", equivalent: "R$ 39,99/mês", note: "Flexibilidade mensal" },
+  { id: "quarterly", title: "Trimestral", amount: "R$ 107,97", detail: "Cobrado a cada 3 meses", equivalent: "R$ 35,99/mês", note: "Economize R$ 12,00", featured: true },
+  { id: "annual", title: "Anual", amount: "R$ 379,88", detail: "Cobrado uma vez por ano", equivalent: "R$ 31,66/mês", note: "Economize R$ 100,00" },
+] as const;
+
+export function SubscriptionPage() {
+  const { active } = useBarbershops();
+  const [searchParams] = useSearchParams();
+  const [loading, setLoading] = useState<string | null>(null);
+  const [error, setError] = useState("");
+
+  const isOwner = active?.membership.role === "owner";
+
+  async function startCheckout(interval: (typeof options)[number]["id"]) {
+    if (!active || !isOwner || loading) return;
+    setError("");
+    setLoading(interval);
+    const { data, error: invokeError } = await supabase.functions.invoke("create-checkout-session", {
+      body: { barbershopId: active.barbershop.id, interval },
+    });
+    setLoading(null);
+    if (invokeError || typeof data?.url !== "string") {
+      setError("Não foi possível abrir o checkout agora. Tente novamente ou procure o suporte.");
+      return;
+    }
+    window.location.assign(data.url);
+  }
+
+  if (!active) {
+    return <main className="flex min-h-screen items-center justify-center bg-[#111111] p-6 text-slate-300">Nenhuma barbearia ativa foi encontrada nesta conta.</main>;
+  }
+
+  if (!isOwner) {
+    return <main className="flex min-h-screen items-center justify-center bg-[#111111] p-6 text-slate-300">Somente o proprietário pode gerenciar a assinatura.</main>;
+  }
+
+  const checkoutState = searchParams.get("checkout");
+
+  return (
+    <main className="min-h-screen bg-[#111111] px-4 py-10 text-[#E5E5E5] sm:px-6">
+      <div className="mx-auto max-w-5xl">
+        <Link to="/app" className="text-sm text-slate-400 transition hover:text-white">← Voltar ao BarberFlow</Link>
+        <header className="mt-8 max-w-2xl">
+          <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#93C5FD]">Assinatura BarberFlow</p>
+          <h1 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">Escolha como deseja pagar.</h1>
+          <p className="mt-3 text-sm leading-6 text-slate-400">Um único plano, com todos os recursos. Escolha apenas a frequência de cobrança.</p>
+        </header>
+
+        {checkoutState === "success" && (
+          <div className="mt-7 rounded-2xl border border-blue-400/30 bg-blue-400/10 p-4 text-sm leading-6 text-blue-100">
+            Checkout concluído. Estamos aguardando a confirmação segura do Stripe para liberar a assinatura. Se o acesso não atualizar, aguarde alguns instantes e atualize esta página.
+          </div>
+        )}
+        {checkoutState === "cancelled" && (
+          <div className="mt-7 rounded-2xl border border-white/10 bg-[#242424] p-4 text-sm text-slate-300">
+            O checkout foi cancelado. Nenhuma nova assinatura foi ativada.
+          </div>
+        )}
+
+        <section className="mt-8 grid gap-4 md:grid-cols-3">
+          {options.map((option) => (
+            <article key={option.id} className={`relative flex flex-col rounded-3xl border p-6 ${"featured" in option && option.featured ? "border-[#3B82F6]/60 bg-[#202A3A] shadow-xl shadow-black/20" : "border-white/10 bg-[#202020]"}`}>
+              {"featured" in option && option.featured && <span className="absolute right-5 top-5 rounded-full bg-[#2563EB]/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#BFDBFE]">Mais escolhido</span>}
+              <h2 className="text-lg font-semibold text-white">{option.title}</h2>
+              <p className="mt-5 text-3xl font-bold tracking-tight text-white">{option.amount}</p>
+              <p className="mt-1 text-sm text-slate-400">{option.detail}</p>
+              <div className="mt-5 rounded-xl bg-black/20 p-3">
+                <p className="text-sm font-semibold text-slate-200">{option.equivalent}</p>
+                <p className="mt-1 text-xs text-slate-400">{option.note}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => void startCheckout(option.id)}
+                disabled={loading !== null}
+                className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-[#2563EB] px-4 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {loading === option.id ? "Abrindo checkout…" : "Assinar plano"}
+              </button>
+            </article>
+          ))}
+        </section>
+
+        {error && <p role="alert" className="mt-5 rounded-xl border border-red-400/20 bg-red-400/10 p-4 text-sm text-red-200">{error}</p>}
+
+        <div className="mt-8 rounded-2xl border border-white/10 bg-[#1A1A1A] p-5">
+          <p className="text-sm font-semibold text-white">Pagamento seguro</p>
+          <p className="mt-2 text-sm leading-6 text-slate-400">O pagamento é processado na página segura do Stripe. O valor e a frequência da cobrança serão exibidos antes da confirmação. A assinatura só é ativada depois que o BarberFlow recebe e valida a confirmação do pagamento.</p>
+        </div>
+      </div>
+    </main>
+  );
+}
