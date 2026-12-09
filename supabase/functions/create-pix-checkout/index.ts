@@ -194,7 +194,7 @@ Deno.serve(async (req) => {
 
     const params = new URLSearchParams();
     params.set("mode", "payment");
-    params.set("payment_method_types[0]", "pix");
+    params.set("allowed_payment_method_types[0]", "pix");
     params.set("line_items[0][price_data][currency]", "brl");
     params.set("line_items[0][price_data][unit_amount]", String(price.unit_amount));
     params.set("line_items[0][price_data][product_data][name]", `BarberFlow — plano ${interval}`);
