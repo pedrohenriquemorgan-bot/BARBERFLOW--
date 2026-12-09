@@ -1,7 +1,7 @@
 -- pgTAP: cadastro, edição protegida, compatibilidade legada e vitrine pública (migration 19).
 -- Executar apenas em banco local/descartável após aplicar as migrations.
 begin;
-select plan(14);
+select plan(15);
 
 insert into auth.users (id, email, email_confirmed_at) values
   ('00000000-0000-0000-0000-0000000000a1', 'owner-contact@example.test', now()),
@@ -76,25 +76,23 @@ select is((select name from public.barbershops where slug = 'loja-antiga'),
 
 select set_config('request.jwt.claims',
   '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated","aal":"aal1"}', true);
-select is((
-  with changed as (
-    update public.barbershops set phone = '+5511977776666'
-    where id = current_setting('test.contact_shop')::uuid
-    returning id
-  ) select count(*) from changed
-), 0::bigint, '10. barbeiro não consegue editar contato comercial');
+select lives_ok($$ update public.barbershops set phone = '+5511977776666'
+  where id = current_setting('test.contact_shop')::uuid $$,
+  '10. barbeiro não consegue editar contato comercial');
+select is((select phone from public.barbershops where id = current_setting('test.contact_shop')::uuid),
+  '+5511988887777', '11. RLS mantém o telefone original após tentativa do barbeiro');
 
 reset role;
 set local role service_role;
 select is(
   public.get_public_barbershop('barbearia-central') -> 'barbershop' ->> 'phone',
-  '+5511988887777', '11. vitrine pública retorna telefone atualizado');
+  '+5511988887777', '12. vitrine pública retorna telefone atualizado');
 select is(
   public.get_public_barbershop('barbearia-central') -> 'barbershop' ->> 'postal_code',
-  '01310100', '12. vitrine pública retorna endereço estruturado');
+  '01310100', '13. vitrine pública retorna endereço estruturado');
 select is(
   public.get_public_barbershop('barbearia-central') -> 'barbershop' ->> 'instagram_url',
-  null, '13. vitrine pública respeita Instagram removido');
+  null, '14. vitrine pública respeita Instagram removido');
 
 reset role;
 set local role authenticated;
@@ -104,7 +102,7 @@ select throws_ok($test$ select public.create_barbershop(
   'Instagram inválido', 'instagram-invalido', '+5511999999999', '01001000',
   'Praça da Sé', '100', null, 'Sé', 'São Paulo', 'SP',
   'https://example.com/perfil'
-) $test$, '23514', null, '14. URL que não pertence ao Instagram é rejeitada');
+) $test$, '23514', null, '15. URL que não pertence ao Instagram é rejeitada');
 
 select * from finish();
 rollback;

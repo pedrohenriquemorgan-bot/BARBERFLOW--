@@ -11,6 +11,7 @@ const navigation = [
   { to: '/solicitacoes', label: 'Agenda', icon: '▦', owner: false },
   { to: '/catalogo', label: 'Catálogo', icon: '✂', owner: true },
   { to: '/financeiro', label: 'Financeiro', icon: '◈', owner: true },
+  { to: '/flow-ia', label: 'Flow.IA', icon: '✦', owner: true },
 ];
 
 function SubscriptionBlocked({ shopName, reason, onSignOut }: { shopName: string; reason: string; onSignOut: () => void }) {

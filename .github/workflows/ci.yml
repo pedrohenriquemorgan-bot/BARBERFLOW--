@@ -4,9 +4,11 @@ on:
   pull_request:
     branches:
       - redesign/identidade-barberflow-completa
+      - fix/auditoria-cadastro-barbearias
   push:
     branches:
       - redesign/identidade-barberflow-completa
+      - feat/flow-ai-financeiro-avancado
 
 permissions:
   contents: read

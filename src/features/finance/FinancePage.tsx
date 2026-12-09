@@ -9,6 +9,12 @@ import { brl, formatDateTime } from '@/shared/lib/format';
 import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
 import { FullPageMessage } from '@/shared/ui/Screen';
+import { AdvancedFinanceOverview } from '@/features/finance/AdvancedFinanceOverview';
+import { AdvancedFinanceOperations } from '@/features/finance/AdvancedFinanceOperations';
+import { FinancialDreReport } from '@/features/finance/FinancialDreReport';
+import { FinancialCashflowReport } from '@/features/finance/FinancialCashflowReport';
+import { FinancialGoals } from '@/features/finance/FinancialGoals';
+import { FinancialProfitabilityReport } from '@/features/finance/FinancialProfitabilityReport';
 
 const dateKey = (date: Date, timeZone: string) => {
   const parts = new Intl.DateTimeFormat('en-CA', {
@@ -123,6 +129,18 @@ export function FinancePage() {
           <Link to="/app" className="rounded-xl border border-[#c58a5a]/30 bg-[#a96f43]/10 px-3 py-2 text-sm font-semibold text-[#f0d8c1] transition hover:bg-[#a96f43]/20">Voltar ao painel</Link>
         </div>
       </header>
+
+      <AdvancedFinanceOverview />
+
+      <FinancialDreReport />
+
+      <FinancialCashflowReport />
+
+      <FinancialGoals />
+
+      <FinancialProfitabilityReport />
+
+      <AdvancedFinanceOperations />
 
       {pay.isError || addExpense.isError ? <Alert>{describeError(pay.error ?? addExpense.error)}</Alert> : null}
 
