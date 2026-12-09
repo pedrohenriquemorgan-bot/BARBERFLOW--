@@ -73,7 +73,10 @@ Deno.serve(async (req) => {
       .neq("status", "cancelled")
       .maybeSingle();
     if (subscriptionError) throw subscriptionError;
-    if (existing && !["trialing", "blocked"].includes(existing.status)) {
+    if (existing && (
+      !["trialing", "blocked"].includes(existing.status) ||
+      (existing.status === "blocked" && Boolean(existing.provider_subscription_id))
+    )) {
       return json(409, { error: "subscription_already_exists", status: existing.status }, allowedOrigin);
     }
 
