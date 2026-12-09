@@ -20,6 +20,7 @@ const ProfilePage = lazy(() => import('@/features/barbershops/ProfilePage').then
 const RequestsPage = lazy(() => import('@/features/agenda/RequestsPage').then((module) => ({ default: module.RequestsPage })));
 const CatalogPage = lazy(() => import('@/features/catalog/CatalogPage').then((module) => ({ default: module.CatalogPage })));
 const FinancePage = lazy(() => import('@/features/finance/FinancePage').then((module) => ({ default: module.FinancePage })));
+const SubscriptionPage = lazy(() => import('@/features/billing/SubscriptionPage').then((module) => ({ default: module.SubscriptionPage })));
 const AcceptInvitePage = lazy(() => import('@/features/barbershops/AcceptInvitePage').then((module) => ({ default: module.AcceptInvitePage })));
 const BookingPage = lazy(() => import('@/features/booking/BookingPage').then((module) => ({ default: module.BookingPage })));
 const ManagePage = lazy(() => import('@/features/booking/ManagePage').then((module) => ({ default: module.ManagePage })));
