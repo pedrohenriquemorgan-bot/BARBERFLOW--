@@ -44,9 +44,10 @@ function minimalPayload(type: string, obj: Record<string, any>) {
   }
   if (type.startsWith("checkout.session.")) {
     return {
-      id: obj.id, subscription: obj.subscription, customer: obj.customer,
-      client_reference_id: obj.client_reference_id, metadata: obj.metadata,
-      payment_status: obj.payment_status, amount_total: obj.amount_total,
+      id: obj.id, mode: obj.mode, subscription: obj.subscription, payment_intent: obj.payment_intent,
+      customer: obj.customer, client_reference_id: obj.client_reference_id, metadata: obj.metadata,
+      payment_status: obj.payment_status, amount_total: obj.amount_total, currency: obj.currency,
+      expires_at: obj.expires_at,
     };
   }
   if (type.startsWith("invoice.")) {
@@ -112,6 +113,54 @@ Deno.serve(async (req) => {
     const data = await response.json();
     if (!response.ok) throw new Error(`Stripe retrieve failed: ${response.status}`);
     return data;
+  };
+
+  const processPixCheckoutSession = async (session: any) => {
+    const paymentId = session.metadata?.subscription_payment_id;
+    if (session.mode !== "payment" || typeof paymentId !== "string") return null;
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(paymentId)) {
+      throw new Error("Pix Checkout metadata contains an invalid payment id.");
+    }
+    if (session.payment_status !== "paid") return null;
+    if (session.currency !== "brl" || !Number.isInteger(session.amount_total) ||
+        typeof session.payment_intent !== "string") {
+      throw new Error("Paid Pix Checkout Session is missing valid payment details.");
+    }
+
+    const intent = await stripeGet(`payment_intents/${encodeURIComponent(session.payment_intent)}`);
+    if (intent.status !== "succeeded" || intent.currency !== "brl" ||
+        intent.amount_received !== session.amount_total ||
+        intent.metadata?.subscription_payment_id !== paymentId) {
+      throw new Error("Stripe PaymentIntent does not match the paid Pix Checkout Session.");
+    }
+
+    const { data, error } = await admin.rpc("confirm_pix_subscription_payment", {
+      p_payment_id: paymentId,
+      p_checkout_session_id: session.id,
+      p_payment_intent_id: intent.id,
+      p_amount_cents: intent.amount_received,
+    });
+    if (error) throw error;
+    return { subscriptionId: data?.subscription_id ?? null };
+  };
+
+  const failPixCheckoutSession = async (session: any) => {
+    const paymentId = session.metadata?.subscription_payment_id;
+    if (session.mode !== "payment" || typeof paymentId !== "string" ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(paymentId)) {
+      return;
+    }
+    const { data: payment, error: lookupError } = await admin.from("subscription_payments")
+      .select("id, status, checkout_session_id")
+      .eq("id", paymentId).eq("provider", "stripe").not("billing_interval", "is", null).maybeSingle();
+    if (lookupError) throw lookupError;
+    if (!payment || payment.status !== "pending") return;
+    if (payment.checkout_session_id && payment.checkout_session_id !== session.id) {
+      throw new Error("Expired Pix Checkout Session does not match the pending payment.");
+    }
+    const { error } = await admin.from("subscription_payments")
+      .update({ status: "refused" }).eq("id", paymentId).eq("status", "pending");
+    if (error) throw error;
   };
 
   const syncSubscription = async (subscription: any) => {
@@ -184,6 +233,19 @@ Deno.serve(async (req) => {
     if (event.type === "checkout.session.completed" && typeof object.subscription === "string") {
       const subscription = await stripeGet(`subscriptions/${object.subscription}`);
       synced = await syncSubscription(subscription);
+    } else if (
+      event.type === "checkout.session.completed" ||
+      event.type === "checkout.session.async_payment_succeeded"
+    ) {
+      const pixResult = await processPixCheckoutSession(object);
+      if (pixResult?.subscriptionId) {
+        synced = { barbershopId: object.metadata?.barbershop_id ?? "", subscriptionId: pixResult.subscriptionId };
+      }
+    } else if (
+      event.type === "checkout.session.async_payment_failed" ||
+      event.type === "checkout.session.expired"
+    ) {
+      await failPixCheckoutSession(object);
     } else if (event.type.startsWith("customer.subscription.")) {
       synced = await syncSubscription(object);
     } else if (event.type === "invoice.paid" || event.type === "invoice.payment_failed") {
