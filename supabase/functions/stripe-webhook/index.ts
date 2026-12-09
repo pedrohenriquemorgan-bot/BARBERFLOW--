@@ -81,7 +81,7 @@ Deno.serve(async (req) => {
 
   const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const payload = minimalPayload(event.type, event.data.object);
-  const { data: eventRow, error: insertError } = await admin.from("webhook_events").insert({
+  const { data: insertedEvent, error: insertError } = await admin.from("webhook_events").insert({
     provider: "stripe",
     external_event_id: event.id,
     event_type: event.type,
@@ -89,10 +89,18 @@ Deno.serve(async (req) => {
     payload,
     status: "received",
     processing_attempts: 0,
-  }).select("id").maybeSingle();
+  }).select("id, status").maybeSingle();
 
-  if (insertError?.code === "23505") return json(200, { received: true, duplicate: true });
-  if (insertError || !eventRow) {
+  let eventRow = insertedEvent;
+  if (insertError?.code === "23505") {
+    const { data: priorEvent, error: priorError } = await admin.from("webhook_events")
+      .select("id, status").eq("provider", "stripe").eq("external_event_id", event.id).single();
+    if (priorError || !priorEvent) return json(500, { error: "event_lookup_failed" });
+    if (priorEvent.status === "processed" || priorEvent.status === "ignored") {
+      return json(200, { received: true, duplicate: true });
+    }
+    eventRow = priorEvent;
+  } else if (insertError || !eventRow) {
     console.error("Could not persist Stripe event", insertError?.code);
     return json(500, { error: "event_persistence_failed" });
   }
@@ -122,6 +130,13 @@ Deno.serve(async (req) => {
     const periodEndIso = typeof periodEnd === "number" ? new Date(periodEnd * 1000).toISOString() : null;
     const contractedPrice = typeof item.price.unit_amount === "number" ? item.price.unit_amount / 100 : null;
     const stripeStatus = subscription.status;
+    if (stripeStatus === "active" && (!periodStartIso || !periodEndIso || !contractedPrice || !Number.isFinite(contractedPrice))) {
+      throw new Error("Active Stripe subscription is missing valid billing period or price.");
+    }
+    const { data: validPlan, error: planCheckError } = await admin.from("plans")
+      .select("id").eq("id", planId).eq("active", true).maybeSingle();
+    if (planCheckError) throw planCheckError;
+    if (!validPlan) throw new Error("Stripe subscription references an inactive or unknown BarberFlow plan.");
 
     const { data: current, error: currentError } = await admin.from("subscriptions")
       .select("id, status, provider_subscription_id")
