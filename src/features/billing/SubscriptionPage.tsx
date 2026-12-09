@@ -10,7 +10,7 @@ const options = [
 ] as const;
 
 export function SubscriptionPage() {
-  const { active } = useBarbershops();
+  const { active, loading: membershipsLoading } = useBarbershops();
   const [searchParams] = useSearchParams();
   const [loading, setLoading] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -30,6 +30,10 @@ export function SubscriptionPage() {
       return;
     }
     window.location.assign(data.url);
+  }
+
+  if (membershipsLoading) {
+    return <main className="flex min-h-screen items-center justify-center bg-[#111111] p-6 text-slate-300">Carregando barbearia…</main>;
   }
 
   if (!active) {
