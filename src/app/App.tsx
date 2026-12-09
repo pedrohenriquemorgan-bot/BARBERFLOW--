@@ -105,6 +105,7 @@ export function App() {
                 <Route path="/convite/:token" element={<AcceptInvitePage />} />
 
                 <Route element={<BarbershopProvider><Outlet /></BarbershopProvider>}>
+                  <Route path="/assinatura" element={<SubscriptionPage />} />
                   <Route element={<AppLayout />}>
                     <Route path="/app" element={<HomePage />} />
                     <Route path="/onboarding" element={<OnboardingPage />} />
