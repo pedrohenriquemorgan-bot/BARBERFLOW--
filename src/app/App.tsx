@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from '@/features/auth/AuthProvider';
 import { RequireAuth } from '@/features/auth/RequireAuth';
+import { useBarbershops } from '@/features/barbershops/BarbershopContext';
 
 const CustomerDashboardPage = lazy(() => import('@/features/customer/CustomerDashboardPage').then((module) => ({ default: module.CustomerDashboardPage })));
 const CustomerRequireAuth = lazy(() => import('@/features/customer/CustomerDashboardPage').then((module) => ({ default: module.CustomerRequireAuth })));
@@ -27,6 +28,51 @@ const AppLayout = lazy(() => import('@/shared/layout/AppLayout').then((module) =
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
 });
+
+function FlowAIPage() {
+  const { active } = useBarbershops();
+  const isOwner = active?.membership.role === 'owner';
+
+  if (!isOwner) {
+    return (
+      <section className="mx-auto flex min-h-[60vh] max-w-3xl flex-col items-center justify-center rounded-3xl border border-white/10 bg-[#1C1C1C] p-8 text-center">
+        <h1 className="text-xl font-semibold text-white">Acesso restrito</h1>
+        <p className="mt-2 text-sm text-slate-400">O Flow.IA estará disponível somente para o proprietário da barbearia.</p>
+      </section>
+    );
+  }
+
+  return (
+    <section className="relative mx-auto flex min-h-[65vh] max-w-4xl flex-col items-center justify-center overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#242424] via-[#1C1C1C] to-[#151515] px-6 py-14 text-center shadow-2xl shadow-black/20 sm:px-12">
+      <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#2563EB]/10 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-[#2563EB]/10 blur-3xl" />
+      <div className="relative flex h-20 w-20 items-center justify-center rounded-3xl border border-[#3B82F6]/30 bg-[#2563EB]/10 text-4xl text-[#93C5FD] shadow-lg shadow-black/20">✦</div>
+      <span className="relative mt-8 rounded-full border border-[#3B82F6]/30 bg-[#2563EB]/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.22em] text-[#93C5FD]">Em breve</span>
+      <h1 className="relative mt-5 text-3xl font-bold tracking-tight text-white sm:text-4xl">Uma nova inteligência para sua barbearia.</h1>
+      <p className="relative mt-4 max-w-2xl text-sm leading-7 text-slate-400 sm:text-base">
+        Estamos preparando uma nova inteligência para tornar a gestão da sua barbearia ainda mais inteligente.
+      </p>
+      <div className="relative mt-10 grid w-full max-w-2xl gap-3 text-left sm:grid-cols-3">
+        <div className="rounded-2xl border border-white/10 bg-[#202020]/80 p-4">
+          <span className="text-lg text-[#93C5FD]">◈</span>
+          <p className="mt-3 text-sm font-semibold text-slate-200">Visão financeira</p>
+          <p className="mt-1 text-xs leading-5 text-slate-500">Indicadores mais claros para apoiar suas decisões.</p>
+        </div>
+        <div className="rounded-2xl border border-white/10 bg-[#202020]/80 p-4">
+          <span className="text-lg text-[#93C5FD]">⌁</span>
+          <p className="mt-3 text-sm font-semibold text-slate-200">Análises inteligentes</p>
+          <p className="mt-1 text-xs leading-5 text-slate-500">Informações organizadas para entender o negócio.</p>
+        </div>
+        <div className="rounded-2xl border border-white/10 bg-[#202020]/80 p-4">
+          <span className="text-lg text-[#93C5FD]">✧</span>
+          <p className="mt-3 text-sm font-semibold text-slate-200">Mais praticidade</p>
+          <p className="mt-1 text-xs leading-5 text-slate-500">Uma experiência de gestão em evolução.</p>
+        </div>
+      </div>
+      <p className="relative mt-8 text-xs text-slate-600">O Flow.IA ainda não está disponível.</p>
+    </section>
+  );
+}
 
 function RouteLoading() {
   return (
@@ -65,7 +111,7 @@ export function App() {
                     <Route path="/solicitacoes" element={<RequestsPage />} />
                     <Route path="/catalogo" element={<CatalogPage />} />
                     <Route path="/financeiro" element={<FinancePage />} />
-                    <Route path="/flow-ia" element={<div className="min-h-[60vh]" />} />
+                    <Route path="/flow-ia" element={<FlowAIPage />} />
                   </Route>
                 </Route>
               </Route>
