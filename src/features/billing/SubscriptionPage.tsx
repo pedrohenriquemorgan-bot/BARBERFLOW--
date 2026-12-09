@@ -32,6 +32,23 @@ export function SubscriptionPage() {
     window.location.assign(data.url);
   }
 
+  async function startPixCheckout(interval: (typeof options)[number]["id"]) {
+    if (!active || !isOwner || loading) return;
+    setError("");
+    setLoading(`pix-${interval}`);
+    const { data, error: invokeError } = await supabase.functions.invoke("create-pix-checkout", {
+      body: { barbershopId: active.barbershop.id, interval },
+    });
+    setLoading(null);
+    if (invokeError || typeof data?.url !== "string") {
+      setError(data?.error === "another_pix_payment_is_pending" || data?.error === "pix_payment_confirmation_pending"
+        ? "Já existe um pagamento Pix em andamento para esta assinatura. Aguarde a confirmação antes de gerar outro."
+        : "Não foi possível gerar o Pix agora. Tente novamente ou procure o suporte.");
+      return;
+    }
+    window.location.assign(data.url);
+  }
+
   if (membershipsLoading) {
     return <main className="flex min-h-screen items-center justify-center bg-[#111111] p-6 text-slate-300">Carregando barbearia…</main>;
   }
@@ -61,6 +78,16 @@ export function SubscriptionPage() {
             Checkout concluído. Estamos aguardando a confirmação segura do Stripe para liberar a assinatura. Se o acesso não atualizar, aguarde alguns instantes e atualize esta página.
           </div>
         )}
+        {checkoutState === "pix_success" && (
+          <div className="mt-7 rounded-2xl border border-blue-400/30 bg-blue-400/10 p-4 text-sm leading-6 text-blue-100">
+            Checkout Pix concluído. Estamos validando a confirmação do pagamento; a assinatura será liberada assim que o Stripe confirmar a transação.
+          </div>
+        )}
+        {checkoutState === "pix_cancelled" && (
+          <div className="mt-7 rounded-2xl border border-white/10 bg-[#242424] p-4 text-sm text-slate-300">
+            O pagamento Pix foi cancelado. Nenhuma assinatura foi ativada.
+          </div>
+        )}
         {checkoutState === "cancelled" && (
           <div className="mt-7 rounded-2xl border border-white/10 bg-[#242424] p-4 text-sm text-slate-300">
             O checkout foi cancelado. Nenhuma nova assinatura foi ativada.
@@ -86,6 +113,14 @@ export function SubscriptionPage() {
               >
                 {loading === option.id ? "Abrindo checkout…" : "Assinar plano"}
               </button>
+              <button
+                type="button"
+                onClick={() => void startPixCheckout(option.id)}
+                disabled={loading !== null}
+                className="mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-xl border border-[#2DD4BF]/40 bg-[#0F2927] px-4 text-sm font-semibold text-[#99F6E4] transition hover:bg-[#123A36] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {loading === `pix-${option.id}` ? "Gerando Pix…" : "Pagar com Pix"}
+              </button>
             </article>
           ))}
         </section>
@@ -94,7 +129,7 @@ export function SubscriptionPage() {
 
         <div className="mt-8 rounded-2xl border border-white/10 bg-[#1A1A1A] p-5">
           <p className="text-sm font-semibold text-white">Pagamento seguro</p>
-          <p className="mt-2 text-sm leading-6 text-slate-400">O pagamento é processado na página segura do Stripe. O valor e a frequência da cobrança serão exibidos antes da confirmação. A assinatura só é ativada depois que o BarberFlow recebe e valida a confirmação do pagamento.</p>
+          <p className="mt-2 text-sm leading-6 text-slate-400">O pagamento é processado na página segura do Stripe. No cartão, a cobrança é recorrente. No Pix, o pagamento é avulso e a renovação é manual. A assinatura só é ativada depois que o BarberFlow recebe e valida a confirmação do pagamento.</p>
         </div>
       </div>
     </main>
