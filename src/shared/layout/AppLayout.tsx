@@ -5,7 +5,6 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { getSubscriptionAccess } from '@/features/barbershops/api';
 import { useBarbershops } from '@/features/barbershops/BarbershopContext';
 import { BrandLogo } from '@/shared/ui/BrandLogo';
-import { FlowAIWidget } from '@/features/flow-ai/FlowAIWidget';
 
 const navigation = [
   { to: '/app', label: 'Visão geral', icon: '⌂', owner: false },
@@ -124,7 +123,6 @@ export function AppLayout() {
           ))}
         </div>
       </nav>
-      <FlowAIWidget />
     </div>
   );
 }
