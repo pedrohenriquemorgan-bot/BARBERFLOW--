@@ -187,3 +187,18 @@ As decisões abaixo foram aprovadas pelo proprietário do produto. **O registro 
 - Não solicitar login, senha ou cadastro do cliente para pesquisar, visualizar barbearias, solicitar agendamento, consultar ou cancelar pelo link de acompanhamento.
 - Essas são decisões de produto e fluxo. **Não significam que as rotas, marketplace, checkout ou controle de acesso já estejam implementados.** A implementação deverá ser feita em etapas, preservando a segurança do backend e sem alterar o banco remoto sem autorização explícita.
 
+
+
+### Revisão comercial aprovada (2026-12-10) — teste gratuito e demonstração
+
+Esta decisão **substitui** as decisões anteriores de 2026-12-03 e 2026-12-07 que removiam o teste gratuito.
+
+- O visitante deve conhecer o produto antes de criar uma conta ou receber uma proposta de pagamento.
+- A rota `/sou-barbeiro` deve explicar benefícios reais: agenda e solicitações, equipe, catálogo, financeiro, página pública, link e QR Code.
+- A rota pública `/demonstracao` deve apresentar uma prévia navegável das áreas principais, com dados explicitamente fictícios e sem acesso a dados de clientes reais.
+- Após criar a conta e cadastrar a barbearia, o backend inicia automaticamente um único teste gratuito de 7 dias por barbearia, dentro da mesma transação de criação.
+- Durante o teste, a barbearia pode usar os recursos operacionais. Ao terminar, o acesso operacional é bloqueado e o proprietário pode acessar a área de assinatura para escolher um ciclo de pagamento.
+- A regra de um único trial por barbearia permanece garantida pelo índice parcial e pela imutabilidade das datas. Barbearias com histórico de assinatura não recebem um segundo trial.
+- Barbearias ativas já existentes sem qualquer registro de assinatura recebem um único trial na migração de restauração; históricos existentes são preservados.
+- O Pix continua sendo pagamento avulso, com renovação manual. A ativação/renovação depende exclusivamente da confirmação validada pelo webhook do Stripe.
+- Os testes de pagamento permanecem no ambiente de teste até revisão final e autorização adequada para qualquer operação comercial real.
