@@ -29,7 +29,7 @@ select is((select count(*) from public.plans), 1::bigint, '7. só planos ativos 
 select throws_ok($$ insert into public.subscriptions (barbershop_id, status)
                     values (current_setting('test.shop')::uuid, 'blocked') $, '42501', null,
   '8. proprietário não cria assinatura diretamente');
-select throws_ok($$ select count(*) from public.webhook_events $$, '42501', null,
+select throws_ok($$ select count(*) from public.webhook_events $, '42501', null,
   '9. webhook_events inacessível pela API');
 
 -- ===== C (estranho) =====
