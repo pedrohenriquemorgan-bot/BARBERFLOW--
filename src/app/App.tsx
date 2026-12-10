@@ -11,6 +11,7 @@ const CustomerRequireAuth = lazy(() => import('@/features/customer/CustomerDashb
 const CustomerAccessPage = lazy(() => import('@/features/customer/CustomerAccessPage').then((module) => ({ default: module.CustomerAccessPage })));
 const DiscoveryPage = lazy(() => import('@/features/discovery/DiscoveryPage').then((module) => ({ default: module.DiscoveryPage })));
 const BarberLandingPage = lazy(() => import('@/features/discovery/BarberLandingPage').then((module) => ({ default: module.BarberLandingPage })));
+const DemoPage = lazy(() => import('@/features/discovery/DemoPage').then((module) => ({ default: module.DemoPage })));
 const LoginPage = lazy(() => import('@/features/auth/LoginPage').then((module) => ({ default: module.LoginPage })));
 const SignupPage = lazy(() => import('@/features/auth/SignupPage').then((module) => ({ default: module.SignupPage })));
 const BarbershopProvider = lazy(() => import('@/features/barbershops/BarbershopContext').then((module) => ({ default: module.BarbershopProvider })));
@@ -92,6 +93,7 @@ export function App() {
             <Routes>
               <Route path="/" element={<DiscoveryPage />} />
               <Route path="/sou-barbeiro" element={<BarberLandingPage />} />
+              <Route path="/demonstracao" element={<DemoPage />} />
               <Route path="/cliente/entrar" element={<CustomerAccessPage mode="login" />} />
               <Route path="/cliente/cadastro" element={<CustomerAccessPage mode="signup" />} />
               <Route element={<CustomerRequireAuth />}><Route path="/cliente" element={<CustomerDashboardPage />} /></Route>
