@@ -26,7 +26,7 @@ function AgendaPreview() {
 }
 
 function TeamPreview() {
-  const team = [
+  const team: Array<[string, string, string, string]> = [
     ['André Oliveira', 'Barbeiro', '08:00–18:00', 'Disponível'],
     ['Rafael Souza', 'Barbeiro', '09:00–19:00', 'Em atendimento'],
     ['Caio Martins', 'Barbeiro', '10:00–20:00', 'Disponível'],
