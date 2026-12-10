@@ -26,10 +26,10 @@ select is((select trial_ends_at - trial_started_at from public.subscriptions whe
 select is(private.is_subscription_operational(current_setting('test.shop')::uuid), true,
   '6. barbearia fica operacional durante o trial');
 select is((select count(*) from public.plans), 1::bigint, '7. só planos ativos são visíveis');
-select throws_ok($ insert into public.subscriptions (barbershop_id, status)
+select throws_ok($$ insert into public.subscriptions (barbershop_id, status)
                     values (current_setting('test.shop')::uuid, 'blocked') $, '42501', null,
   '8. proprietário não cria assinatura diretamente');
-select throws_ok($ select count(*) from public.webhook_events $, '42501', null,
+select throws_ok($$ select count(*) from public.webhook_events $$, '42501', null,
   '9. webhook_events inacessível pela API');
 
 -- ===== C (estranho) =====
@@ -43,8 +43,8 @@ select is((select count(*) from public.my_subscription_access(current_setting('t
 reset role;
 select set_config('request.jwt.claims', '{}', true);
 
-select lives_ok($ update public.subscriptions set status = 'cancelled', cancelled_at = now()
-                   where barbershop_id = current_setting('test.shop')::uuid $, '12. registro histórico de trial pode ser cancelado');
+select lives_ok($$ update public.subscriptions set status = 'cancelled', cancelled_at = now()
+                   where barbershop_id = current_setting('test.shop')::uuid $$, '12. registro histórico de trial pode ser cancelado');
 select throws_ok($$ insert into public.subscriptions (barbershop_id, status, trial_started_at, trial_ends_at)
                     values (current_setting('test.shop')::uuid, 'trialing', now(), now() + interval '168 hours') $$,
   '23505', null, '13. segundo trial histórico da mesma barbearia é rejeitado');
