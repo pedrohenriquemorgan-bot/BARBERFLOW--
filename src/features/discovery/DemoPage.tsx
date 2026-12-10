@@ -79,7 +79,7 @@ export function DemoPage() {
             <div className="flex flex-wrap gap-2">{tabs.map((item) => <button key={item} type="button" onClick={() => setTab(item)} className={tab === item ? 'rounded-xl bg-[#2563EB] px-4 py-2 text-sm font-semibold text-white' : 'rounded-xl border border-white/10 px-4 py-2 text-sm font-semibold text-slate-400 transition hover:text-white'}>{item}</button>)}</div>
           </div>
           <div className="p-4 sm:p-6">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-xl font-bold text-white">{tab === 'Agenda' ? 'Agenda de hoje' : tab === 'Equipe' ? 'Profissionais' : tab === 'Serviços' ? 'Catálogo de serviços' : 'Visão financeira'}</h3><p className="mt-1 text-xs text-slate-500">Prévia com dados ilustrativos</p></div><span className="rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-400">Exemplo · 10 dez 2026</span></div>
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-xl font-bold text-white">{tab === 'Agenda' ? 'Agenda de hoje' : tab === 'Equipe' ? 'Profissionais' : tab === 'Serviços' ? 'Catálogo de serviços' : 'Visão financeira'}</h3><p className="mt-1 text-xs text-slate-500">Prévia com dados ilustrativos</p></div><span className="rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-400">Exemplo · dia demonstrativo</span></div>
             {tab === 'Agenda' ? <AgendaPreview/> : null}
             {tab === 'Equipe' ? <TeamPreview/> : null}
             {tab === 'Serviços' ? <ServicesPreview/> : null}
