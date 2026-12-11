@@ -25,7 +25,7 @@ export function BookingPage() {
   const { slug = '' } = useParams();
   const shop = useQuery({ queryKey: ['public-shop', slug], queryFn: () => publicApi.barbershop(slug), retry: false });
   const [professionalId, setProfessionalId] = useState('');
-  const [serviceId, setServiceId] = useState('');
+  const [serviceIds, setServiceIds] = useState<string[]>([]);
   const [date, setDate] = useState('');
   const [startsAt, setStartsAt] = useState('');
   const [name, setName] = useState('');
@@ -36,16 +36,23 @@ export function BookingPage() {
   const onToken = useCallback((t: string | null) => setCaptcha(t), []);
 
   const professional = shop.data?.professionals.find((p) => p.id === professionalId);
-  const service = professional?.services.find((s) => s.service_id === serviceId);
+  const selectedServices = professional?.services.filter((s) => serviceIds.includes(s.service_id)) ?? [];
+  const totalPrice = selectedServices.reduce((sum, item) => sum + item.price, 0);
+  const totalDuration = selectedServices.reduce((sum, item) => sum + item.duration_minutes, 0);
+  const toggleService = (id: string) => {
+    setServiceIds((current) => current.includes(id) ? current.filter((value) => value !== id) : current.length < 10 ? [...current, id] : current);
+    setStartsAt('');
+    setDate('');
+  };
   const tz = shop.data?.barbershop.timezone ?? 'America/Sao_Paulo';
   const slots = useQuery({
-    queryKey: ['public-slots', shop.data?.barbershop.id, professionalId, serviceId, date],
-    queryFn: () => publicApi.slots({ barbershopId: shop.data!.barbershop.id, professionalId, serviceId, date }),
-    enabled: Boolean(shop.data && professionalId && serviceId && date),
+    queryKey: ['public-slots', shop.data?.barbershop.id, professionalId, serviceIds, date],
+    queryFn: () => publicApi.slots({ barbershopId: shop.data!.barbershop.id, professionalId, serviceIds, date }),
+    enabled: Boolean(shop.data && professionalId && serviceIds.length > 0 && date),
   });
   const create = useMutation({
     mutationFn: () => publicApi.create({
-      barbershopId: shop.data!.barbershop.id, professionalId, serviceId, startsAt, name, phone, whatsappConsent: consent,
+      barbershopId: shop.data!.barbershop.id, professionalId, serviceIds, startsAt, name, phone, whatsappConsent: consent,
       ...(captcha ? { captchaToken: captcha } : {}),
     }),
   });
@@ -60,7 +67,7 @@ export function BookingPage() {
     ? `${data.barbershop.latitude},${data.barbershop.longitude}`
     : data.barbershop.address ?? '';
   const selectedDateLabel = date ? new Date(date + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' }) : '';
-  const step = !professionalId ? 1 : !serviceId ? 2 : !date || !startsAt ? 3 : 4;
+  const step = !professionalId ? 1 : serviceIds.length === 0 ? 2 : !date || !startsAt ? 3 : 4;
   const copyTrackingLink = async (link: string) => {
     try {
       if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
@@ -86,9 +93,9 @@ export function BookingPage() {
             <div className="space-y-4 p-6 text-left">
               <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
                 <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Resumo</p>
-                <p className="mt-2 font-semibold text-slate-100">{service?.name ?? 'Serviço selecionado'}</p>
+                <p className="mt-2 font-semibold text-slate-100">{selectedServices.map((item) => item.name).join(' + ') || 'Serviços selecionados'}</p>
                 <p className="mt-1 text-sm text-slate-400">{professional?.display_name} · {formatDateTime(startsAt, tz)}</p>
-                {service ? <p className="mt-2 text-sm font-semibold text-[#f0d8c1]">{brl(service.price)}</p> : null}
+                {selectedServices.length > 0 ? <p className="mt-2 text-sm font-semibold text-[#f0d8c1]">{brl(totalPrice)}</p> : null}
               </div>
               <Alert tone="info">A solicitação fica reservada temporariamente até {formatTime(create.data.expiresAt, tz)}. Guarde o link abaixo: ele é a única forma de acompanhar ou cancelar sua reserva.</Alert>
               <div>
@@ -190,7 +197,7 @@ export function BookingPage() {
                       const selected = professionalId === p.id;
                       return (
                         <button key={p.id} type="button" aria-pressed={selected}
-                          onClick={() => { setProfessionalId(p.id); setServiceId(''); setStartsAt(''); setDate(''); }}
+                          onClick={() => { setProfessionalId(p.id); setServiceIds([]); setStartsAt(''); setDate(''); }}
                           className={`group flex min-h-[88px] items-center gap-3 rounded-2xl border p-3 text-left transition duration-200 hover:-translate-y-0.5 hover:border-[#c58a5a]/50 ${selected ? 'border-[#c58a5a] bg-[#a96f43]/10 ring-2 ring-[#a96f43]/20' : 'border-white/10 bg-white/[0.025]'}`}>
                           <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#30271f] text-lg font-bold text-[#f0d8c1]">{p.avatar_url ? <img src={p.avatar_url} alt="" className="h-full w-full object-cover" /> : p.display_name.slice(0, 1).toUpperCase()}</span>
                           <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-slate-100">{p.display_name}</span><span className="mt-1 block line-clamp-2 text-xs leading-5 text-slate-500">{p.bio || `${p.services.length} serviço(s) disponível(is)`}</span></span>
@@ -209,10 +216,10 @@ export function BookingPage() {
                   {professional.services.length === 0 ? <p className="rounded-xl border border-dashed border-white/10 p-4 text-sm text-slate-500">Este profissional ainda não possui serviços disponíveis.</p> : (
                     <div className="grid gap-3 sm:grid-cols-2">
                       {professional.services.map((s) => {
-                        const selected = serviceId === s.service_id;
+                        const selected = serviceIds.includes(s.service_id);
                         return (
                           <button key={s.service_id} type="button" aria-pressed={selected}
-                            onClick={() => { setServiceId(s.service_id); setStartsAt(''); setDate(''); }}
+                            onClick={() => toggleService(s.service_id)}
                             className={`rounded-2xl border p-4 text-left transition duration-200 hover:-translate-y-0.5 hover:border-[#c58a5a]/50 ${selected ? 'border-[#c58a5a] bg-[#a96f43]/10 ring-2 ring-[#a96f43]/20' : 'border-white/10 bg-white/[0.025]'}`}>
                             <div className="flex items-start justify-between gap-3"><span className="font-semibold text-slate-100">{s.name}</span><span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-xs ${selected ? 'border-[#c58a5a] bg-[#a96f43] text-white' : 'border-white/20 text-transparent'}`}>✓</span></div>
                             {s.description ? <p className="mt-2 line-clamp-2 text-xs leading-5 text-slate-500">{s.description}</p> : null}
@@ -225,8 +232,8 @@ export function BookingPage() {
                 </section>
               ) : null}
 
-              {service ? <div className="my-7 border-t border-white/10" /> : null}
-              {service ? (
+              {selectedServices.length > 0 ? <div className="my-7 border-t border-white/10" /> : null}
+              {selectedServices.length > 0 ? (
                 <section>
                   <StepHeading number="03" title="Escolha a data e o horário" detail="Os horários são atualizados conforme a disponibilidade." />
                   <label htmlFor="booking-date" className="mb-2 block text-xs font-semibold text-slate-400">DATA DO ATENDIMENTO</label>
@@ -279,12 +286,12 @@ export function BookingPage() {
               <h2 className="mt-2 text-lg font-semibold text-slate-100">Resumo da reserva</h2>
               <div className="mt-5 space-y-4">
                 <div className="flex gap-3"><span className="text-[#d6a77e]">◉</span><div><p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Profissional</p><p className="mt-1 text-sm text-slate-200">{professional?.display_name ?? 'A escolher'}</p></div></div>
-                <div className="flex gap-3"><span className="text-[#d6a77e]">✂</span><div><p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Serviço</p><p className="mt-1 text-sm text-slate-200">{service?.name ?? 'A escolher'}</p></div></div>
+                <div className="flex gap-3"><span className="text-[#d6a77e]">✂</span><div><p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Serviço</p><p className="mt-1 text-sm text-slate-200">{selectedServices.length ? selectedServices.map((item) => item.name).join(' + ') : 'A escolher'}</p></div></div>
                 <div className="flex gap-3"><span className="text-[#d6a77e]">◷</span><div><p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Data e horário</p><p className="mt-1 text-sm capitalize text-slate-200">{startsAt ? formatDateTime(startsAt, tz) : date ? selectedDateLabel : 'A escolher'}</p></div></div>
               </div>
               <div className="my-5 border-t border-white/10" />
-              <div className="flex items-center justify-between gap-3"><span className="text-sm text-slate-400">Valor do serviço</span><span className="text-xl font-bold text-[#f0d8c1]">{service ? brl(service.price) : '—'}</span></div>
-              {service ? <p className="mt-2 text-right text-xs text-slate-500">Duração aproximada: {service.duration_minutes} min</p> : null}
+              <div className="flex items-center justify-between gap-3"><span className="text-sm text-slate-400">Valor do serviço</span><span className="text-xl font-bold text-[#f0d8c1]">{selectedServices.length ? brl(totalPrice) : '—'}</span></div>
+              {selectedServices.length ? <p className="mt-2 text-right text-xs text-slate-500">Duração total: {totalDuration} min</p> : null}
             </section>
             <div className="rounded-2xl border border-[#c58a5a]/15 bg-[#a96f43]/[0.06] p-4">
               <p className="text-sm font-semibold text-[#f0d8c1]">Como funciona?</p>
