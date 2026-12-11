@@ -47,6 +47,10 @@ select is((select instagram_url from public.barbershops where id = current_setti
 reset role;
 -- A vitrine pública exige assinatura operacional; o teste ativa uma assinatura
 -- isolada em vez de depender de trial automático, removido na migration 22.
+update public.subscriptions
+set status = 'cancelled', cancelled_at = now()
+where barbershop_id = current_setting('test.contact_shop')::uuid and status = 'trialing';
+
 insert into public.plans (id, name, price, max_professionals, active)
 values ('11111111-1111-1111-1111-111111111111', 'Plano teste vitrine', 39.99, 10, true);
 insert into public.subscriptions (
