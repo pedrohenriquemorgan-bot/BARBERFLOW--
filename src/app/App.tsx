@@ -24,6 +24,8 @@ const CatalogPage = lazy(() => import('@/features/catalog/CatalogPage').then((mo
 const FinancePage = lazy(() => import('@/features/finance/FinancePage').then((module) => ({ default: module.FinancePage })));
 const SubscriptionPage = lazy(() => import('@/features/billing/SubscriptionPage').then((module) => ({ default: module.SubscriptionPage })));
 const AcceptInvitePage = lazy(() => import('@/features/barbershops/AcceptInvitePage').then((module) => ({ default: module.AcceptInvitePage })));
+const BarberJoinPage = lazy(() => import('@/features/barbershops/BarberJoinPage').then((module) => ({ default: module.BarberJoinPage })));
+const TeamPage = lazy(() => import('@/features/barbershops/TeamPage').then((module) => ({ default: module.TeamPage })));
 const BookingPage = lazy(() => import('@/features/booking/BookingPage').then((module) => ({ default: module.BookingPage })));
 const ManagePage = lazy(() => import('@/features/booking/ManagePage').then((module) => ({ default: module.ManagePage })));
 const AppLayout = lazy(() => import('@/shared/layout/AppLayout').then((module) => ({ default: module.AppLayout })));
@@ -99,6 +101,7 @@ export function App() {
               <Route path="/cliente/cadastro" element={<CustomerAccessPage mode="signup" />} />
               <Route element={<CustomerRequireAuth />}><Route path="/cliente" element={<CustomerDashboardPage />} /></Route>
               <Route path="/login" element={<LoginPage />} />
+              <Route path="/barbeiro/entrar" element={<BarberJoinPage />} />
               <Route path="/cadastro" element={<SignupPage />} />
               <Route path="/signup" element={<SignupPage />} />
               <Route path="/b/:slug" element={<BookingPage />} />
@@ -113,6 +116,7 @@ export function App() {
                     <Route path="/app" element={<HomePage />} />
                     <Route path="/onboarding" element={<OnboardingPage />} />
                     <Route path="/perfil" element={<ProfilePage />} />
+                    <Route path="/equipe" element={<TeamPage />} />
                     <Route path="/solicitacoes" element={<RequestsPage />} />
                     <Route path="/minhas-anotacoes" element={<NotesPage />} />
                     <Route path="/catalogo" element={<CatalogPage />} />
