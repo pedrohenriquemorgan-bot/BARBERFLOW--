@@ -56,7 +56,7 @@ export function SignupPage() {
     return (
       <CenteredCard title="Confira seu e-mail" subtitle="Falta apenas confirmar o endereço para concluir o cadastro.">
         <Alert tone="info">O cadastro foi recebido. Se estiver usando o Supabase local, a mensagem de confirmação fica no painel de e-mails de teste (Inbucket), e não na sua caixa de entrada real. Para enviar e-mails reais em produção, será necessário configurar um provedor SMTP.</Alert>
-        <Link to="/login" className="inline-flex text-sm font-semibold text-brand-700 underline-offset-4 hover:underline">Voltar para o login</Link>
+        <Link to={isBarberSignup ? "/login?tipo=barbeiro" : "/login"} className="inline-flex text-sm font-semibold text-brand-700 underline-offset-4 hover:underline">Voltar para o login</Link>
       </CenteredCard>
     );
   }
