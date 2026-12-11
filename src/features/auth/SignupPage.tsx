@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -26,11 +26,13 @@ function getSignupErrorMessage(message?: string) {
 
 export function SignupPage() {
   const { session } = useAuth();
+  const [searchParams] = useSearchParams();
+  const isBarberSignup = searchParams.get('tipo') === 'barbeiro';
   const [error, setError] = useState<string | null>(null);
   const [checkEmail, setCheckEmail] = useState(false);
   const { register, handleSubmit, formState } = useForm<Values>({ resolver: zodResolver(schema) });
 
-  if (session) return <Navigate to="/app" replace />;
+  if (session) return <Navigate to={isBarberSignup ? '/barbeiro/entrar' : '/app'} replace />;
 
   const onSubmit = handleSubmit(async (values) => {
     setError(null);
@@ -38,7 +40,7 @@ export function SignupPage() {
       const { data, error: authError } = await supabase.auth.signUp({
         email: values.email,
         password: values.password,
-        options: { data: { full_name: values.fullName, account_type: 'business' }, emailRedirectTo: `${window.location.origin}/login` },
+        options: { data: { full_name: values.fullName, account_type: isBarberSignup ? 'barber' : 'business' }, emailRedirectTo: `${window.location.origin}${isBarberSignup ? '/barbeiro/entrar' : '/login'}` },
       });
       if (authError) {
         setError(getSignupErrorMessage(authError.message));
@@ -60,7 +62,7 @@ export function SignupPage() {
   }
 
   return (
-    <CenteredCard title="Crie sua conta" subtitle="Cadastre-se para começar a organizar sua barbearia.">
+    <CenteredCard title={isBarberSignup ? "Crie sua conta de barbeiro" : "Crie sua conta"} subtitle={isBarberSignup ? "Depois, informe o código da barbearia para solicitar entrada." : "Cadastre-se para começar a organizar sua barbearia."}>
       <form onSubmit={onSubmit} className="space-y-5" noValidate>
         {error ? <Alert>{error}</Alert> : null}
         <TextField label="Nome completo" autoComplete="name" placeholder="Seu nome" error={formState.errors.fullName?.message} {...register('fullName')} />
@@ -69,7 +71,7 @@ export function SignupPage() {
         <Button type="submit" loading={formState.isSubmitting} className="mt-2 w-full rounded-xl">Criar conta</Button>
       </form>
       <p className="text-center text-sm text-slate-500">
-        Já tem uma conta? <Link to="/login" className="font-semibold text-brand-700 underline-offset-4 hover:underline">Entrar</Link>
+        Já tem uma conta? <Link to={isBarberSignup ? "/login?tipo=barbeiro" : "/login"} className="font-semibold text-brand-700 underline-offset-4 hover:underline">Entrar</Link>
       </p>
     </CenteredCard>
   );
