@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -27,10 +27,12 @@ export function LoginPage() {
   const { session } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const isBarberLogin = searchParams.get('tipo') === 'barbeiro';
   const [error, setError] = useState<string | null>(null);
   const { register, handleSubmit, formState } = useForm<Values>({ resolver: zodResolver(schema) });
 
-  if (session) return <Navigate to="/app" replace />;
+  if (session) return <Navigate to={isBarberLogin ? '/barbeiro/entrar' : '/app'} replace />;
 
   const onSubmit = handleSubmit(async (values) => {
     setError(null);
@@ -41,14 +43,14 @@ export function LoginPage() {
         return;
       }
       const from = (location.state as { from?: string } | null)?.from;
-      navigate(from && from.startsWith('/') ? from : '/app', { replace: true });
+      navigate(isBarberLogin ? '/barbeiro/entrar' : from && from.startsWith('/') ? from : '/app', { replace: true });
     } catch (authError) {
       setError(getLoginErrorMessage(authError instanceof Error ? authError.message : undefined));
     }
   });
 
   return (
-    <CenteredCard title="Entre na sua conta" subtitle="Acesse sua conta para continuar gerenciando sua barbearia.">
+    <CenteredCard title="Entre na sua conta" subtitle={isBarberLogin ? "Acesse sua conta para solicitar entrada na barbearia." : "Acesse sua conta para continuar gerenciando sua barbearia."}>
       <form onSubmit={onSubmit} className="space-y-5" noValidate>
         {error ? <Alert>{error}</Alert> : null}
         <TextField label="E-mail" type="email" autoComplete="email" placeholder="voce@exemplo.com" error={formState.errors.email?.message} {...register('email')} />
@@ -56,7 +58,7 @@ export function LoginPage() {
         <Button type="submit" loading={formState.isSubmitting} className="mt-2 w-full rounded-xl">Entrar</Button>
       </form>
       <p className="text-center text-sm text-slate-500">
-        Ainda não tem conta? <Link to="/cadastro" className="font-semibold text-brand-700 underline-offset-4 hover:underline">Criar conta</Link>
+        Ainda não tem conta? <Link to={isBarberLogin ? "/cadastro?tipo=barbeiro" : "/cadastro"} className="font-semibold text-brand-700 underline-offset-4 hover:underline">Criar conta</Link>
       </p>
     </CenteredCard>
   );
