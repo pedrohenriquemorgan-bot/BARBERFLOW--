@@ -11,6 +11,7 @@ const navigation = [
   { to: '/solicitacoes', label: 'Agenda', icon: '▦', owner: false },
   { to: '/minhas-anotacoes', label: 'Minhas anotações', icon: '▤', owner: false, barber: true },
   { to: '/catalogo', label: 'Catálogo', icon: '✂', owner: true },
+  { to: '/equipe', label: 'Equipe e acessos', icon: '♙', owner: true },
   { to: '/financeiro', label: 'Financeiro', icon: '◈', owner: true },
   { to: '/assinatura', label: 'Assinatura', icon: '◎', owner: true },
   { to: '/flow-ia', label: 'Flow.IA', icon: '✦', owner: true },
