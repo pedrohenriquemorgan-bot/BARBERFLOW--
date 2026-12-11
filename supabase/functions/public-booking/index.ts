@@ -123,7 +123,7 @@ if (!ip || ip.length > 45 || ip.includes(',')) {
         if (!phone) return json(400, { error: 'invalid_phone' });
         if (!(await verifyCaptcha(parsed.captchaToken, ip))) return json(403, { error: 'captcha_failed' });
         if (!(await allowed(`phone:${phone}:create`, 3600, 5))) return json(429, { error: 'rate_limited' });
-        const { data, error } = await supabase.rpc('create_public_appointment', {
+        const { data, error } = await supabase.rpc('create_public_appointment_multi_services', {
           p_barbershop_id: parsed.barbershopId, p_professional_id: parsed.professionalId, p_service_ids: parsed.serviceIds,
           p_starts_at: parsed.startsAt, p_name: parsed.name, p_phone: phone,
           p_whatsapp_consent: parsed.whatsappConsent, p_consent_source: parsed.whatsappConsent ? 'public_booking_form' : null });
