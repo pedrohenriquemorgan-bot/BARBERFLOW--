@@ -128,7 +128,7 @@ begin
     raise exception 'invalid_input' using errcode = '22023';
   end if;
   if p_service_ids is null or cardinality(p_service_ids) < 1 or cardinality(p_service_ids) > 10
-     or (select count(distinct x) from unnest(p_service_ids) x) <> cardinality(p_service_ids) then
+     or (select count(distinct requested.service_id) from unnest(p_service_ids) as requested(service_id)) <> cardinality(p_service_ids) then
     raise exception 'invalid_services' using errcode = '22023';
   end if;
   if p_whatsapp_consent and coalesce(btrim(p_consent_source), '') = '' then
