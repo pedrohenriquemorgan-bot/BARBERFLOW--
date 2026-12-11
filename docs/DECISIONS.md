@@ -202,3 +202,15 @@ Esta decisão **substitui** as decisões anteriores de 2026-12-03 e 2026-12-07 q
 - Barbearias ativas já existentes sem qualquer registro de assinatura recebem um único trial na migração de restauração; históricos existentes são preservados.
 - O Pix continua sendo pagamento avulso, com renovação manual. A ativação/renovação depende exclusivamente da confirmação validada pelo webhook do Stripe.
 - Os testes de pagamento permanecem no ambiente de teste até revisão final e autorização adequada para qualquer operação comercial real.
+
+
+### Entrada de barbeiros por código e aprovação (2026-12-11)
+
+- O cadastro terá uma opção separada para **Sou barbeiro**. Novos profissionais podem criar uma conta profissional (`account_type = barber`) ou entrar com uma conta profissional existente.
+- No painel do proprietário, a área **Equipe e acessos** permite gerar um código reutilizável da barbearia. Gerar outro código revoga o anterior.
+- O barbeiro informa o código na área **Entre na sua barbearia**. O código apenas identifica o estabelecimento e cria uma solicitação pendente; não concede acesso.
+- O proprietário aprova ou recusa cada solicitação. Somente a aprovação cria o vínculo ativo em `memberships` e o perfil em `professionals`.
+- O código é armazenado no banco somente como hash; o valor bruto é exibido ao proprietário no momento da geração.
+- Contas de cliente não podem solicitar vínculo profissional. Clientes continuam usando o agendamento público sem login.
+- O fluxo antigo de convites por e-mail deixa de ser o caminho padrão. A rota de aceitação antiga permanece temporariamente para compatibilidade com convites já emitidos.
+- A implementação exige a migration `20261211150000_barber_self_service_join.sql`; ela deve ser revisada e aplicada separadamente, com autorização explícita. Nenhuma alteração remota é autorizada por esta decisão.
