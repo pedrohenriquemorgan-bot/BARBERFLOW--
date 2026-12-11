@@ -36,17 +36,39 @@ export function SubscriptionPage() {
     if (!active || !isOwner || loading) return;
     setError("");
     setLoading(`pix-${interval}`);
-    const { data, error: invokeError } = await supabase.functions.invoke("create-pix-checkout", {
-      body: { barbershopId: active.barbershop.id, interval },
-    });
-    setLoading(null);
-    if (invokeError || typeof data?.url !== "string") {
-      setError(data?.error === "another_pix_payment_is_pending" || data?.error === "pix_payment_confirmation_pending"
-        ? "Já existe um pagamento Pix em andamento para esta assinatura. Aguarde a confirmação antes de gerar outro."
-        : "Não foi possível gerar o Pix agora. Tente novamente ou procure o suporte.");
-      return;
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke("create-pix-checkout", {
+        body: { barbershopId: active.barbershop.id, interval },
+      });
+      if (invokeError || typeof data?.url !== "string") {
+        let code = typeof data?.error === "string" ? data.error : "";
+        const context = (invokeError as { context?: unknown } | null)?.context;
+        if (!code && context instanceof Response) {
+          const body = await context.clone().json().catch(() => null) as { error?: string } | null;
+          code = typeof body?.error === "string" ? body.error : "";
+        }
+        const messages: Record<string, string> = {
+          another_pix_payment_is_pending: "Já existe um pagamento Pix em andamento. Aguarde a confirmação antes de gerar outro.",
+          pix_payment_confirmation_pending: "O Stripe já recebeu a conclusão do checkout. Estamos aguardando a confirmação do Pix; não gere outra cobrança.",
+          subscription_not_found: "A assinatura inicial desta barbearia não foi encontrada. Nenhuma cobrança foi criada. Atualize a página; se o erro continuar, fale com o suporte.",
+          subscription_not_eligible_for_pix: "Esta assinatura não está disponível para pagamento Pix. Atualize a página ou procure o suporte.",
+          owner_access_required: "Somente o proprietário da barbearia pode iniciar este pagamento.",
+          card_subscription_already_linked: "Esta barbearia já possui uma assinatura vinculada ao cartão. Gerencie a renovação na área de assinatura.",
+          pix_price_unavailable: "O preço Pix está temporariamente indisponível no Stripe. Nenhuma assinatura foi ativada.",
+          pix_price_interval_mismatch: "A configuração do ciclo de cobrança está inconsistente. Nenhuma cobrança foi criada; procure o suporte.",
+          stripe_pix_checkout_failed: "O Stripe não conseguiu gerar a sessão Pix. Nenhuma assinatura foi ativada. Tente novamente mais tarde.",
+          stripe_test_key_not_configured: "O ambiente de pagamentos de teste não está configurado corretamente.",
+          server_configuration_incomplete: "A configuração do servidor de pagamentos está incompleta. Procure o suporte.",
+        };
+        setError(messages[code] ?? "Não foi possível gerar o Pix. Nenhuma assinatura será ativada sem confirmação do Stripe. Tente novamente mais tarde ou procure o suporte.");
+        return;
+      }
+      window.location.assign(data.url);
+    } catch {
+      setError("Não foi possível comunicar com o serviço de pagamentos. Nenhuma assinatura foi ativada. Tente novamente mais tarde.");
+    } finally {
+      setLoading(null);
     }
-    window.location.assign(data.url);
   }
 
   if (membershipsLoading) {

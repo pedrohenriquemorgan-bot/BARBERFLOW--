@@ -11,6 +11,7 @@ const CustomerRequireAuth = lazy(() => import('@/features/customer/CustomerDashb
 const CustomerAccessPage = lazy(() => import('@/features/customer/CustomerAccessPage').then((module) => ({ default: module.CustomerAccessPage })));
 const DiscoveryPage = lazy(() => import('@/features/discovery/DiscoveryPage').then((module) => ({ default: module.DiscoveryPage })));
 const BarberLandingPage = lazy(() => import('@/features/discovery/BarberLandingPage').then((module) => ({ default: module.BarberLandingPage })));
+const DemoPage = lazy(() => import('@/features/discovery/DemoPage').then((module) => ({ default: module.DemoPage })));
 const LoginPage = lazy(() => import('@/features/auth/LoginPage').then((module) => ({ default: module.LoginPage })));
 const SignupPage = lazy(() => import('@/features/auth/SignupPage').then((module) => ({ default: module.SignupPage })));
 const BarbershopProvider = lazy(() => import('@/features/barbershops/BarbershopContext').then((module) => ({ default: module.BarbershopProvider })));
@@ -18,6 +19,7 @@ const HomePage = lazy(() => import('@/features/barbershops/HomePage').then((modu
 const OnboardingPage = lazy(() => import('@/features/barbershops/OnboardingPage').then((module) => ({ default: module.OnboardingPage })));
 const ProfilePage = lazy(() => import('@/features/barbershops/ProfilePage').then((module) => ({ default: module.ProfilePage })));
 const RequestsPage = lazy(() => import('@/features/agenda/RequestsPage').then((module) => ({ default: module.RequestsPage })));
+const NotesPage = lazy(() => import('@/features/notes/NotesPage').then((module) => ({ default: module.NotesPage })));
 const CatalogPage = lazy(() => import('@/features/catalog/CatalogPage').then((module) => ({ default: module.CatalogPage })));
 const FinancePage = lazy(() => import('@/features/finance/FinancePage').then((module) => ({ default: module.FinancePage })));
 const SubscriptionPage = lazy(() => import('@/features/billing/SubscriptionPage').then((module) => ({ default: module.SubscriptionPage })));
@@ -92,6 +94,7 @@ export function App() {
             <Routes>
               <Route path="/" element={<DiscoveryPage />} />
               <Route path="/sou-barbeiro" element={<BarberLandingPage />} />
+              <Route path="/demonstracao" element={<DemoPage />} />
               <Route path="/cliente/entrar" element={<CustomerAccessPage mode="login" />} />
               <Route path="/cliente/cadastro" element={<CustomerAccessPage mode="signup" />} />
               <Route element={<CustomerRequireAuth />}><Route path="/cliente" element={<CustomerDashboardPage />} /></Route>
@@ -111,6 +114,7 @@ export function App() {
                     <Route path="/onboarding" element={<OnboardingPage />} />
                     <Route path="/perfil" element={<ProfilePage />} />
                     <Route path="/solicitacoes" element={<RequestsPage />} />
+                    <Route path="/minhas-anotacoes" element={<NotesPage />} />
                     <Route path="/catalogo" element={<CatalogPage />} />
                     <Route path="/financeiro" element={<FinancePage />} />
                     <Route path="/flow-ia" element={<FlowAIPage />} />

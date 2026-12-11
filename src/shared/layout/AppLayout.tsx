@@ -9,6 +9,7 @@ import { BrandLogo } from '@/shared/ui/BrandLogo';
 const navigation = [
   { to: '/app', label: 'Visão geral', icon: '⌂', owner: false },
   { to: '/solicitacoes', label: 'Agenda', icon: '▦', owner: false },
+  { to: '/minhas-anotacoes', label: 'Minhas anotações', icon: '▤', owner: false, barber: true },
   { to: '/catalogo', label: 'Catálogo', icon: '✂', owner: true },
   { to: '/financeiro', label: 'Financeiro', icon: '◈', owner: true },
   { to: '/assinatura', label: 'Assinatura', icon: '◎', owner: true },
@@ -33,7 +34,7 @@ function SubscriptionBlocked({ shopName, reason, onSignOut }: { shopName: string
         <div className="mt-6 rounded-2xl border border-[#2563EB]/30 bg-[#2563EB]/10 p-5">
           <p className="text-sm font-semibold text-white">Plano BarberFlow</p>
           <p className="mt-2 text-3xl font-bold text-white">R$ 39,99 <span className="text-sm font-medium text-slate-400">/ mês</span></p>
-          <p className="mt-2 text-sm leading-6 text-slate-300">Sem período de teste gratuito. O acesso será liberado após a confirmação segura do pagamento.</p>
+          <p className="mt-2 text-sm leading-6 text-slate-300">Sem período de teste gratuito. Escolha uma forma de pagamento para continuar usando a agenda, a equipe, o catálogo e o financeiro.</p>
           <Link to="/assinatura" className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#2563EB] px-4 text-sm font-semibold text-white transition hover:bg-blue-500">Escolher forma de pagamento</Link>
         </div>
         <p className="mt-5 text-xs leading-5 text-slate-500">Se você acredita que já pagou, não tente contratar novamente. Aguarde a confirmação ou entre em contato com o suporte.</p>
@@ -53,7 +54,8 @@ export function AppLayout() {
     queryFn: () => getSubscriptionAccess(active!.barbershop.id),
     enabled: Boolean(active),
   });
-  const items = navigation.filter((item) => !item.owner || isOwner);
+  const isBarber = active?.membership.role === 'barber';
+  const items = navigation.filter((item) => (!item.owner || isOwner) && (!('barber' in item) || isBarber));
   const linkClass = (isActive: boolean) =>
     `flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-all duration-200 ${
       isActive ? 'bg-[#2563EB] text-white shadow-lg shadow-black/30' : 'text-slate-400 hover:bg-[#343434] hover:text-[#E5E5E5]'
@@ -74,7 +76,9 @@ export function AppLayout() {
           : access.status === 'cancelled'
             ? 'Assinatura cancelada.'
             : access.status === 'trialing'
-              ? 'O período de avaliação não está disponível no plano atual.'
+              ? access.trial_ends_at && new Date(access.trial_ends_at).getTime() <= Date.now()
+                ? 'Seu período gratuito de 7 dias terminou.'
+                : 'O período de avaliação está temporariamente indisponível.'
               : 'Assinatura bloqueada ou período contratado encerrado.';
     return <SubscriptionBlocked shopName={active.barbershop.name} reason={reason} onSignOut={() => void signOut()} />;
   }

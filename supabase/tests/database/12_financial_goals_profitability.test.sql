@@ -10,6 +10,10 @@ do $test$ begin
  )::text,true);
 end $test$;
 reset role;
+update public.subscriptions
+set status = 'cancelled', cancelled_at = now()
+where barbershop_id = current_setting('test.goals_shop')::uuid and status = 'trialing';
+
 insert into public.plans(id,name,price,max_professionals,active)
 values('11111111-1111-1111-1111-111111111114','Plano Metas teste',39.99,10,true);
 insert into public.subscriptions(barbershop_id,plan_id,status,current_period_start,current_period_end,contracted_price)

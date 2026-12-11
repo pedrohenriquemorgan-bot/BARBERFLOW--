@@ -17,6 +17,10 @@ select set_config('test.manual_shop', public.create_barbershop(
 )::text, true);
 reset role;
 
+update public.subscriptions
+set status = 'cancelled', cancelled_at = now()
+where barbershop_id = current_setting('test.manual_shop')::uuid and status = 'trialing';
+
 insert into public.subscriptions (
   barbershop_id, plan_id, status, current_period_start, current_period_end, contracted_price
 ) values (
