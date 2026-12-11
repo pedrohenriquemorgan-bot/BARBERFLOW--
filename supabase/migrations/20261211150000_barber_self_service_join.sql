@@ -116,7 +116,7 @@ begin
      set active = false, revoked_at = now()
    where barbershop_id = p_barbershop_id and active;
 
-  v_code := 'BF-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8));
+  v_code := 'BF-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 12));
   v_hash := encode(sha256(convert_to(replace(v_code, '-', ''), 'UTF8')), 'hex');
 
   insert into public.barbershop_join_codes(barbershop_id, code_hash, created_by)
@@ -152,7 +152,7 @@ begin
   ) then
     raise exception 'barber_account_required' using errcode = '42501';
   end if;
-  if char_length(v_code) <> 10 or left(v_code, 2) <> 'BF' then
+  if char_length(v_code) <> 14 or left(v_code, 2) <> 'BF' then
     raise exception 'invalid_join_code' using errcode = 'BF404';
   end if;
 
