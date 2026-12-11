@@ -214,6 +214,8 @@ export function BookingPage() {
                 <section>
                   <StepHeading number="02" title="Escolha os serviços" detail="Selecione um ou mais serviços. O valor e o tempo serão somados." />
                   {professional.services.length === 0 ? <p className="rounded-xl border border-dashed border-white/10 p-4 text-sm text-slate-500">Este profissional ainda não possui serviços disponíveis.</p> : (
+                    <>
+                    <p className="mb-3 text-xs text-slate-500">{serviceIds.length} serviço(s) selecionado(s). Você pode combinar até 10.</p>
                     <div className="grid gap-3 sm:grid-cols-2">
                       {professional.services.map((s) => {
                         const selected = serviceIds.includes(s.service_id);
@@ -228,6 +230,7 @@ export function BookingPage() {
                         );
                       })}
                     </div>
+                    </>
                   )}
                 </section>
               ) : null}
