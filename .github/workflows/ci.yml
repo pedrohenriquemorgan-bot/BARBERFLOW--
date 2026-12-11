@@ -6,11 +6,13 @@ on:
       - redesign/identidade-barberflow-completa
       - fix/auditoria-cadastro-barbearias
       - fix/onboarding-trial-pix-demo
+      - feat/stripe-checkout-test
   push:
     branches:
       - redesign/identidade-barberflow-completa
       - feat/flow-ai-financeiro-avancado
       - feat/private-notes-multi-service-booking
+      - feat/stripe-checkout-test
 
 permissions:
   contents: read
