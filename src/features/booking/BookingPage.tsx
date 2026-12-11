@@ -212,7 +212,7 @@ export function BookingPage() {
               {professional ? <div className="my-7 border-t border-white/10" /> : null}
               {professional ? (
                 <section>
-                  <StepHeading number="02" title="Escolha o serviço" detail="Veja os detalhes, duração e valor de cada opção." />
+                  <StepHeading number="02" title="Escolha os serviços" detail="Selecione um ou mais serviços. O valor e o tempo serão somados." />
                   {professional.services.length === 0 ? <p className="rounded-xl border border-dashed border-white/10 p-4 text-sm text-slate-500">Este profissional ainda não possui serviços disponíveis.</p> : (
                     <div className="grid gap-3 sm:grid-cols-2">
                       {professional.services.map((s) => {
@@ -295,7 +295,7 @@ export function BookingPage() {
             </section>
             <div className="rounded-2xl border border-[#c58a5a]/15 bg-[#a96f43]/[0.06] p-4">
               <p className="text-sm font-semibold text-[#f0d8c1]">Como funciona?</p>
-              <p className="mt-2 text-xs leading-5 text-slate-400">1. Escolha o profissional e serviço. 2. Selecione um horário livre. 3. Envie sua solicitação e aguarde a confirmação da barbearia.</p>
+              <p className="mt-2 text-xs leading-5 text-slate-400">1. Escolha o profissional e um ou mais serviços. 2. Selecione um horário compatível com a duração total. 3. Envie sua solicitação e aguarde a confirmação da barbearia.</p>
             </div>
           </aside>
         </div>
