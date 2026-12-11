@@ -19,6 +19,7 @@ export function DiscoveryPage() {
           <nav className="flex items-center gap-3 text-sm">
             <Link to="/cliente" className="font-semibold text-xs text-slate-300 hover:text-white sm:text-sm">Minha área</Link>
             <Link to="/sou-barbeiro" className="font-semibold text-xs text-[#e0b58f] hover:text-white sm:text-sm">Tenho uma barbearia</Link>
+            <Link to="/barbeiro/entrar" className="font-semibold text-xs text-slate-300 hover:text-white sm:text-sm">Sou barbeiro</Link>
             <Link to="/login" className="rounded-xl border border-white/10 px-4 py-2 font-medium text-slate-300 hover:border-[#c58a5a]/50 hover:text-white">Entrar</Link>
           </nav>
         </div>
