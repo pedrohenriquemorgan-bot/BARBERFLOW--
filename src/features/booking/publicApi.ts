@@ -67,9 +67,9 @@ export type PublicBarbershopCard = z.infer<typeof discoverySchema>['barbershops'
 export const publicApi = {
   discover: (query = '') => call({ action: 'discover', query }, discoverySchema),
   barbershop: (slug: string) => call({ action: 'barbershop', slug }, barbershopSchema),
-  slots: (p: { barbershopId: string; professionalId: string; serviceId: string; date: string }) =>
+  slots: (p: { barbershopId: string; professionalId: string; serviceIds: string[]; date: string }) =>
     call({ action: 'slots', ...p }, slotsSchema),
-  create: (p: { barbershopId: string; professionalId: string; serviceId: string; startsAt: string; name: string; phone: string;
+  create: (p: { barbershopId: string; professionalId: string; serviceIds: string[]; startsAt: string; name: string; phone: string;
                 whatsappConsent: boolean; captchaToken?: string }) => call({ action: 'create', ...p }, createdSchema),
   get: (token: string) => call({ action: 'get', token }, appointmentSchema),
   cancel: (token: string) => call({ action: 'cancel', token }, z.object({ ok: z.literal(true) })),
