@@ -124,7 +124,7 @@ declare
   v_primary_service uuid; v_count integer;
 begin
   perform private.assert_operational(p_barbershop_id);
-  if p_phone is null or p_phone !~ '^\\+[1-9][0-9]{7,14}$' or char_length(btrim(coalesce(p_name, ''))) < 2 then
+  if p_phone is null or p_phone !~ '^\+[1-9][0-9]{7,14}$' or char_length(btrim(coalesce(p_name, ''))) < 2 then
     raise exception 'invalid_input' using errcode = '22023';
   end if;
   if p_service_ids is null or cardinality(p_service_ids) < 1 or cardinality(p_service_ids) > 10
@@ -212,7 +212,7 @@ returns table (appointment_id uuid, access_token text, expires_at timestamptz)
 language plpgsql security definer set search_path = '' as $$
 declare
   v_t record; v_o public.appointments%rowtype; v_hours int; v_exp_min int; v_tz text;
-  v_slot record; v_id uuid; v_exp timestamptz; v_tok record; v_service_ids uuid[];
+  v_slot record; v_id uuid; v_exp timestamptz; v_tok record; v_service_ids uuid[]; v_count integer;
 begin
   select * into v_t from private.resolve_token(p_token);
   select * into v_o from public.appointments where id = v_t.resolved_appointment_id for update;
@@ -251,6 +251,8 @@ begin
         on ps.barbershop_id = v_o.barbershop_id and ps.professional_id = v_o.professional_id
        and ps.service_id = requested.service_id and ps.active
       join public.services sv on sv.barbershop_id = ps.barbershop_id and sv.id = ps.service_id and sv.active;
+    get diagnostics v_count = row_count;
+    if v_count <> cardinality(v_service_ids) then raise exception 'slot_unavailable' using errcode = 'BF410'; end if;
   exception
     when exclusion_violation then raise exception 'slot_unavailable' using errcode = 'BF410';
     when unique_violation then raise exception 'reschedule_already_pending' using errcode = 'BF409';
