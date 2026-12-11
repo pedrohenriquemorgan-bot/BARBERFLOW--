@@ -30,7 +30,7 @@ const schema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('barbershop'), slug: z.string().min(3).max(60) }),
   z.object({ action: z.literal('slots'), barbershopId: uuid, professionalId: uuid, serviceIds: z.array(uuid).min(1).max(10).refine((ids) => new Set(ids).size === ids.length), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
   z.object({
-    action: z.literal('create'), barbershopId: uuid, professionalId: uuid, serviceIds: z.array(uuid).min(1).max(10), startsAt: z.string().datetime({ offset: true }),
+    action: z.literal('create'), barbershopId: uuid, professionalId: uuid, serviceIds: z.array(uuid).min(1).max(10).refine((ids) => new Set(ids).size === ids.length), startsAt: z.string().datetime({ offset: true }),
     name: z.string().trim().min(2).max(120), phone: z.string().min(8).max(25), whatsappConsent: z.boolean().default(false),
     captchaToken: z.string().max(4000).optional(),
   }),
