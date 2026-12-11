@@ -48,7 +48,7 @@ where not exists (
   select 1 from public.appointment_services aps where aps.appointment_id = a.id
 );
 
-create or replace function private.compute_slots(
+create or replace function private.compute_slots_multi_services(
   p_barbershop_id uuid, p_professional_id uuid, p_service_ids uuid[], p_date date)
 returns table (slot_starts_at timestamptz, slot_ends_at timestamptz, slot_price numeric, slot_duration_minutes integer)
 language plpgsql stable security definer set search_path = '' as $$
@@ -101,16 +101,16 @@ begin
      order by slot.s;
 end;
 $$;
-revoke all on function private.compute_slots(uuid, uuid, uuid[], date) from public, anon, authenticated;
+revoke all on function private.compute_slots_multi_services(uuid, uuid, uuid[], date) from public, anon, authenticated;
 
-create or replace function public.get_public_available_slots(
+create or replace function public.get_public_available_slots_multi_services(
   p_barbershop_id uuid, p_professional_id uuid, p_service_ids uuid[], p_date date)
 returns table (slot_starts_at timestamptz, slot_ends_at timestamptz, slot_price numeric, slot_duration_minutes integer)
 language sql stable security definer set search_path = '' as $$
-  select * from private.compute_slots(p_barbershop_id, p_professional_id, p_service_ids, p_date);
+  select * from private.compute_slots_multi_services(p_barbershop_id, p_professional_id, p_service_ids, p_date);
 $$;
-revoke all on function public.get_public_available_slots(uuid, uuid, uuid[], date) from public, anon, authenticated;
-grant execute on function public.get_public_available_slots(uuid, uuid, uuid[], date) to service_role;
+revoke all on function public.get_public_available_slots_multi_services(uuid, uuid, uuid[], date) from public, anon, authenticated;
+grant execute on function public.get_public_available_slots_multi_services(uuid, uuid, uuid[], date) to service_role;
 
 create or replace function public.create_public_appointment(
   p_barbershop_id uuid, p_professional_id uuid, p_service_ids uuid[], p_starts_at timestamptz,
@@ -145,7 +145,7 @@ begin
     from public.barbershops b join public.barbershop_settings s on s.barbershop_id = b.id
    where b.id = p_barbershop_id;
   select * into v_slot
-    from private.compute_slots(p_barbershop_id, p_professional_id, p_service_ids, (p_starts_at at time zone v_tz)::date) cs
+    from private.compute_slots_multi_services(p_barbershop_id, p_professional_id, p_service_ids, (p_starts_at at time zone v_tz)::date) cs
    where cs.slot_starts_at = p_starts_at;
   if not found then raise exception 'slot_unavailable' using errcode = 'BF410'; end if;
 
@@ -230,7 +230,7 @@ begin
   if coalesce(cardinality(v_service_ids), 0) = 0 then v_service_ids := array[v_o.service_id]; end if;
 
   select * into v_slot
-    from private.compute_slots(v_o.barbershop_id, v_o.professional_id, v_service_ids, (p_new_starts_at at time zone v_tz)::date) cs
+    from private.compute_slots_multi_services(v_o.barbershop_id, v_o.professional_id, v_service_ids, (p_new_starts_at at time zone v_tz)::date) cs
    where cs.slot_starts_at = p_new_starts_at;
   if not found then raise exception 'slot_unavailable' using errcode = 'BF410'; end if;
   v_exp := now() + make_interval(mins => v_exp_min);
