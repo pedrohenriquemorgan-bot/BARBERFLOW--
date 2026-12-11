@@ -9,6 +9,7 @@ import { BrandLogo } from '@/shared/ui/BrandLogo';
 const navigation = [
   { to: '/app', label: 'Visão geral', icon: '⌂', owner: false },
   { to: '/solicitacoes', label: 'Agenda', icon: '▦', owner: false },
+  { to: '/minhas-anotacoes', label: 'Minhas anotações', icon: '▤', owner: false, barber: true },
   { to: '/catalogo', label: 'Catálogo', icon: '✂', owner: true },
   { to: '/financeiro', label: 'Financeiro', icon: '◈', owner: true },
   { to: '/assinatura', label: 'Assinatura', icon: '◎', owner: true },
@@ -53,7 +54,8 @@ export function AppLayout() {
     queryFn: () => getSubscriptionAccess(active!.barbershop.id),
     enabled: Boolean(active),
   });
-  const items = navigation.filter((item) => !item.owner || isOwner);
+  const isBarber = active?.membership.role === 'barber';
+  const items = navigation.filter((item) => (!item.owner || isOwner) && (!('barber' in item) || isBarber));
   const linkClass = (isActive: boolean) =>
     `flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-all duration-200 ${
       isActive ? 'bg-[#2563EB] text-white shadow-lg shadow-black/30' : 'text-slate-400 hover:bg-[#343434] hover:text-[#E5E5E5]'
