@@ -101,11 +101,11 @@ export function BarberJoinPage() {
         {successMessage ? <Alert tone="info">{successMessage}</Alert> : null}
         <TextField
           label="Código da barbearia"
-          placeholder="BF-XXXXXXXXXXXX"
+          placeholder="BF-XXXXXXXXXXXXXXXXXXXX"
           autoComplete="off"
           value={code}
           onChange={(event) => setCode(event.target.value.toUpperCase())}
-          maxLength={15}
+          maxLength={23}
         />
         <Button type="submit" loading={requestAccess.isPending} disabled={code.trim().length < 8} className="w-full">Solicitar entrada</Button>
       </form>
