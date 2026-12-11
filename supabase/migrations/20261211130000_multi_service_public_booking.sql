@@ -112,7 +112,7 @@ $$;
 revoke all on function public.get_public_available_slots_multi_services(uuid, uuid, uuid[], date) from public, anon, authenticated;
 grant execute on function public.get_public_available_slots_multi_services(uuid, uuid, uuid[], date) to service_role;
 
-create or replace function public.create_public_appointment(
+create or replace function public.create_public_appointment_multi_services(
   p_barbershop_id uuid, p_professional_id uuid, p_service_ids uuid[], p_starts_at timestamptz,
   p_name text, p_phone text, p_whatsapp_consent boolean default false, p_consent_source text default null)
 returns table (appointment_id uuid, access_token text, expires_at timestamptz)
@@ -203,8 +203,8 @@ begin
   return query select v_id, v_tok.raw, v_exp;
 end;
 $$;
-revoke all on function public.create_public_appointment(uuid, uuid, uuid[], timestamptz, text, text, boolean, text) from public, anon, authenticated;
-grant execute on function public.create_public_appointment(uuid, uuid, uuid[], timestamptz, text, text, boolean, text) to service_role;
+revoke all on function public.create_public_appointment_multi_services(uuid, uuid, uuid[], timestamptz, text, text, boolean, text) from public, anon, authenticated;
+grant execute on function public.create_public_appointment_multi_services(uuid, uuid, uuid[], timestamptz, text, text, boolean, text) to service_role;
 
 -- Reagendamento mantém exatamente a seleção original de serviços.
 create or replace function public.request_appointment_reschedule(p_token text, p_new_starts_at timestamptz)
