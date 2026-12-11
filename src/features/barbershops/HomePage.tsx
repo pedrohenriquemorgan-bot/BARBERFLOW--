@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { getSubscriptionAccess } from '@/features/barbershops/api';
 import type { SubscriptionAccess } from '@/features/barbershops/api';
 import { useBarbershops } from '@/features/barbershops/BarbershopContext';
+import { useAuth } from '@/features/auth/AuthProvider';
 import { Alert } from '@/shared/ui/Alert';
 import { supabase } from '@/shared/lib/supabase';
 import { describeError } from '@/shared/lib/errors';
@@ -108,6 +109,7 @@ function describeAccess(access: SubscriptionAccess | null): { text: string; oper
 
 export function HomePage() {
   const { loading, error, options, active, setActive } = useBarbershops();
+  const { accountType } = useAuth();
   const [linkFeedback, setLinkFeedback] = useState('');
 
   const accessQuery = useQuery({
@@ -124,7 +126,7 @@ export function HomePage() {
       </FullPageMessage>
     );
   }
-  if (!active) return <Navigate to="/onboarding" replace />;
+  if (!active) return <Navigate to={accountType === 'barber' ? '/barbeiro/entrar' : '/onboarding'} replace />;
 
   const access = accessQuery.data ?? null;
   const accessDescription = describeAccess(access);
@@ -236,6 +238,12 @@ export function HomePage() {
                 <p className="mt-1 text-sm text-slate-500">Gerencie serviços e profissionais.</p>
               </Link>
 
+              <Link to="/equipe" className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-violet-300 hover:shadow-md">
+                <span className="text-2xl">♙</span>
+                <h3 className="mt-3 font-semibold text-slate-900 group-hover:text-violet-700">Equipe e acessos</h3>
+                <p className="mt-1 text-sm text-slate-500">Gere o código da barbearia e aprove solicitações de barbeiros.</p>
+              </Link>
+
               <Link to="/financeiro" className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-violet-300 hover:shadow-md">
                 <span className="text-2xl">◈</span>
                 <h3 className="mt-3 font-semibold text-slate-900 group-hover:text-violet-700">Financeiro</h3>
@@ -248,7 +256,7 @@ export function HomePage() {
             <Link to="/onboarding" className="group rounded-2xl border border-dashed border-slate-300 bg-white p-5 transition hover:border-violet-400 hover:bg-violet-50/40">
               <span className="text-2xl">＋</span>
               <h3 className="mt-3 font-semibold text-slate-900 group-hover:text-violet-700">Criar minha barbearia</h3>
-              <p className="mt-1 text-sm text-slate-500">Crie sua própria barbearia. Você pode continuar participando de outras por convite.</p>
+              <p className="mt-1 text-sm text-slate-500">Crie sua própria barbearia ou solicite acesso a uma equipe pelo código recebido.</p>
             </Link>
           ) : null}
         </div>

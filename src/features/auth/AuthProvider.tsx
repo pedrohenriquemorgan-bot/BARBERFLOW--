@@ -7,7 +7,7 @@ interface AuthState {
   session: Session | null;
   user: User | null;
   loading: boolean;
-  accountType: 'business' | 'customer' | null;
+  accountType: 'business' | 'barber' | 'customer' | null;
   accountTypeLoading: boolean;
   signOut: () => Promise<void>;
 }
@@ -17,7 +17,7 @@ const AuthContext = createContext<AuthState | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
-  const [accountType, setAccountType] = useState<'business' | 'customer' | null>(null);
+  const [accountType, setAccountType] = useState<'business' | 'barber' | 'customer' | null>(null);
   const [accountTypeLoading, setAccountTypeLoading] = useState(true);
 
   useEffect(() => {
@@ -52,7 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then(({ data, error }) => {
         if (!active) return;
         const value = data?.account_type;
-        setAccountType(!error && (value === 'business' || value === 'customer') ? value : null);
+        setAccountType(!error && (value === 'business' || value === 'barber' || value === 'customer') ? value : null);
         setAccountTypeLoading(false);
       });
 

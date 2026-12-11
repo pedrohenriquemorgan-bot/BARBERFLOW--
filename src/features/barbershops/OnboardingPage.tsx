@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { createBarbershop, describeCreateBarbershopError, isValidBrazilianPhone } from '@/features/barbershops/api';
 import { useBarbershops } from '@/features/barbershops/BarbershopContext';
+import { useAuth } from '@/features/auth/AuthProvider';
 import { SLUG_REGEX, slugify } from '@/shared/lib/slug';
 import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
@@ -36,12 +37,15 @@ export function OnboardingPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { options, setActive } = useBarbershops();
+  const { accountType } = useAuth();
   const [error, setError] = useState<string | null>(null);
   const ownedBarbershopCount = options.filter((option) => option.membership.role === 'owner').length;
   const reachedOwnershipLimit = ownedBarbershopCount >= MAX_OWNED_BARBERSHOPS;
   const { register, handleSubmit, setValue, getFieldState, formState } = useForm<Values>({
     resolver: zodResolver(schema),
   });
+
+  if (accountType === 'barber') return <Navigate to="/barbeiro/entrar" replace />;
 
   if (reachedOwnershipLimit) {
     return (

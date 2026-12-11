@@ -10,6 +10,6 @@ export function RequireAuth() {
   if (!session) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   if (accountTypeLoading) return <FullPageMessage>Verificando sua conta…</FullPageMessage>;
   if (accountType === 'customer') return <Navigate to="/cliente" replace />;
-  if (accountType !== 'business') return <FullPageMessage>Não foi possível validar o tipo da sua conta. Atualize a página ou entre novamente.</FullPageMessage>;
+  if (accountType !== 'business' && accountType !== 'barber') return <FullPageMessage>Não foi possível validar o tipo da sua conta. Atualize a página ou entre novamente.</FullPageMessage>;
   return <Outlet />;
 }
