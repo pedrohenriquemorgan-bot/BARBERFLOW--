@@ -1,4 +1,4 @@
--- pgTAP: classificação confiável de contas e cadastro sem trial automático.
+-- pgTAP: classificação confiável de contas e criação do trial comercial.
 begin;
 select plan(5);
 
@@ -30,8 +30,8 @@ select is(
   (select count(*) from public.subscriptions s
    join public.barbershops b on b.id = s.barbershop_id
    where b.slug = 'barbearia-sem-trial'),
-  0::bigint,
-  '4. cadastro não cria assinatura nem trial'
+  1::bigint,
+  '4. cadastro empresarial cria uma assinatura de trial'
 );
 
 select set_config('request.jwt.claims',

@@ -13,6 +13,10 @@ reset role;
 
 -- Migrations atuais não criam trial: os testes operacionais precisam ativar
 -- explicitamente uma assinatura de teste, como faria o webhook validado.
+update public.subscriptions
+set status = 'cancelled', cancelled_at = now()
+where barbershop_id = current_setting('test.shop')::uuid and status = 'trialing';
+
 insert into public.plans (id, name, price, max_professionals, active)
 values ('11111111-1111-1111-1111-111111111111', 'Plano teste operacional', 39.99, 10, true);
 insert into public.subscriptions (

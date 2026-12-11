@@ -19,6 +19,7 @@ const HomePage = lazy(() => import('@/features/barbershops/HomePage').then((modu
 const OnboardingPage = lazy(() => import('@/features/barbershops/OnboardingPage').then((module) => ({ default: module.OnboardingPage })));
 const ProfilePage = lazy(() => import('@/features/barbershops/ProfilePage').then((module) => ({ default: module.ProfilePage })));
 const RequestsPage = lazy(() => import('@/features/agenda/RequestsPage').then((module) => ({ default: module.RequestsPage })));
+const NotesPage = lazy(() => import('@/features/notes/NotesPage').then((module) => ({ default: module.NotesPage })));
 const CatalogPage = lazy(() => import('@/features/catalog/CatalogPage').then((module) => ({ default: module.CatalogPage })));
 const FinancePage = lazy(() => import('@/features/finance/FinancePage').then((module) => ({ default: module.FinancePage })));
 const SubscriptionPage = lazy(() => import('@/features/billing/SubscriptionPage').then((module) => ({ default: module.SubscriptionPage })));
@@ -113,6 +114,7 @@ export function App() {
                     <Route path="/onboarding" element={<OnboardingPage />} />
                     <Route path="/perfil" element={<ProfilePage />} />
                     <Route path="/solicitacoes" element={<RequestsPage />} />
+                    <Route path="/minhas-anotacoes" element={<NotesPage />} />
                     <Route path="/catalogo" element={<CatalogPage />} />
                     <Route path="/financeiro" element={<FinancePage />} />
                     <Route path="/flow-ia" element={<FlowAIPage />} />
