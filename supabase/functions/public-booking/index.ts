@@ -113,7 +113,7 @@ if (!ip || ip.length > 45 || ip.includes(',')) {
         return data ? json(200, data) : json(404, { error: 'not_found' });
       }
       case 'slots': {
-        const { data, error } = await supabase.rpc('get_public_available_slots', {
+        const { data, error } = await supabase.rpc('get_public_available_slots_multi_services', {
           p_barbershop_id: parsed.barbershopId, p_professional_id: parsed.professionalId, p_service_ids: parsed.serviceIds, p_date: parsed.date });
         if (error) throw error;
         return json(200, { slots: data });
