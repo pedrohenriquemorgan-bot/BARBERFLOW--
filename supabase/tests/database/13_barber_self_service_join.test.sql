@@ -26,8 +26,8 @@ select set_config('test.join_code',
   public.generate_barbershop_join_code(current_setting('test.join_shop_id')::uuid), true);
 
 select ok(
-  length(current_setting('test.join_code')) = 11,
-  '2. proprietário gera código reutilizável no formato BF-XXXXXXXX'
+  length(current_setting('test.join_code')) = 15,
+  '2. proprietário gera código reutilizável no formato BF-XXXXXXXXXXXX'
 );
 
 select set_config('request.jwt.claims',
