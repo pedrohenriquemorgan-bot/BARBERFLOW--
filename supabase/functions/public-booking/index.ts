@@ -28,7 +28,7 @@ const uuid = z.string().uuid();
 const schema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('discover'), query: z.string().trim().max(120).default('') }),
   z.object({ action: z.literal('barbershop'), slug: z.string().min(3).max(60) }),
-  z.object({ action: z.literal('slots'), barbershopId: uuid, professionalId: uuid, serviceIds: z.array(uuid).min(1).max(10), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
+  z.object({ action: z.literal('slots'), barbershopId: uuid, professionalId: uuid, serviceIds: z.array(uuid).min(1).max(10).refine((ids) => new Set(ids).size === ids.length), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
   z.object({
     action: z.literal('create'), barbershopId: uuid, professionalId: uuid, serviceIds: z.array(uuid).min(1).max(10), startsAt: z.string().datetime({ offset: true }),
     name: z.string().trim().min(2).max(120), phone: z.string().min(8).max(25), whatsappConsent: z.boolean().default(false),
@@ -41,6 +41,7 @@ const schema = z.discriminatedUnion('action', [
 
 const ERROR_STATUS: Record<string, [number, string]> = {
   slot_unavailable: [409, 'Este horário não está mais disponível.'],
+  invalid_services: [400, 'Selecione serviços válidos para este profissional.'],
   too_many_pending: [429, 'Você já tem solicitações pendentes. Aguarde a resposta da barbearia.'],
   invalid_token: [404, 'Link inválido ou expirado.'],
   invalid_state: [409, 'Esta reserva não permite essa ação no momento.'],
