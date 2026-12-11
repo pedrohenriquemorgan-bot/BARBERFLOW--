@@ -58,7 +58,7 @@ declare
 begin
   if not private.is_subscription_operational(p_barbershop_id) then return; end if;
   if p_service_ids is null or cardinality(p_service_ids) < 1 or cardinality(p_service_ids) > 10
-     or (select count(distinct x) from unnest(p_service_ids) x) <> cardinality(p_service_ids) then
+     or (select count(distinct requested.service_id) from unnest(p_service_ids) as requested(service_id)) <> cardinality(p_service_ids) then
     return;
   end if;
   select b.timezone, s.slot_interval_minutes, s.minimum_advance_minutes, s.maximum_advance_days
