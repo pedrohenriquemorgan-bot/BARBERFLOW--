@@ -1,5 +1,9 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
+function isSupportedStripeSecretKey(value: string | undefined): value is string {
+  return !!value && (value.startsWith("sk_test_") || value.startsWith("sk_live_"));
+}
+
 const json = (status: number, body: unknown, origin: string) =>
   new Response(JSON.stringify(body), {
     status,
@@ -36,8 +40,8 @@ Deno.serve(async (req) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    if (!stripeKey?.startsWith("sk_test_")) {
-      return json(503, { error: "stripe_test_key_not_configured" }, allowedOrigin);
+    if (!isSupportedStripeSecretKey(stripeKey)) {
+      return json(503, { error: "stripe_secret_key_not_configured" }, allowedOrigin);
     }
     if (!supabaseUrl || !anonKey || !serviceKey) {
       return json(503, { error: "server_configuration_incomplete" }, allowedOrigin);
