@@ -51,7 +51,15 @@ export function SubscriptionPage() {
         body: { barbershopId: active.barbershop.id, interval },
       });
       if (invokeError || typeof data?.url !== "string") {
-        setError("Não foi possível abrir o checkout agora. Tente novamente ou procure o suporte.");
+        let code = typeof data?.error === "string" ? data.error : "";
+        const context = (invokeError as { context?: unknown } | null)?.context;
+        if (!code && context instanceof Response) {
+          const body = await context.clone().json().catch(() => null) as { error?: string } | null;
+          code = typeof body?.error === "string" ? body.error : "";
+        }
+        setError(code === "checkout_already_in_progress"
+          ? "Já existe um checkout iniciado para esta barbearia. Conclua essa sessão ou aguarde a expiração antes de escolher outra frequência."
+          : "Não foi possível abrir o checkout agora. Tente novamente ou procure o suporte.");
         return;
       }
       window.location.assign(data.url);

@@ -141,12 +141,15 @@ Deno.serve(async (req) => {
       headers: {
         Authorization: `Bearer ${stripeKey}`,
         "Content-Type": "application/x-www-form-urlencoded",
-        "Idempotency-Key": `bf-checkout-${barbershopId}-${interval}-${Math.floor(Date.now() / 600000)}`,
+        "Idempotency-Key": `bf-checkout-${barbershopId}`,
       },
       body: params,
     });
     const session = await stripeResponse.json();
     if (!stripeResponse.ok) {
+      if (session?.error?.type === "idempotency_error" || session?.error?.code === "idempotency_key_in_use") {
+        return json(409, { error: "checkout_already_in_progress" }, allowedOrigin);
+      }
       console.error("[create-checkout-session] Stripe rejected checkout", JSON.stringify({
         stage,
         httpStatus: stripeResponse.status,
