@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
-import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { supabase } from '@/shared/lib/supabase';
@@ -11,20 +10,22 @@ import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
 import { FullPageMessage } from '@/shared/ui/Screen';
 
-const input = 'block min-h-11 w-full rounded-md border border-slate-300 bg-white px-3 text-base';
+const input = 'block min-h-11 w-full rounded-xl border border-[#3a3c3d] bg-[#252728] px-3 text-sm text-[#f2f0eb] outline-none transition placeholder:text-[#85817a] focus:border-[#c58a5a] focus:bg-[#1c1d1e] focus:ring-4 focus:ring-[#c58a5a]/15';
 const WEEKDAYS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 
 const serviceSchema = z.object({
   id: z.string().uuid(), name: z.string(), default_price: z.number(), default_duration_minutes: z.number(), active: z.boolean(),
 });
-const professionalSchema = z.object({ id: z.string().uuid(), display_name: z.string(), active: z.boolean(), membership_id: z.string().uuid(), slot_mode: z.enum(['hourly', 'flexible']) });
+const professionalSchema = z.object({ id: z.string().uuid(), display_name: z.string(), active: z.boolean(), membership_id: z.string().uuid().nullable(), slot_mode: z.enum(['hourly', 'flexible']) });
 const psSchema = z.object({ id: z.string().uuid(), service_id: z.string().uuid(), price: z.number(), duration_minutes: z.number(), active: z.boolean() });
 const whSchema = z.object({ id: z.string().uuid(), weekday: z.number(), start_time: z.string(), end_time: z.string(), active: z.boolean() });
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="mt-8 space-y-3">
-      <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+    <section className="rounded-2xl border border-[#3a3c3d] bg-[#1c1d1e] p-5 shadow-sm sm:p-6">
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <h2 className="text-base font-semibold tracking-tight text-[#f2f0eb]">{title}</h2>
+      </div>
       {children}
     </section>
   );
@@ -36,10 +37,13 @@ export function CatalogPage() {
   if (active.membership.role !== 'owner') return <FullPageMessage>Apenas o proprietário gerencia o catálogo.</FullPageMessage>;
   const shopId = active.barbershop.id;
   return (
-    <div className="mx-auto min-h-screen max-w-3xl px-4 py-6">
-      <header className="flex items-center justify-between border-b border-slate-200 pb-4">
-        <h1 className="text-xl font-semibold">Catálogo e expediente</h1>
-        <Link to="/" className="text-sm font-medium text-brand-700 underline">Voltar</Link>
+    <div className="mx-auto w-full max-w-6xl space-y-6">
+      <header className="space-y-2">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#d6a77e]">Configurações</p>
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-[#f2f0eb] sm:text-3xl">Catálogo e expediente</h1>
+          <p className="mt-1 text-sm text-[#918d85]">Gerencie serviços, profissionais e horários da sua barbearia.</p>
+        </div>
       </header>
       <ServicesSection shopId={shopId} />
       <ProfessionalsSection shopId={shopId} membershipId={active.membership.id} />
@@ -87,13 +91,13 @@ function ServicesSection({ shopId }: { shopId: string }) {
       </form>
       <ul className="space-y-2">
         {list.data?.map((s) => (
-          <li key={s.id} className="flex items-center justify-between gap-2 rounded-md border border-slate-300 p-3 text-sm">
+          <li key={s.id} className="flex items-center justify-between gap-2 rounded-xl border border-[#3a3c3d] bg-[#252728] p-4 text-sm">
             <span>{s.name} · {brl(s.default_price)} · {s.default_duration_minutes} min{s.active ? '' : ' (inativo)'}</span>
             <Button variant="secondary" onClick={() => toggle.mutate(s)}>{s.active ? 'Desativar' : 'Ativar'}</Button>
           </li>
         ))}
       </ul>
-      {list.data?.length === 0 ? <p className="text-sm text-slate-600">Nenhum serviço cadastrado.</p> : null}
+      {list.data?.length === 0 ? <p className="text-sm text-[#aaa69e]">Nenhum serviço cadastrado.</p> : null}
     </Section>
   );
 }
@@ -102,8 +106,7 @@ function ProfessionalsSection({ shopId, membershipId }: { shopId: string; member
   const qc = useQueryClient();
   const [selected, setSelected] = useState<string | null>(null);
   const [ownName, setOwnName] = useState('');
-  const [email, setEmail] = useState('');
-  const [inviteLink, setInviteLink] = useState<string | null>(null);
+  const [professionalName, setProfessionalName] = useState('');
   const list = useQuery({
     queryKey: ['professionals', shopId],
     queryFn: async () => {
@@ -117,13 +120,12 @@ function ProfessionalsSection({ shopId, membershipId }: { shopId: string; member
     mutationFn: async () => { const { error } = await supabase.rpc('create_owner_professional', { p_barbershop_id: shopId, p_display_name: ownName }); if (error) throw error; },
     onSuccess: async () => { setOwnName(''); await refresh(); },
   });
-  const invite = useMutation({
+  const createManual = useMutation({
     mutationFn: async () => {
-      const { data, error } = await supabase.rpc('create_barber_invitation', { p_barbershop_id: shopId, p_email: email });
+      const { error } = await supabase.rpc('create_manual_professional', { p_barbershop_id: shopId, p_display_name: professionalName.trim() });
       if (error) throw error;
-      return z.string().parse(data);
     },
-    onSuccess: (token) => { setInviteLink(`${window.location.origin}/convite/${token}`); setEmail(''); },
+    onSuccess: async () => { setProfessionalName(''); await refresh(); },
   });
   const toggle = useMutation({
     mutationFn: async (p: { id: string; active: boolean }) => { const { error } = await supabase.from('professionals').update({ active: !p.active }).eq('id', p.id); if (error) throw error; },
@@ -132,7 +134,14 @@ function ProfessionalsSection({ shopId, membershipId }: { shopId: string; member
   const hasOwnProfile = list.data?.some((p) => p.membership_id === membershipId) ?? false;
   return (
     <Section title="Profissionais">
-      {createOwn.isError || invite.isError || toggle.isError ? <Alert>{describeError(createOwn.error ?? invite.error ?? toggle.error)}</Alert> : null}
+      {createOwn.isError || createManual.isError || toggle.isError ? <Alert>{describeError(createOwn.error ?? createManual.error ?? toggle.error)}</Alert> : null}
+      <form className="space-y-2 rounded-xl border border-[#3a3c3d] bg-[#252728] p-4" onSubmit={(e) => { e.preventDefault(); createManual.mutate(); }}>
+        <h3 className="text-sm font-semibold text-[#f2f0eb]">Adicionar profissional</h3>
+        <p className="text-xs leading-5 text-[#aaa69e]">Cadastre alguém da equipe sem exigir e-mail ou conta no BarberFlow. Depois configure serviços e horários.</p>
+        <label className="text-sm font-medium" htmlFor="professional-name">Nome do profissional</label>
+        <input id="professional-name" className={input} value={professionalName} onChange={(e) => setProfessionalName(e.target.value)} placeholder="Ex.: Lucas" maxLength={120} />
+        <Button type="submit" loading={createManual.isPending} disabled={professionalName.trim().length < 2}>Adicionar profissional</Button>
+      </form>
       {!hasOwnProfile && list.data ? (
         <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); createOwn.mutate(); }}>
           <label className="text-sm font-medium" htmlFor="on">Atender também? Nome exibido na agenda</label>
@@ -140,17 +149,9 @@ function ProfessionalsSection({ shopId, membershipId }: { shopId: string; member
           <Button type="submit" variant="secondary" loading={createOwn.isPending} disabled={ownName.trim().length < 2}>Cadastrar-me como profissional</Button>
         </form>
       ) : null}
-      <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); invite.mutate(); }}>
-        <label className="text-sm font-medium" htmlFor="ie">Convidar barbeiro (e-mail)</label>
-        <input id="ie" type="email" className={input} value={email} onChange={(e) => setEmail(e.target.value)} />
-        <Button type="submit" variant="secondary" loading={invite.isPending} disabled={!email.includes('@')}>Gerar convite</Button>
-      </form>
-      {inviteLink ? (
-        <Alert tone="info">Envie este link ao barbeiro (vale 72 h, uso único e só para esse e-mail):<br /><span className="break-all font-mono text-xs">{inviteLink}</span></Alert>
-      ) : null}
       <ul className="space-y-2">
         {list.data?.map((p) => (
-          <li key={p.id} className="rounded-md border border-slate-300 p-3">
+          <li key={p.id} className="rounded-xl border border-[#3a3c3d] bg-[#252728] p-4">
             <div className="flex items-center justify-between gap-2 text-sm">
               <span>{p.display_name}{p.active ? '' : ' (inativo)'}</span>
               <span className="flex gap-2">
@@ -172,8 +173,11 @@ function ProfessionalDetail({ shopId, professionalId, slotMode }: { shopId: stri
   const [price, setPrice] = useState('');
   const [duration, setDuration] = useState('');
   const [weekday, setWeekday] = useState('1');
-  const [start, setStart] = useState('09:00');
-  const [end, setEnd] = useState('18:00');
+  const [workStart, setWorkStart] = useState('09:00');
+  const [workEnd, setWorkEnd] = useState('18:00');
+  const [breakStart, setBreakStart] = useState('');
+  const [breakEnd, setBreakEnd] = useState('');
+  const [hoursValidationError, setHoursValidationError] = useState('');
 
   const services = useQuery({
     queryKey: ['services', shopId],
@@ -213,10 +217,30 @@ function ProfessionalDetail({ shopId, professionalId, slotMode }: { shopId: stri
   });
   const addWh = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from('working_hours').insert({ barbershop_id: shopId, professional_id: professionalId, weekday: Number(weekday), start_time: start, end_time: end });
+      const entries = [{
+        barbershop_id: shopId,
+        professional_id: professionalId,
+        weekday: Number(weekday),
+        start_time: workStart,
+        end_time: breakStart || workEnd,
+      }];
+      if (breakStart && breakEnd) {
+        entries.push({
+          barbershop_id: shopId,
+          professional_id: professionalId,
+          weekday: Number(weekday),
+          start_time: breakEnd,
+          end_time: workEnd,
+        });
+      }
+      const { error } = await supabase.from('working_hours').insert(entries);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['wh', professionalId] }),
+    onSuccess: async () => {
+      setBreakStart('');
+      setBreakEnd('');
+      await qc.invalidateQueries({ queryKey: ['wh', professionalId] });
+    },
   });
   const toggleWh = useMutation({
     mutationFn: async (r: { id: string; active: boolean }) => { const { error } = await supabase.from('working_hours').update({ active: !r.active }).eq('id', r.id); if (error) throw error; },
@@ -237,11 +261,11 @@ function ProfessionalDetail({ shopId, professionalId, slotMode }: { shopId: stri
   const err = addPs.error ?? togglePs.error ?? addWh.error ?? toggleWh.error ?? slotModeMutation.error;
 
   return (
-    <div className="mt-3 space-y-5 border-t border-slate-200 pt-3">
+    <div className="mt-4 space-y-6 border-t border-[#3a3c3d] pt-5">
       {err ? <Alert>{describeError(err)}</Alert> : null}
-      <div className="space-y-2">
-        <h3 className="text-sm font-semibold">Frequência dos horários</h3>
-        <p className="text-sm text-slate-600">
+      <div className="space-y-3 rounded-xl bg-[#252728] p-4">
+        <h3 className="text-sm font-semibold text-[#f2f0eb]">Frequência dos horários</h3>
+        <p className="text-sm text-[#aaa69e]">
           Padrão: horários a cada 1 hora. Flexível: horários conforme a duração de cada serviço.
         </p>
         <select
@@ -291,14 +315,44 @@ function ProfessionalDetail({ shopId, professionalId, slotMode }: { shopId: stri
             </li>
           ))}
         </ul>
-        <form className="grid grid-cols-3 gap-2" onSubmit={(e) => { e.preventDefault(); addWh.mutate(); }}>
-          <select aria-label="Dia da semana" className={input} value={weekday} onChange={(e) => setWeekday(e.target.value)}>
-            {WEEKDAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}
-          </select>
-          <input aria-label="Início" type="time" className={input} value={start} onChange={(e) => setStart(e.target.value)} />
-          <input aria-label="Fim" type="time" className={input} value={end} onChange={(e) => setEnd(e.target.value)} />
-          <Button type="submit" className="col-span-3" loading={addWh.isPending}>Adicionar intervalo</Button>
-        </form>
+        <div className="rounded-xl border border-[#3a3c3d] bg-[#1c1d1e] p-4">
+          <h4 className="text-sm font-semibold text-[#f2f0eb]">Definir expediente e pausa</h4>
+          <p className="mt-1 text-xs leading-5 text-[#918d85]">
+            Informe o horário de trabalho. A pausa é opcional; quando preenchida, o sistema divide o expediente em dois períodos de atendimento.
+          </p>
+          <form className="mt-3 grid grid-cols-2 gap-2" onSubmit={(e) => {
+            e.preventDefault();
+            setHoursValidationError('');
+            const hasBreak = Boolean(breakStart || breakEnd);
+            if (hasBreak && (!breakStart || !breakEnd || !(workStart < breakStart && breakStart < breakEnd && breakEnd < workEnd))) {
+              setHoursValidationError('A pausa precisa ter início e fim, ficar dentro do expediente e ter duração maior que zero.');
+              return;
+            }
+            if (!(workStart < workEnd)) {
+              setHoursValidationError('O fim do expediente precisa ser depois do início.');
+              return;
+            }
+            addWh.mutate();
+          }}>
+            <label className="col-span-2 text-xs font-medium text-[#aaa69e]" htmlFor={`weekday-${professionalId}`}>Dia da semana</label>
+            <select id={`weekday-${professionalId}`} aria-label="Dia da semana" className={`${input} col-span-2`} value={weekday} onChange={(e) => setWeekday(e.target.value)}>
+              {WEEKDAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}
+            </select>
+            <label className="text-xs font-medium text-[#aaa69e]" htmlFor={`work-start-${professionalId}`}>Início do expediente</label>
+            <label className="text-xs font-medium text-[#aaa69e]" htmlFor={`work-end-${professionalId}`}>Fim do expediente</label>
+            <input id={`work-start-${professionalId}`} aria-label="Início do expediente" type="time" className={input} value={workStart} onChange={(e) => setWorkStart(e.target.value)} required />
+            <input id={`work-end-${professionalId}`} aria-label="Fim do expediente" type="time" className={input} value={workEnd} onChange={(e) => setWorkEnd(e.target.value)} required />
+            <label className="text-xs font-medium text-[#aaa69e]" htmlFor={`break-start-${professionalId}`}>Início da pausa (opcional)</label>
+            <label className="text-xs font-medium text-[#aaa69e]" htmlFor={`break-end-${professionalId}`}>Fim da pausa (opcional)</label>
+            <input id={`break-start-${professionalId}`} aria-label="Início da pausa" type="time" className={input} value={breakStart} onChange={(e) => setBreakStart(e.target.value)} />
+            <input id={`break-end-${professionalId}`} aria-label="Fim da pausa" type="time" className={input} value={breakEnd} onChange={(e) => setBreakEnd(e.target.value)} />
+            {hoursValidationError ? <p className="col-span-2 text-xs text-red-600" role="alert">{hoursValidationError}</p> : null}
+            <Button type="submit" className="col-span-2" loading={addWh.isPending}>Salvar expediente do dia</Button>
+          </form>
+          <p className="mt-2 text-xs leading-5 text-[#918d85]">
+            Se já houver horários ativos neste dia, desative os intervalos antigos antes de cadastrar o novo expediente para evitar sobreposição.
+          </p>
+        </div>
       </div>
     </div>
   );

@@ -1,0 +1,81 @@
+name: BarberFlow CI
+
+on:
+  pull_request:
+    branches:
+      - main
+      - redesign/identidade-barberflow-completa
+      - fix/auditoria-cadastro-barbearias
+      - fix/onboarding-trial-pix-demo
+      - fix/comprehensive-audit
+      - feat/stripe-checkout-test
+  push:
+    branches:
+      - main
+      - redesign/identidade-barberflow-completa
+      - feat/flow-ai-financeiro-avancado
+      - feat/private-notes-multi-service-booking
+      - fix/comprehensive-audit
+      - feat/stripe-checkout-test
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: TypeScript and production build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Dependency vulnerability audit
+        run: npm audit --audit-level=low
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Production build
+        run: npm run build
+
+  database:
+    name: Supabase migrations and pgTAP
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 3.5.0
+      - name: Verify committed Supabase config
+        run: test -f supabase/config.toml
+      - name: Start local database
+        run: supabase start --debug -x studio,imgproxy,edge-runtime,logflare,vector,supavisor
+      - name: Run database tests
+        run: supabase test db
+
+  edge-functions:
+    name: Supabase Edge Function typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Install npm dependencies for Deno
+        run: npm ci
+      - name: Typecheck Edge Functions
+        run: |
+          failed=0
+          for file in supabase/functions/*/index.ts; do
+            echo "Checking $file"
+            deno check --node-modules-dir=auto "$file" || failed=1
+          done
+          exit "$failed"

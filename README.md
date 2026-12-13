@@ -2,7 +2,7 @@
 
 SaaS multiempresa para barbearias. React + TypeScript + Tailwind + Supabase.
 
-**Estado:** banco completo escrito (migrações 1 a 15), Edge Function de reserva pública e telas de reserva, gestão por link e solicitações. **Nada foi executado ainda.** Nada foi aplicado a nenhum banco ainda.
+**Estado:** o repositório contém migrations 1 a 24, uma Edge Function de reserva pública e telas de reserva, gestão por link e solicitações. A existência das migrations no Git não significa que estejam aplicadas no Supabase. A última leitura de produção disponível nesta auditoria indicava aplicação até a migration 18; confirme o estado remoto antes de qualquer implantação.
 
 ## Estrutura
 - `supabase/migrations/` migrações em ordem (aplicar sempre no projeto de DESENVOLVIMENTO primeiro)
@@ -16,7 +16,7 @@ SaaS multiempresa para barbearias. React + TypeScript + Tailwind + Supabase.
 3. Crie um projeto Supabase **de desenvolvimento**. Preencha `.env` com a URL e a chave **anon/publishable**. Nunca a `service_role`.
 4. Em Authentication → URL Configuration, inclua a URL do Codespaces (porta 5173) em Redirect URLs.
 5. Banco local para testes: `npx supabase init` (cria `config.toml`, não apaga as migrações) e `npx supabase start`.
-6. Rode os testes: `npx supabase test db`. **Todos os 82 (16 + 20 + 27 + 19) devem passar antes de aplicar em qualquer projeto remoto.**
+6. Rode todas as suítes pgTAP presentes em `supabase/tests/database/` com `npx supabase test db`. Não considere os testes aprovados até executar o comando e verificar o resultado completo.
 7. Só então: `npx supabase link --project-ref SEU_REF_DEV` e `npx supabase db push`.
 8. `npm run dev`. Pause o Codespace ao terminar (economiza horas gratuitas).
 

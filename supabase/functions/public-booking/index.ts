@@ -2,8 +2,8 @@
 // Usa service_role SOMENTE aqui, no servidor. Aplica: validação (Zod), rate limit no banco e captcha (Cloudflare Turnstile).
 // Captcha: se TURNSTILE_SECRET_KEY não estiver definido, a criação de reserva é RECUSADA, salvo ALLOW_NO_CAPTCHA=true (apenas desenvolvimento).
 // Telefone sem "+" é interpretado como brasileiro (+55). Limites de taxa abaixo são provisórios.
-import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
-import { z } from 'npm:zod@3.23.8';
+import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
+import { z } from 'npm:zod@4.6.7';
 
 const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
   auth: { persistSession: false },
@@ -26,10 +26,11 @@ function normalizePhone(raw: string): string | null {
 
 const uuid = z.string().uuid();
 const schema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('discover'), query: z.string().trim().max(120).default('') }),
   z.object({ action: z.literal('barbershop'), slug: z.string().min(3).max(60) }),
-  z.object({ action: z.literal('slots'), barbershopId: uuid, professionalId: uuid, serviceId: uuid, date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
+  z.object({ action: z.literal('slots'), barbershopId: uuid, professionalId: uuid, serviceIds: z.array(uuid).min(1).max(10).refine((ids) => new Set(ids).size === ids.length), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
   z.object({
-    action: z.literal('create'), barbershopId: uuid, professionalId: uuid, serviceId: uuid, startsAt: z.string().datetime({ offset: true }),
+    action: z.literal('create'), barbershopId: uuid, professionalId: uuid, serviceIds: z.array(uuid).min(1).max(10).refine((ids) => new Set(ids).size === ids.length), startsAt: z.string().datetime({ offset: true }),
     name: z.string().trim().min(2).max(120), phone: z.string().min(8).max(25), whatsappConsent: z.boolean().default(false),
     captchaToken: z.string().max(4000).optional(),
   }),
@@ -40,6 +41,7 @@ const schema = z.discriminatedUnion('action', [
 
 const ERROR_STATUS: Record<string, [number, string]> = {
   slot_unavailable: [409, 'Este horário não está mais disponível.'],
+  invalid_services: [400, 'Selecione serviços válidos para este profissional.'],
   too_many_pending: [429, 'Você já tem solicitações pendentes. Aguarde a resposta da barbearia.'],
   invalid_token: [404, 'Link inválido ou expirado.'],
   invalid_state: [409, 'Esta reserva não permite essa ação no momento.'],
@@ -100,14 +102,19 @@ if (!ip || ip.length > 45 || ip.includes(',')) {
 
   try {
     switch (parsed.action) {
+      case 'discover': {
+        const { data, error } = await supabase.rpc('discover_public_barbershops', { p_query: parsed.query, p_limit: 40 });
+        if (error) throw error;
+        return json(200, { barbershops: data ?? [] });
+      }
       case 'barbershop': {
         const { data, error } = await supabase.rpc('get_public_barbershop', { p_slug: parsed.slug });
         if (error) throw error;
         return data ? json(200, data) : json(404, { error: 'not_found' });
       }
       case 'slots': {
-        const { data, error } = await supabase.rpc('get_public_available_slots', {
-          p_barbershop_id: parsed.barbershopId, p_professional_id: parsed.professionalId, p_service_id: parsed.serviceId, p_date: parsed.date });
+        const { data, error } = await supabase.rpc('get_public_available_slots_multi_services', {
+          p_barbershop_id: parsed.barbershopId, p_professional_id: parsed.professionalId, p_service_ids: parsed.serviceIds, p_date: parsed.date });
         if (error) throw error;
         return json(200, { slots: data });
       }
@@ -116,8 +123,8 @@ if (!ip || ip.length > 45 || ip.includes(',')) {
         if (!phone) return json(400, { error: 'invalid_phone' });
         if (!(await verifyCaptcha(parsed.captchaToken, ip))) return json(403, { error: 'captcha_failed' });
         if (!(await allowed(`phone:${phone}:create`, 3600, 5))) return json(429, { error: 'rate_limited' });
-        const { data, error } = await supabase.rpc('create_public_appointment', {
-          p_barbershop_id: parsed.barbershopId, p_professional_id: parsed.professionalId, p_service_id: parsed.serviceId,
+        const { data, error } = await supabase.rpc('create_public_appointment_multi_services', {
+          p_barbershop_id: parsed.barbershopId, p_professional_id: parsed.professionalId, p_service_ids: parsed.serviceIds,
           p_starts_at: parsed.startsAt, p_name: parsed.name, p_phone: phone,
           p_whatsapp_consent: parsed.whatsappConsent, p_consent_source: parsed.whatsappConsent ? 'public_booking_form' : null });
         if (error) throw error;

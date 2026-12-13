@@ -21,7 +21,7 @@ export function AcceptInvitePage() {
       const { error: rpcError } = await supabase.rpc('accept_barber_invitation', { p_token: token });
       if (rpcError) { setError(describeError(rpcError)); return; }
       await queryClient.invalidateQueries({ queryKey: ['memberships'] });
-      navigate('/', { replace: true });
+      navigate('/app', { replace: true });
     })();
   }, [token, navigate, queryClient]);
 
