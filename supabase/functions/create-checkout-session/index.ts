@@ -93,7 +93,8 @@ Deno.serve(async (req) => {
       .eq("status", "active")
       .maybeSingle();
     if (membershipError) throw membershipError;
-    if (!membership || !membership.barbershop || membership.barbershop.status !== "active") {
+    const barbershop = Array.isArray(membership?.barbershop) ? membership.barbershop[0] : membership?.barbershop;
+    if (!membership || !barbershop || barbershop.status !== "active") {
       return json(403, { error: "owner_access_required" }, allowedOrigin);
     }
 
