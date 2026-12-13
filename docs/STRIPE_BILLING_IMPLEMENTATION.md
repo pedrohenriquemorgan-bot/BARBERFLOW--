@@ -35,7 +35,7 @@ Status: integração implementada e publicada em **modo de teste**. A integraç�
 
 - As funções Stripe implantadas nesta etapa aceitam exclusivamente chaves `sk_test_`; a recuperação Pix aceita somente sessões `cs_test_`. Não há suporte ativo a cobranças live nesta etapa.
 - CORS aceita o domínio principal `https://barberflow-sand.vercel.app`, a origem configurada em `APP_BASE_URL` e previews HTTPS do projeto Vercel `barberflow-*` pertencentes ao projeto. A autenticação JWT continua obrigatória nas funções de checkout.
-- Cada tentativa de cartão recebe um `requestId` UUID próprio, incorporado à chave de idempotência Stripe; frequências diferentes e novas tentativas não reutilizam a mesma chave.
+- Cada tentativa de cartão recebe um `requestId` UUID próprio, incorporado à chave de idempotência Stripe; frequências diferentes e novas tentativas não reutilizam a mesma chave. Para compatibilidade com versões antigas do frontend, o servidor gera um UUID quando o campo não é enviado.
 - Chaves Stripe e `SUPABASE_SERVICE_ROLE_KEY` permanecem exclusivamente no ambiente server-side do Supabase.
 - A Vercel contém apenas as variáveis públicas necessárias ao frontend.
 - O ambiente de produção ainda não está habilitado para pagamentos reais. A ativação futura exige configuração Stripe live, webhook live, testes de ponta a ponta e revisão por um titular adulto/legalmente autorizado.
