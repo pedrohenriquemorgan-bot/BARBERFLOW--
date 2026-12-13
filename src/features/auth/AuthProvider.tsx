@@ -60,18 +60,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     setAccountTypeLoading(true);
-    void supabase.from('profiles').select('account_type').eq('id', userId).maybeSingle()
-      .then(({ data, error }) => {
+    void (async () => {
+      try {
+        const { data, error } = await supabase
+          .from('profiles')
+          .select('account_type')
+          .eq('id', userId)
+          .maybeSingle();
         if (!active) return;
         const value = data?.account_type;
         setAccountType(!error && (value === 'business' || value === 'barber' || value === 'customer') ? value : null);
-        setAccountTypeLoading(false);
-      })
-      .catch(() => {
+      } catch {
         if (!active) return;
         setAccountType(null);
-        setAccountTypeLoading(false);
-      });
+      } finally {
+        if (active) setAccountTypeLoading(false);
+      }
+    })();
 
     return () => { active = false; };
   }, [session?.user.id]);
