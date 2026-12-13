@@ -93,7 +93,7 @@ Deno.serve(async (req) => {
       session.status !== "complete" && "status",
       session.payment_status !== "paid" && "payment_status",
       session.currency !== "brl" && "currency",
-      session.livemode !== false && "livemode",
+      session.livemode !== sessionId.startsWith("cs_live_") && "livemode",
       !Number.isInteger(session.amount_total) && "amount_total",
       typeof session.payment_intent !== "string" && "payment_intent",
       metadata.owner_user_id !== userId && "owner_user_id",
