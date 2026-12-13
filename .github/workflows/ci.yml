@@ -3,6 +3,7 @@ name: BarberFlow CI
 on:
   pull_request:
     branches:
+      - main
       - redesign/identidade-barberflow-completa
       - fix/auditoria-cadastro-barbearias
       - fix/onboarding-trial-pix-demo
@@ -10,6 +11,7 @@ on:
       - feat/stripe-checkout-test
   push:
     branches:
+      - main
       - redesign/identidade-barberflow-completa
       - feat/flow-ai-financeiro-avancado
       - feat/private-notes-multi-service-booking
