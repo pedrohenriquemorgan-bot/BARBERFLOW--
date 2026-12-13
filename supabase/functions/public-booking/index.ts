@@ -2,7 +2,7 @@
 // Usa service_role SOMENTE aqui, no servidor. Aplica: validação (Zod), rate limit no banco e captcha (Cloudflare Turnstile).
 // Captcha: se TURNSTILE_SECRET_KEY não estiver definido, a criação de reserva é RECUSADA, salvo ALLOW_NO_CAPTCHA=true (apenas desenvolvimento).
 // Telefone sem "+" é interpretado como brasileiro (+55). Limites de taxa abaixo são provisórios.
-import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
+import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
 import { z } from 'npm:zod@3.23.8';
 
 const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {

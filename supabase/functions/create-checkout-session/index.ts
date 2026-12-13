@@ -1,4 +1,4 @@
-import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
 const PRICE_IDS = {
   monthly: "price_1UkqxDL21wnshTNGn6uWAidQ",

@@ -1,4 +1,4 @@
-import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
 const json = (status: number, body: unknown, origin: string) =>
   new Response(JSON.stringify(body), {
