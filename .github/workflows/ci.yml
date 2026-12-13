@@ -74,6 +74,6 @@ jobs:
           failed=0
           for file in supabase/functions/*/index.ts; do
             echo "Checking $file"
-            deno check "$file" || failed=1
+            deno check --node-modules-dir=auto "$file" || failed=1
           done
           exit "$failed"
