@@ -100,9 +100,11 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => null);
     const barbershopId = typeof body?.barbershopId === "string" ? body.barbershopId : "";
     const interval = body?.interval as keyof typeof PRICE_IDS;
-    const requestId = typeof body?.requestId === "string" ? body.requestId : "";
+    const suppliedRequestId = typeof body?.requestId === "string" ? body.requestId : "";
+    const requestId = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(suppliedRequestId)
+      ? suppliedRequestId
+      : crypto.randomUUID();
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(barbershopId) ||
-        !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId) ||
         !Object.hasOwn(PRICE_IDS, interval)) {
       return json(400, { error: "invalid_request" }, allowedOrigin);
     }
