@@ -10,7 +10,7 @@ function resolveCorsOrigin(requestOrigin: string, configuredOrigin: string): str
   try {
     const url = new URL(requestOrigin);
     if (url.protocol === "https:" &&
-        /^barberflow-[a-z0-9]+-pedrohenriquemorgan-bot\\.vercel\\.app$/.test(url.hostname)) {
+        /^barberflow-[a-z0-9]+-pedrohenriquemorgan-bot\.vercel\.app$/.test(url.hostname)) {
       return url.origin;
     }
   } catch {
