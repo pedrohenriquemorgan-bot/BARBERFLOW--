@@ -48,7 +48,7 @@ export function SubscriptionPage() {
     setLoading(interval);
     try {
       const { data, error: invokeError } = await supabase.functions.invoke("create-checkout-session", {
-        body: { barbershopId: active.barbershop.id, interval },
+        body: { barbershopId: active.barbershop.id, interval, requestId: crypto.randomUUID() },
       });
       if (invokeError || typeof data?.url !== "string") {
         let code = typeof data?.error === "string" ? data.error : "";
@@ -57,9 +57,16 @@ export function SubscriptionPage() {
           const body = await context.clone().json().catch(() => null) as { error?: string } | null;
           code = typeof body?.error === "string" ? body.error : "";
         }
-        setError(code === "checkout_already_in_progress"
-          ? "Já existe um checkout iniciado para esta barbearia. Conclua essa sessão ou aguarde a expiração antes de escolher outra frequência."
-          : "Não foi possível abrir o checkout agora. Tente novamente ou procure o suporte.");
+        const messages: Record<string, string> = {
+          checkout_already_in_progress: "Esta tentativa já foi iniciada. Aguarde alguns instantes e tente novamente.",
+          subscription_already_exists: "Esta barbearia já possui uma assinatura ou pagamento de cartão vinculado.",
+          owner_access_required: "Somente o proprietário da barbearia pode iniciar a assinatura.",
+          stripe_secret_key_not_configured: "O ambiente Stripe de testes não está configurado no servidor.",
+          server_configuration_incomplete: "A configuração do serviço de pagamentos está incompleta.",
+          stripe_checkout_failed: "O Stripe recusou a criação do checkout. Confira os preços e o produto no ambiente de testes.",
+          internal_error: "O servidor encontrou um erro na etapa " + (typeof data?.stage === "string" ? data.stage : "de processamento") + ".",
+        };
+        setError(messages[code] ?? "Não foi possível abrir o checkout. Código: " + (code || "resposta_inválida") + ".");
         return;
       }
       window.location.assign(data.url);
