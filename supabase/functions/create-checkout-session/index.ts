@@ -1,10 +1,25 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
-const PRICE_IDS = {
+const TEST_PRICE_IDS = {
   monthly: "price_1UkqxDL21wnshTNGn6uWAidQ",
   quarterly: "price_1UkqyCL21wnshTNGoLToiV1y",
   annual: "price_1UkqyCL21wnshTNGj3Mim9GL",
 } as const;
+
+// All three live prices belong to the same canonical BarberFlow product.
+const LIVE_PRICE_IDS = {
+  monthly: "price_1UkqYILFFjZluvnYnM2Izbex",
+  quarterly: "price_1UkqbmLFFjZluvnYZ7ApqF3Y",
+  annual: "price_1Ukqc3LFFjZluvnYtOpufLZC",
+} as const;
+
+function isSupportedStripeSecretKey(value: string | undefined): value is string {
+  return !!value && (value.startsWith("sk_test_") || value.startsWith("sk_live_"));
+}
+
+function getPriceIds(stripeKey: string) {
+  return stripeKey.startsWith("sk_live_") ? LIVE_PRICE_IDS : TEST_PRICE_IDS;
+}
 
 const corsHeaders = (origin: string) => ({
   "Access-Control-Allow-Origin": origin,
@@ -57,9 +72,10 @@ Deno.serve(async (req) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    if (!stripeKey || !stripeKey.startsWith("sk_test_")) {
-      return json(503, { error: "stripe_test_key_not_configured" }, allowedOrigin);
+    if (!isSupportedStripeSecretKey(stripeKey)) {
+      return json(503, { error: "stripe_secret_key_not_configured" }, allowedOrigin);
     }
+    const PRICE_IDS = getPriceIds(stripeKey);
     if (!supabaseUrl || !anonKey || !serviceKey) {
       return json(503, { error: "server_configuration_incomplete" }, allowedOrigin);
     }
