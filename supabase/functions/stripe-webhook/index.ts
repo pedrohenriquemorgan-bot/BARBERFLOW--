@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
 function isSupportedStripeSecretKey(value: string | undefined): value is string {
-  return !!value && (value.startsWith("sk_test_") || value.startsWith("sk_live_"));
+  return !!value && value.startsWith("sk_test_");
 }
 
 const PRICE_INTERVALS: Record<string, "monthly" | "quarterly" | "annual"> = {
@@ -9,10 +9,6 @@ const PRICE_INTERVALS: Record<string, "monthly" | "quarterly" | "annual"> = {
   "price_1UkqxDL21wnshTNGn6uWAidQ": "monthly",
   "price_1UkqyCL21wnshTNGoLToiV1y": "quarterly",
   "price_1UkqyCL21wnshTNGj3Mim9GL": "annual",
-  // Canonical live-mode BarberFlow product prices.
-  "price_1UkqYILFFjZluvnYnM2Izbex": "monthly",
-  "price_1UkqbmLFFjZluvnYZ7ApqF3Y": "quarterly",
-  "price_1Ukqc3LFFjZluvnYtOpufLZC": "annual",
 };
 
 const json = (status: number, body: unknown) =>
@@ -88,7 +84,7 @@ Deno.serve(async (req) => {
   let event: any;
   try { event = JSON.parse(rawBody); } catch { return json(400, { error: "invalid_json" }); }
   if (!event?.id || !event?.type || !event?.data?.object) return json(400, { error: "invalid_event" });
-  if (typeof event.livemode !== "boolean" || event.livemode !== stripeKey.startsWith("sk_live_")) {
+  if (typeof event.livemode !== "boolean" || event.livemode !== false) {
     return json(400, { error: "stripe_mode_mismatch" });
   }
 
