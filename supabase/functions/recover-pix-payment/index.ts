@@ -1,7 +1,22 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
 function isSupportedStripeSecretKey(value: string | undefined): value is string {
-  return !!value && (value.startsWith("sk_test_") || value.startsWith("sk_live_"));
+  return !!value && value.startsWith("sk_test_");
+}
+
+function resolveCorsOrigin(requestOrigin: string, configuredOrigin: string): string | null {
+  if (!requestOrigin || requestOrigin === configuredOrigin) return configuredOrigin;
+  if (requestOrigin === "https://barberflow-sand.vercel.app") return requestOrigin;
+  try {
+    const url = new URL(requestOrigin);
+    if (url.protocol === "https:" &&
+        /^barberflow-[a-z0-9]+-pedrohenriquemorgan-bot\\.vercel\\.app$/.test(url.hostname)) {
+      return url.origin;
+    }
+  } catch {
+    // Invalid Origin is rejected below.
+  }
+  return null;
 }
 
 const json = (status: number, body: unknown, origin: string) =>
@@ -24,9 +39,9 @@ Deno.serve(async (req) => {
   catch { return new Response("APP_BASE_URL inválida", { status: 500 }); }
 
   const requestOrigin = req.headers.get("origin") ?? "";
-  if (requestOrigin && requestOrigin !== allowedOrigin) {
-    return new Response("Origin não permitido", { status: 403 });
-  }
+  const corsOrigin = resolveCorsOrigin(requestOrigin, allowedOrigin);
+  if (!corsOrigin) return new Response("Origin não permitido", { status: 403 });
+  allowedOrigin = corsOrigin;
   if (req.method === "OPTIONS") return new Response("ok", { headers: {
     "Access-Control-Allow-Origin": allowedOrigin,
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -59,7 +74,7 @@ Deno.serve(async (req) => {
 
     const body = await req.json().catch(() => null);
     const sessionId = typeof body?.sessionId === "string" ? body.sessionId : "";
-    if (!/^cs_(?:test|live)_[A-Za-z0-9]+$/.test(sessionId)) {
+    if (!/^cs_test_[A-Za-z0-9]+$/.test(sessionId)) {
       return json(400, { error: "invalid_checkout_session" }, allowedOrigin);
     }
 
@@ -93,7 +108,7 @@ Deno.serve(async (req) => {
       session.status !== "complete" && "status",
       session.payment_status !== "paid" && "payment_status",
       session.currency !== "brl" && "currency",
-      session.livemode !== sessionId.startsWith("cs_live_") && "livemode",
+      session.livemode !== false && "livemode",
       !Number.isInteger(session.amount_total) && "amount_total",
       typeof session.payment_intent !== "string" && "payment_intent",
       metadata.owner_user_id !== userId && "owner_user_id",
