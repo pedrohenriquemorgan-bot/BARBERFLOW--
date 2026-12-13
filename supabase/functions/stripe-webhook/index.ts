@@ -1,9 +1,18 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
+function isSupportedStripeSecretKey(value: string | undefined): value is string {
+  return !!value && (value.startsWith("sk_test_") || value.startsWith("sk_live_"));
+}
+
 const PRICE_INTERVALS: Record<string, "monthly" | "quarterly" | "annual"> = {
+  // Test-mode prices.
   "price_1UkqxDL21wnshTNGn6uWAidQ": "monthly",
   "price_1UkqyCL21wnshTNGoLToiV1y": "quarterly",
   "price_1UkqyCL21wnshTNGj3Mim9GL": "annual",
+  // Canonical live-mode BarberFlow product prices.
+  "price_1UkqYILFFjZluvnYnM2Izbex": "monthly",
+  "price_1UkqbmLFFjZluvnYZ7ApqF3Y": "quarterly",
+  "price_1Ukqc3LFFjZluvnYtOpufLZC": "annual",
 };
 
 const json = (status: number, body: unknown) =>
@@ -66,7 +75,7 @@ Deno.serve(async (req) => {
   const webhookSecret = Deno.env.get("STRIPE_WEBHOOK_SECRET");
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!stripeKey?.startsWith("sk_test_") || !webhookSecret?.startsWith("whsec_") || !supabaseUrl || !serviceKey) {
+  if (!isSupportedStripeSecretKey(stripeKey) || !webhookSecret?.startsWith("whsec_") || !supabaseUrl || !serviceKey) {
     return json(503, { error: "webhook_not_configured" });
   }
 
