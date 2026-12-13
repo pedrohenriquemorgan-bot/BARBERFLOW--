@@ -6,12 +6,14 @@ on:
       - redesign/identidade-barberflow-completa
       - fix/auditoria-cadastro-barbearias
       - fix/onboarding-trial-pix-demo
+      - fix/comprehensive-audit
       - feat/stripe-checkout-test
   push:
     branches:
       - redesign/identidade-barberflow-completa
       - feat/flow-ai-financeiro-avancado
       - feat/private-notes-multi-service-booking
+      - fix/comprehensive-audit
       - feat/stripe-checkout-test
 
 permissions:
@@ -48,14 +50,8 @@ jobs:
         uses: supabase/setup-cli@v1
         with:
           version: 3.5.0
-      - name: Initialize local Supabase config
-        run: |
-          mkdir -p /tmp/barberflow-supabase-init
-          cd /tmp/barberflow-supabase-init
-          supabase init --force
-          cp supabase/config.jsonc "$GITHUB_WORKSPACE/supabase/config.jsonc"
-          cd "$GITHUB_WORKSPACE"
-          sed -i 's/"project_id": "[^"]*"/"project_id": "barberflow-ci"/' supabase/config.jsonc
+      - name: Verify committed Supabase config
+        run: test -f supabase/config.toml
       - name: Start local database
         run: supabase start --debug -x studio,imgproxy,edge-runtime,logflare,vector,supavisor
       - name: Run database tests
