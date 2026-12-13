@@ -33,7 +33,9 @@ Status: integração implementada e publicada em **modo de teste**. A integraç�
 
 ## Segurança e configuração
 
-- As funções Stripe atuais aceitam somente chaves `sk_test_`; a função de recuperação também aceita somente Checkout Sessions `cs_test_`.
+- As funções Stripe implantadas nesta etapa aceitam exclusivamente chaves `sk_test_`; a recuperação Pix aceita somente sessões `cs_test_`. Não há suporte ativo a cobranças live nesta etapa.
+- CORS aceita o domínio principal `https://barberflow-sand.vercel.app`, a origem configurada em `APP_BASE_URL` e previews HTTPS do projeto Vercel `barberflow-*` pertencentes ao projeto. A autenticação JWT continua obrigatória nas funções de checkout.
+- Cada tentativa de cartão recebe um `requestId` UUID próprio, incorporado à chave de idempotência Stripe; frequências diferentes e novas tentativas não reutilizam a mesma chave.
 - Chaves Stripe e `SUPABASE_SERVICE_ROLE_KEY` permanecem exclusivamente no ambiente server-side do Supabase.
 - A Vercel contém apenas as variáveis públicas necessárias ao frontend.
 - O ambiente de produção ainda não está habilitado para pagamentos reais. A ativação futura exige configuração Stripe live, webhook live, testes de ponta a ponta e revisão por um titular adulto/legalmente autorizado.
@@ -44,6 +46,7 @@ Status: integração implementada e publicada em **modo de teste**. A integraç�
 - Banco: 13 arquivos pgTAP e 174 asserções passaram no último CI.
 - Supabase: RLS habilitada nas tabelas públicas; as seis tabelas sem políticas diretas também não concedem privilégios de leitura/escrita a `anon` ou `authenticated`.
 - Ainda não há suíte automatizada de integração que simule eventos reais Stripe de ponta a ponta; os fluxos de pagamento continuam precisando de validação em sandbox.
+- Os logs de 13/12/2026 registraram respostas `OPTIONS 403` em `create-pix-checkout`; o bloqueio estava no CORS rígido que comparava a origem do navegador somente com `APP_BASE_URL`. A lista de origens permitidas foi ajustada para o domínio principal e previews HTTPS conhecidos.
 
 ## Pendências antes de produção
 
