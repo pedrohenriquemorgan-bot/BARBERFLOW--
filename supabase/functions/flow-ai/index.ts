@@ -1,6 +1,6 @@
 import { withSupabase } from 'npm:@supabase/server@1';
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { z } from 'npm:zod@3.23.8';
+import { z } from 'npm:zod@4.6.7';
 
 const cors = {
   'Access-Control-Allow-Origin': Deno.env.get('ALLOWED_ORIGIN') ?? '*',
