@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
 import { useBarbershops } from "@/features/barbershops/BarbershopContext";
 import { supabase } from "@/shared/lib/supabase";
@@ -12,24 +13,68 @@ const options = [
 export function SubscriptionPage() {
   const { active, loading: membershipsLoading } = useBarbershops();
   const [searchParams] = useSearchParams();
+  const queryClient = useQueryClient();
+  const checkoutState = searchParams.get("checkout");
+  const sessionId = searchParams.get("session_id");
   const [loading, setLoading] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [pixRecovery, setPixRecovery] = useState<"idle" | "checking" | "confirmed" | "pending">("idle");
 
   const isOwner = active?.membership.role === "owner";
+
+  useEffect(() => {
+    if (checkoutState !== "pix_success" || !sessionId || !active || !isOwner) return;
+    let cancelled = false;
+    setPixRecovery("checking");
+    void supabase.functions.invoke("recover-pix-payment", { body: { sessionId } })
+      .then(({ data, error: invokeError }) => {
+        if (cancelled) return;
+        if (!invokeError && data?.confirmed === true) {
+          setPixRecovery("confirmed");
+          void queryClient.invalidateQueries({ queryKey: ["subscription-access", active.barbershop.id] });
+        } else {
+          setPixRecovery("pending");
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setPixRecovery("pending");
+      });
+    return () => { cancelled = true; };
+  }, [checkoutState, sessionId, active?.barbershop.id, isOwner, queryClient]);
 
   async function startCheckout(interval: (typeof options)[number]["id"]) {
     if (!active || !isOwner || loading) return;
     setError("");
     setLoading(interval);
-    const { data, error: invokeError } = await supabase.functions.invoke("create-checkout-session", {
-      body: { barbershopId: active.barbershop.id, interval },
-    });
-    setLoading(null);
-    if (invokeError || typeof data?.url !== "string") {
-      setError("Não foi possível abrir o checkout agora. Tente novamente ou procure o suporte.");
-      return;
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke("create-checkout-session", {
+        body: { barbershopId: active.barbershop.id, interval, requestId: crypto.randomUUID() },
+      });
+      if (invokeError || typeof data?.url !== "string") {
+        let code = typeof data?.error === "string" ? data.error : "";
+        const context = (invokeError as { context?: unknown } | null)?.context;
+        if (!code && context instanceof Response) {
+          const body = await context.clone().json().catch(() => null) as { error?: string } | null;
+          code = typeof body?.error === "string" ? body.error : "";
+        }
+        const messages: Record<string, string> = {
+          checkout_already_in_progress: "Esta tentativa já foi iniciada. Aguarde alguns instantes e tente novamente.",
+          subscription_already_exists: "Esta barbearia já possui uma assinatura ou pagamento de cartão vinculado.",
+          owner_access_required: "Somente o proprietário da barbearia pode iniciar a assinatura.",
+          stripe_secret_key_not_configured: "O ambiente Stripe de testes não está configurado no servidor.",
+          server_configuration_incomplete: "A configuração do serviço de pagamentos está incompleta.",
+          stripe_checkout_failed: "O Stripe recusou a criação do checkout. Confira os preços e o produto no ambiente de testes.",
+          internal_error: "O servidor encontrou um erro na etapa " + (typeof data?.stage === "string" ? data.stage : "de processamento") + ".",
+        };
+        setError(messages[code] ?? "Não foi possível abrir o checkout. Código: " + (code || "resposta_inválida") + ".");
+        return;
+      }
+      window.location.assign(data.url);
+    } catch {
+      setError("Não foi possível comunicar com o serviço de pagamentos. Nenhuma assinatura foi ativada. Tente novamente.");
+    } finally {
+      setLoading(null);
     }
-    window.location.assign(data.url);
   }
 
   async function startPixCheckout(interval: (typeof options)[number]["id"]) {
@@ -83,8 +128,6 @@ export function SubscriptionPage() {
     return <main className="flex min-h-screen items-center justify-center bg-[#111111] p-6 text-slate-300">Somente o proprietário pode gerenciar a assinatura.</main>;
   }
 
-  const checkoutState = searchParams.get("checkout");
-
   return (
     <main className="min-h-screen bg-[#111111] px-4 py-10 text-[#E5E5E5] sm:px-6">
       <div className="mx-auto max-w-5xl">
@@ -102,7 +145,11 @@ export function SubscriptionPage() {
         )}
         {checkoutState === "pix_success" && (
           <div className="mt-7 rounded-2xl border border-blue-400/30 bg-blue-400/10 p-4 text-sm leading-6 text-blue-100">
-            Checkout Pix concluído. Estamos validando a confirmação do pagamento; a assinatura será liberada assim que o Stripe confirmar a transação.
+            {pixRecovery === "checking"
+              ? "Verificando a confirmação do Pix diretamente no Stripe…"
+              : pixRecovery === "confirmed"
+                ? "Pix confirmado. A assinatura foi atualizada com segurança."
+                : "Checkout Pix concluído. O pagamento ainda está aguardando confirmação. O webhook do Stripe atualizará a assinatura assim que o pagamento for confirmado."}
           </div>
         )}
         {checkoutState === "pix_cancelled" && (

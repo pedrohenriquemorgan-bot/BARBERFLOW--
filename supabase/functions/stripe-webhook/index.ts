@@ -1,6 +1,11 @@
-import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+
+function isSupportedStripeSecretKey(value: string | undefined): value is string {
+  return !!value && value.startsWith("sk_test_");
+}
 
 const PRICE_INTERVALS: Record<string, "monthly" | "quarterly" | "annual"> = {
+  // Test-mode prices.
   "price_1UkqxDL21wnshTNGn6uWAidQ": "monthly",
   "price_1UkqyCL21wnshTNGoLToiV1y": "quarterly",
   "price_1UkqyCL21wnshTNGj3Mim9GL": "annual",
@@ -66,7 +71,7 @@ Deno.serve(async (req) => {
   const webhookSecret = Deno.env.get("STRIPE_WEBHOOK_SECRET");
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!stripeKey?.startsWith("sk_test_") || !webhookSecret?.startsWith("whsec_") || !supabaseUrl || !serviceKey) {
+  if (!isSupportedStripeSecretKey(stripeKey) || !webhookSecret?.startsWith("whsec_") || !supabaseUrl || !serviceKey) {
     return json(503, { error: "webhook_not_configured" });
   }
 
@@ -79,6 +84,9 @@ Deno.serve(async (req) => {
   let event: any;
   try { event = JSON.parse(rawBody); } catch { return json(400, { error: "invalid_json" }); }
   if (!event?.id || !event?.type || !event?.data?.object) return json(400, { error: "invalid_event" });
+  if (typeof event.livemode !== "boolean" || event.livemode !== false) {
+    return json(400, { error: "stripe_mode_mismatch" });
+  }
 
   const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const payload = minimalPayload(event.type, event.data.object);
@@ -211,9 +219,17 @@ Deno.serve(async (req) => {
       return { barbershopId, subscriptionId: subscription.id };
     }
 
-    if (stripeStatus === "past_due" && current && current.status === "active" &&
+    if (stripeStatus === "past_due" && current &&
         current.provider_subscription_id === subscription.id) {
       const { error } = await admin.from("subscriptions").update({ status: "past_due" }).eq("id", current.id);
+      if (error) throw error;
+    }
+
+    // Stripe can move a delinquent subscription from past_due to unpaid after retries.
+    // Keep access fail-closed even if the earlier invoice.payment_failed event was missed.
+    if (["unpaid", "paused", "incomplete_expired"].includes(stripeStatus) &&
+        current && current.provider_subscription_id === subscription.id) {
+      const { error } = await admin.from("subscriptions").update({ status: "blocked" }).eq("id", current.id);
       if (error) throw error;
     }
 

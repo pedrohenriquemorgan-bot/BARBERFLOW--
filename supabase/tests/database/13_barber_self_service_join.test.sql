@@ -1,6 +1,6 @@
 -- pgTAP: barber self-service join flow; a reusable code creates requests, never direct access.
 begin;
-select plan(7);
+select plan(9);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000000f1', 'join-owner@example.test', '{"full_name":"Dono da Barbearia","account_type":"business"}'),
@@ -39,6 +39,18 @@ select is(
   '3. barbeiro usa o código e cria uma solicitação'
 );
 
+select lives_ok(
+  'select public.request_barbershop_access(current_setting(''test.join_code'')) from generate_series(1, 9)',
+  '4. solicitações repetidas permitidas até o limite não duplicam o pedido pendente'
+);
+
+select throws_ok(
+  'select * from public.request_barbershop_access(current_setting(''test.join_code''))',
+  'P0001',
+  'join_rate_limited',
+  '5. novas tentativas são limitadas por usuário'
+);
+
 select set_config('request.jwt.claims',
   '{"sub":"00000000-0000-0000-0000-0000000000f1","role":"authenticated","aal":"aal1"}', true);
 
@@ -50,7 +62,7 @@ select lives_ok(
           and status = 'pending'),
        true
      ) $$,
-  '4. proprietário aprova a solicitação'
+  '6. proprietário aprova a solicitação'
 );
 
 select is(
@@ -59,7 +71,7 @@ select is(
      and user_id = '00000000-0000-0000-0000-0000000000f2'
      and role = 'barber' and status = 'active'),
   1::bigint,
-  '5. aprovação cria vínculo ativo de barbeiro'
+  '7. aprovação cria vínculo ativo de barbeiro'
 );
 
 select is(
@@ -67,7 +79,7 @@ select is(
    where barbershop_id = current_setting('test.join_shop_id')::uuid
      and display_name = 'João Barbeiro'),
   1::bigint,
-  '6. aprovação cria o perfil profissional'
+  '8. aprovação cria o perfil profissional'
 );
 
 select set_config('request.jwt.claims',
@@ -77,7 +89,7 @@ select throws_ok(
   $$ select * from public.request_barbershop_access(current_setting('test.join_code')) $$,
   '42501',
   null,
-  '7. conta de cliente não pode solicitar entrada na equipe'
+  '9. conta de cliente não pode solicitar entrada na equipe'
 );
 
 select * from finish();

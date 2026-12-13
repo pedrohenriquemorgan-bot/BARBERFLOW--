@@ -22,16 +22,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    void supabase.auth.getSession().then(({ data }) => {
-      if (!active) return;
-      setSession(data.session);
-      setLoading(false);
-    });
-    // Callback síncrono: não chamar o Supabase aqui dentro (risco de deadlock).
+    let authEventReceived = false;
+
+    // Subscribe first so a fresh auth event cannot be overwritten by a slower
+    // getSession() response from the previous state.
     const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => {
+      authEventReceived = true;
       setSession(next);
       setLoading(false);
     });
+
+    void supabase.auth.getSession()
+      .then(({ data, error }) => {
+        if (!active || authEventReceived) return;
+        setSession(error ? null : data.session);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (!active || authEventReceived) return;
+        setSession(null);
+        setLoading(false);
+      });
+
     return () => {
       active = false;
       sub.subscription.unsubscribe();
@@ -48,13 +60,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     setAccountTypeLoading(true);
-    void supabase.from('profiles').select('account_type').eq('id', userId).maybeSingle()
-      .then(({ data, error }) => {
+    void (async () => {
+      try {
+        const { data, error } = await supabase
+          .from('profiles')
+          .select('account_type')
+          .eq('id', userId)
+          .maybeSingle();
         if (!active) return;
         const value = data?.account_type;
         setAccountType(!error && (value === 'business' || value === 'barber' || value === 'customer') ? value : null);
-        setAccountTypeLoading(false);
-      });
+      } catch {
+        if (!active) return;
+        setAccountType(null);
+      } finally {
+        if (active) setAccountTypeLoading(false);
+      }
+    })();
 
     return () => { active = false; };
   }, [session?.user.id]);

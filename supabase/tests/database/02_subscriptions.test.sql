@@ -1,6 +1,6 @@
 -- pgTAP: assinaturas, acesso operacional, histórico legado e limite de profissionais.
 begin;
-select plan(23);
+select plan(25);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a1', 'a@example.test'),
@@ -93,6 +93,25 @@ select throws_ok($$ insert into public.professionals (barbershop_id, membership_
 
 select is(private.is_subscription_operational('aaaaaaaa-0000-0000-0000-000000000003'), true,
   '22. assinatura ativa e vigente mantém acesso operacional');
+
+select is(
+  has_function_privilege(
+    'authenticated',
+    'public.confirm_pix_subscription_payment(uuid, text, text, integer)',
+    'EXECUTE'
+  ),
+  false,
+  '23. usuários autenticados não podem confirmar Pix diretamente'
+);
+select is(
+  has_function_privilege(
+    'service_role',
+    'public.confirm_pix_subscription_payment(uuid, text, text, integer)',
+    'EXECUTE'
+  ),
+  true,
+  '24. somente o backend com service_role pode confirmar Pix'
+);
 
 select * from finish();
 rollback;

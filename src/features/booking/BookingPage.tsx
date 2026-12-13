@@ -57,7 +57,11 @@ export function BookingPage() {
     }),
   });
   const minDate = useMemo(() => new Intl.DateTimeFormat('sv-SE', { timeZone: tz }).format(new Date()), [tz]);
-  const canSubmit = Boolean(startsAt && name.trim().length >= 2 && phone.trim().length >= 8 && (!env.VITE_TURNSTILE_SITE_KEY || captcha));
+  const captchaUnavailable = !import.meta.env.DEV && !env.VITE_TURNSTILE_SITE_KEY;
+  const canSubmit = Boolean(
+    startsAt && name.trim().length >= 2 && phone.trim().length >= 8 &&
+    !captchaUnavailable && (!env.VITE_TURNSTILE_SITE_KEY || captcha),
+  );
 
   if (shop.isLoading) return <FullPageMessage>Carregando página da barbearia…</FullPageMessage>;
   if (shop.isError || !shop.data) return <FullPageMessage>Barbearia não encontrada ou indisponível.</FullPageMessage>;
@@ -275,6 +279,7 @@ export function BookingPage() {
                     <span>Autorizo receber mensagens no WhatsApp sobre esta reserva, como confirmação e lembretes.</span>
                   </label>
                   <Turnstile onToken={onToken} />
+                  {captchaUnavailable ? <Alert>Agendamento online temporariamente indisponível: a verificação de segurança ainda não foi configurada.</Alert> : null}
                   {create.isError ? <Alert>{create.error instanceof ApiError ? create.error.message : 'Não foi possível enviar. Tente novamente.'}</Alert> : null}
                   <Button type="submit" className="w-full" disabled={!canSubmit} loading={create.isPending}>Solicitar agendamento <span className="ml-2">→</span></Button>
                   <p className="text-center text-[11px] text-slate-500">Seu horário só estará confirmado após a aprovação da barbearia.</p>

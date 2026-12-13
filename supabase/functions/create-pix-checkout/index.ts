@@ -1,10 +1,16 @@
-import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
-const PRICE_IDS = {
+const TEST_PRICE_IDS = {
   monthly: "price_1UkqxDL21wnshTNGn6uWAidQ",
   quarterly: "price_1UkqyCL21wnshTNGoLToiV1y",
   annual: "price_1UkqyCL21wnshTNGj3Mim9GL",
 } as const;
+
+function isSupportedStripeSecretKey(value: string | undefined): value is string {
+  return !!value && value.startsWith("sk_test_");
+}
+
+const PRICE_IDS = TEST_PRICE_IDS;
 
 const INTERVAL_MONTHS = { monthly: 1, quarterly: 3, annual: 12 } as const;
 
@@ -14,6 +20,21 @@ const corsHeaders = (origin: string) => ({
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
 });
+
+function resolveCorsOrigin(requestOrigin: string, configuredOrigin: string): string | null {
+  if (!requestOrigin || requestOrigin === configuredOrigin) return configuredOrigin;
+  if (requestOrigin === "https://barberflow-sand.vercel.app") return requestOrigin;
+  try {
+    const url = new URL(requestOrigin);
+    if (url.protocol === "https:" &&
+        /^barberflow-[a-z0-9]+-pedrohenriquemorgan-bot\.vercel\.app$/.test(url.hostname)) {
+      return url.origin;
+    }
+  } catch {
+    // Invalid Origin is rejected below.
+  }
+  return null;
+}
 const json = (status: number, body: unknown, origin: string) =>
   new Response(JSON.stringify(body), {
     status,
@@ -32,9 +53,9 @@ Deno.serve(async (req) => {
   }
 
   const requestOrigin = req.headers.get("origin") ?? "";
-  if (requestOrigin && requestOrigin !== allowedOrigin) {
-    return new Response("Origin não permitido", { status: 403 });
-  }
+  const corsOrigin = resolveCorsOrigin(requestOrigin, allowedOrigin);
+  if (!corsOrigin) return new Response("Origin não permitido", { status: 403 });
+  allowedOrigin = corsOrigin;
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders(allowedOrigin) });
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" }, allowedOrigin);
 
@@ -43,8 +64,8 @@ Deno.serve(async (req) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    if (!stripeKey?.startsWith("sk_test_")) {
-      return json(503, { error: "stripe_test_key_not_configured" }, allowedOrigin);
+    if (!isSupportedStripeSecretKey(stripeKey)) {
+      return json(503, { error: "stripe_secret_key_not_configured" }, allowedOrigin);
     }
     if (!supabaseUrl || !anonKey || !serviceKey) {
       return json(503, { error: "server_configuration_incomplete" }, allowedOrigin);
@@ -80,7 +101,8 @@ Deno.serve(async (req) => {
       .eq("status", "active")
       .maybeSingle();
     if (membershipError) throw membershipError;
-    if (!membership?.barbershop || membership.barbershop.status !== "active") {
+    const barbershop = Array.isArray(membership?.barbershop) ? membership.barbershop[0] : membership?.barbershop;
+    if (!membership || !barbershop || barbershop.status !== "active") {
       return json(403, { error: "owner_access_required" }, allowedOrigin);
     }
 
