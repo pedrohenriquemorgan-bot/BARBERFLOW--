@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useBarbershops } from '@/features/barbershops/BarbershopContext';
 import { supabase } from '@/shared/lib/supabase';
@@ -20,6 +20,11 @@ export function TeamPage() {
   const [generatedCode, setGeneratedCode] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const shopId = active?.barbershop.id;
+
+  useEffect(() => {
+    setGeneratedCode(null);
+    setFeedback(null);
+  }, [shopId]);
 
   const requests = useQuery({
     queryKey: ['barber-join-requests', shopId],
