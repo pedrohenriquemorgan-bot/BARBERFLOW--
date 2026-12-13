@@ -107,8 +107,6 @@ function ProfessionalsSection({ shopId, membershipId }: { shopId: string; member
   const [selected, setSelected] = useState<string | null>(null);
   const [ownName, setOwnName] = useState('');
   const [professionalName, setProfessionalName] = useState('');
-  const [email, setEmail] = useState('');
-  const [inviteLink, setInviteLink] = useState<string | null>(null);
   const list = useQuery({
     queryKey: ['professionals', shopId],
     queryFn: async () => {
@@ -129,14 +127,6 @@ function ProfessionalsSection({ shopId, membershipId }: { shopId: string; member
     },
     onSuccess: async () => { setProfessionalName(''); await refresh(); },
   });
-  const invite = useMutation({
-    mutationFn: async () => {
-      const { data, error } = await supabase.rpc('create_barber_invitation', { p_barbershop_id: shopId, p_email: email });
-      if (error) throw error;
-      return z.string().parse(data);
-    },
-    onSuccess: (token) => { setInviteLink(`${window.location.origin}/convite/${token}`); setEmail(''); },
-  });
   const toggle = useMutation({
     mutationFn: async (p: { id: string; active: boolean }) => { const { error } = await supabase.from('professionals').update({ active: !p.active }).eq('id', p.id); if (error) throw error; },
     onSuccess: refresh,
@@ -144,7 +134,7 @@ function ProfessionalsSection({ shopId, membershipId }: { shopId: string; member
   const hasOwnProfile = list.data?.some((p) => p.membership_id === membershipId) ?? false;
   return (
     <Section title="Profissionais">
-      {createOwn.isError || createManual.isError || invite.isError || toggle.isError ? <Alert>{describeError(createOwn.error ?? createManual.error ?? invite.error ?? toggle.error)}</Alert> : null}
+      {createOwn.isError || createManual.isError || toggle.isError ? <Alert>{describeError(createOwn.error ?? createManual.error ?? toggle.error)}</Alert> : null}
       <form className="space-y-2 rounded-xl border border-[#3a3c3d] bg-[#252728] p-4" onSubmit={(e) => { e.preventDefault(); createManual.mutate(); }}>
         <h3 className="text-sm font-semibold text-[#f2f0eb]">Adicionar profissional</h3>
         <p className="text-xs leading-5 text-[#aaa69e]">Cadastre alguém da equipe sem exigir e-mail ou conta no BarberFlow. Depois configure serviços e horários.</p>
@@ -158,14 +148,6 @@ function ProfessionalsSection({ shopId, membershipId }: { shopId: string; member
           <input id="on" className={input} value={ownName} onChange={(e) => setOwnName(e.target.value)} />
           <Button type="submit" variant="secondary" loading={createOwn.isPending} disabled={ownName.trim().length < 2}>Cadastrar-me como profissional</Button>
         </form>
-      ) : null}
-      <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); invite.mutate(); }}>
-        <label className="text-sm font-medium" htmlFor="ie">Convidar barbeiro (e-mail)</label>
-        <input id="ie" type="email" className={input} value={email} onChange={(e) => setEmail(e.target.value)} />
-        <Button type="submit" variant="secondary" loading={invite.isPending} disabled={!email.includes('@')}>Gerar convite</Button>
-      </form>
-      {inviteLink ? (
-        <Alert tone="info">Envie este link ao barbeiro (vale 72 h, uso único e só para esse e-mail):<br /><span className="break-all font-mono text-xs">{inviteLink}</span></Alert>
       ) : null}
       <ul className="space-y-2">
         {list.data?.map((p) => (
