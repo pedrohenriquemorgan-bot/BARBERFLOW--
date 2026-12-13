@@ -211,9 +211,17 @@ Deno.serve(async (req) => {
       return { barbershopId, subscriptionId: subscription.id };
     }
 
-    if (stripeStatus === "past_due" && current && current.status === "active" &&
+    if (stripeStatus === "past_due" && current &&
         current.provider_subscription_id === subscription.id) {
       const { error } = await admin.from("subscriptions").update({ status: "past_due" }).eq("id", current.id);
+      if (error) throw error;
+    }
+
+    // Stripe can move a delinquent subscription from past_due to unpaid after retries.
+    // Keep access fail-closed even if the earlier invoice.payment_failed event was missed.
+    if (["unpaid", "paused", "incomplete_expired"].includes(stripeStatus) &&
+        current && current.provider_subscription_id === subscription.id) {
+      const { error } = await admin.from("subscriptions").update({ status: "blocked" }).eq("id", current.id);
       if (error) throw error;
     }
 

@@ -1,91 +1,53 @@
-# Stripe Billing — plano de implementação
+# Stripe Billing — implementação atual
 
-Status: modelo comercial aprovado; integração ainda não implementada.
+Status: integração implementada e publicada em **modo de teste**. A integração não está habilitada para cobranças reais.
 
-## Modelo comercial
+## Modelo comercial implementado
 
-- Produto: BarberFlow Essencial (plano único).
-- Preço: R$ 39,99 por ciclo mensal.
-- Cartão de crédito: Stripe Billing, recorrência mensal.
-- Pix: Checkout de pagamento único; o proprietário inicia uma nova cobrança a cada ciclo.
-- Não existe trial nem período de carência.
-- A confirmação do navegador nunca ativa uma assinatura. Somente eventos verificados da Stripe podem confirmar pagamentos e atualizar acesso.
+- Um plano BarberFlow, com três frequências de cobrança.
+- Mensal: R$ 39,99.
+- Trimestral: R$ 107,97.
+- Anual: R$ 379,88.
+- Trial de 7 dias por barbearia, controlado pelo banco.
+- Cartão: Checkout Stripe em modo `subscription`, com recorrência.
+- Pix: Checkout em modo `payment`, cobrança avulsa e renovação manual. O valor vem do Price allowlist do Stripe e o período é estendido conforme a frequência escolhida.
+- O navegador nunca ativa uma assinatura. A confirmação depende de webhook Stripe validado ou da função autenticada de recuperação de Pix.
 
-## Fluxo do proprietário
+## Fluxos implementados
 
-1. Criar conta e cadastrar a barbearia.
-2. Acessar a etapa de contratação da própria barbearia.
-3. Escolher cartão ou Pix.
-4. Backend valida sessão Supabase, membership ativo e papel `owner`; consulta o plano/preço vigente no banco.
-5. Backend cria a sessão Stripe e registra a tentativa local pendente.
-6. Usuário conclui o Checkout hospedado pela Stripe.
-7. Webhook com assinatura validada confirma pagamento e atualiza a assinatura local.
-8. Interface consulta `my_subscription_access`; somente com `operational = true` libera o painel.
+1. `create-checkout-session`: exige JWT Supabase válido, vínculo ativo de proprietário, barbearia ativa e frequência permitida. Cria Checkout recorrente.
+2. `create-pix-checkout`: exige JWT e proprietário, consulta o Price no Stripe, impede cobranças Pix pendentes duplicadas e cria Checkout avulso.
+3. `stripe-webhook`: valida HMAC do corpo bruto, aplica tolerância temporal, registra eventos idempotentes e atualiza assinaturas/pagamentos.
+4. `recover-pix-payment`: exige autenticação e valida a propriedade, sessão, PaymentIntent, valor, moeda, metadados e estado antes de confirmar o Pix.
+5. `my_subscription_access`: calcula o acesso no servidor; o cliente não define o próprio estado de assinatura.
 
-## Cartão
+## Estados e regras
 
-- Checkout Session em modo `subscription`, com cartão como forma de pagamento.
-- O Customer e o Subscription ID da Stripe devem ser vinculados à barbearia.
-- A assinatura local só fica operacional depois do evento de pagamento inicial confirmado (ex.: `invoice.paid`).
-- Renovações são reconciliadas por eventos de invoice pagos/falhos.
-- Falha de renovação muda o estado local para `past_due`/bloqueado conforme o período e as regras aprovadas.
-- Cancelamento deve refletir o estado da Stripe sem apagar histórico.
+- Cartão só libera acesso depois que o Stripe confirma o pagamento inicial.
+- Renovações pagas e falhas são reconciliadas pelos eventos de invoice.
+- Estados Stripe `past_due`, `unpaid`, `paused` e `incomplete_expired` devem manter o acesso bloqueado ou em atraso.
+- Pix pendente, expirado ou falho não ativa acesso.
+- Pix confirmado é validado contra o PaymentIntent e confirmado por RPC transacional idempotente.
+- Cancelamentos preservam o histórico.
+- Nenhum dado de cartão ou CVC é armazenado pelo BarberFlow.
 
-## Pix
+## Segurança e configuração
 
-- Checkout Session em modo `payment`, com Pix, BRL e valor fixo validado no servidor.
-- A cobrança é de um único ciclo, não uma assinatura recorrente.
-- Guardar Checkout Session ID, PaymentIntent ID, vencimento e período que o pagamento cobre.
-- Aguardar evento assíncrono de pagamento confirmado; Checkout concluído ou Pix criado não significa pagamento recebido.
-- Após confirmação, iniciar/estender o período de 30 dias e marcar a assinatura local como `active`.
-- Antes do fim do ciclo, oferecer ação para gerar a cobrança seguinte. Sem pagamento até o vencimento, `private.is_subscription_operational` deve negar acesso pelo relógio do servidor; rotina backend pode atualizar o status para `past_due`/ `blocked`.
-- Eventos repetidos devem ser idempotentes. Não prorrogar duas vezes o período pelo mesmo pagamento.
+- As funções Stripe atuais aceitam somente chaves `sk_test_`; a função de recuperação também aceita somente Checkout Sessions `cs_test_`.
+- Chaves Stripe e `SUPABASE_SERVICE_ROLE_KEY` permanecem exclusivamente no ambiente server-side do Supabase.
+- A Vercel contém apenas as variáveis públicas necessárias ao frontend.
+- O ambiente de produção ainda não está habilitado para pagamentos reais. A ativação futura exige configuração Stripe live, webhook live, testes de ponta a ponta e revisão por um titular adulto/legalmente autorizado.
 
-## Segurança e persistência a preparar
+## Validação já executada
 
-A migration 07 atual tem `subscriptions`, `subscription_payments` e `webhook_events`, mas não possui todos os campos de conciliação necessários. Antes de integrar, desenhar uma migration aditiva para persistir, no mínimo:
+- CI do commit `1b48729`: TypeScript, build de produção e migrations/pgTAP aprovados.
+- Banco: 13 arquivos pgTAP e 174 asserções passaram no último CI.
+- Supabase: RLS habilitada nas tabelas públicas; as seis tabelas sem políticas diretas também não concedem privilégios de leitura/escrita a `anon` ou `authenticated`.
+- Ainda não há suíte automatizada de integração que simule eventos reais Stripe de ponta a ponta; os fluxos de pagamento continuam precisando de validação em sandbox.
 
-- Forma de cobrança e modalidade (`card/recurring` ou `pix/manual`).
-- Stripe Customer ID.
-- Stripe Checkout Session ID.
-- Stripe Subscription ID (cartão) e PaymentIntent ID (cada pagamento).
-- Estado, vencimento e período coberto de cada cobrança.
-- Chaves únicas para IDs externos e proteção contra eventos/pagamentos duplicados.
+## Pendências antes de produção
 
-Não armazenar dados de cartão, CVC ou credenciais de pagamento. Nunca expor `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` ou `SUPABASE_SERVICE_ROLE_KEY) no frontend.
-
-## Edge Functions previstas
-
-- `create-billing-checkout`: exige JWT, confirma que o usuário é owner da barbearia, valida preço/plano no banco e cria Checkout Session. Não aceita preço arbitrário do cliente.
-- `stripe-webhook`: endpoint público dedicado, valida assinatura Stripe sobre o corpo bruto, registra evento idempotente em `webhook_events` e processa somente eventos aceitos.
-- `create-pix-renewal`: exige JWT e owner, valida ciclo atual e cria cobrança avulsa Pix para o próximo período sem ativar acesso antecipadamente.
-- Rotina de reconciliação/expiração: trata sessões abandonadas, pagamentos vencidos e assinaturas Stripe canceladas/falhas.
-
-## Interface prevista
-
-- Tela de contratação com cartão e Pix claramente diferenciados.
-- Cartão: informar que a renovação é automática e como cancelar.
-- Pix: informar que a renovação é manual, exibir QR/copia-e-cola, vencimento e estado aguardando pagamento.
-- Painel de assinatura com método, próximo vencimento e histórico de cobranças.
-- Em Pix, botão para gerar a cobrança do próximo ciclo antes do vencimento.
-- Erros de consulta ou indisponibilidade do provedor mantêm o painel bloqueado (fail closed), sem presumir pagamento.
-
-## Testes obrigatórios antes de produção
-
-- Owner pode iniciar checkout apenas para a própria barbearia; barbeiro/cliente/usuário externo não pode.
-- Preço e moeda são fixos no servidor (R$ 39,99 / BRL).
-- Webhook com assinatura inválida é recusado.
-- Webhook repetido não duplica pagamento nem estende período.
-- Pix pendente/expirado/falhado nunca ativa acesso.
-- Pix confirmado ativa apenas um ciclo; nova confirmação duplicada não prorroga novamente.
-- Cartão ativa somente após pagamento inicial confirmado; invoice paga/falha/cancelamento atualizam corretamente.
-- Período vencido bloqueia o acesso mesmo se a rotina agendada atrasar.
-- Usuário não consegue ativar assinatura alterando metadados, URL de retorno ou payload no navegador.
-
-## Limites desta etapa
-
-- Não há integração Stripe no repositório ainda.
-- Nenhuma chave Stripe foi solicitada ou armazenada.
-- Nenhum pagamento real foi criado.
-- Nenhuma migration foi aplicada ao banco remoto.
-- Testes e ativação de produção dependem de uma conta Stripe mantida pelo titular adulto/legalmente autorizado e de revisão final.
+- Configurar e testar o par de chaves do Cloudflare Turnstile no frontend e no Supabase. A variável pública `VITE_TURNSTILE_SITE_KEY` não está cadastrada na Vercel neste momento; sem ela, o formulário não consegue enviar token CAPTCHA.
+- Ativar a proteção contra senhas comprometidas no Supabase Auth.
+- Executar testes completos de cartão, Pix, renovação, falha, cancelamento, webhook duplicado e recuperação usando a Stripe em sandbox.
+- Somente depois de aprovação e configuração apropriadas, planejar a mudança para credenciais live. Não colocar chaves secretas no frontend nem em arquivos versionados.

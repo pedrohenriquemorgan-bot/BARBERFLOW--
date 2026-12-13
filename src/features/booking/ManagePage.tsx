@@ -25,6 +25,12 @@ export function ManagePage() {
   const { token = '' } = useParams();
   const queryClient = useQueryClient();
   const q = useQuery({ queryKey: ['public-appointment', token], queryFn: () => publicApi.get(token), retry: false });
+  const shop = useQuery({
+    queryKey: ['public-shop', q.data?.barbershop_slug],
+    queryFn: () => publicApi.barbershop(q.data!.barbershop_slug),
+    enabled: Boolean(q.data?.barbershop_slug),
+    retry: false,
+  });
   const cancel = useMutation({
     mutationFn: () => publicApi.cancel(token),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['public-appointment', token] }),
@@ -34,7 +40,8 @@ export function ManagePage() {
   if (q.isError || !q.data) return <FullPageMessage>Link inválido ou expirado.</FullPageMessage>;
 
   const a = q.data;
-  const tz = 'America/Sao_Paulo'; // A API ainda não devolve o fuso horário da barbearia.
+  if (shop.isLoading) return <FullPageMessage>Carregando horário da barbearia…</FullPageMessage>;
+  const tz = shop.data?.barbershop.timezone ?? 'America/Sao_Paulo';
 
   return (
     <main className="min-h-screen bg-[#101112] px-4 py-8 text-slate-100 sm:py-12">

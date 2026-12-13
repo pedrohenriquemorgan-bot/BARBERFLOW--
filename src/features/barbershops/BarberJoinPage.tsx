@@ -53,7 +53,9 @@ export function BarberJoinPage() {
     onError: (error) => {
       setSuccessMessage(null);
       const message = error instanceof Error ? error.message : '';
-      if (message.includes('invalid_join_code') || message.includes('BF404')) {
+      if (message.includes('join_rate_limited')) {
+        setErrorMessage('Muitas tentativas em pouco tempo. Aguarde um minuto e tente novamente.');
+      } else if (message.includes('invalid_join_code') || message.includes('BF404')) {
         setErrorMessage('Código não encontrado ou desativado. Confira com o proprietário e tente novamente.');
       } else if (message.includes('already_member')) {
         setErrorMessage('Você já faz parte desta barbearia.');

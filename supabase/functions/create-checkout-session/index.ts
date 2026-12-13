@@ -123,8 +123,8 @@ Deno.serve(async (req) => {
     params.set("mode", "subscription");
     params.set("line_items[0][price]", PRICE_IDS[interval]);
     params.set("line_items[0][quantity]", "1");
-    params.set("success_url", `${appUrl}/app?checkout=success&session_id={CHECKOUT_SESSION_ID}`);
-    params.set("cancel_url", `${appUrl}/app?checkout=cancelled`);
+    params.set("success_url", `${appUrl}/assinatura?checkout=success&session_id={CHECKOUT_SESSION_ID}`);
+    params.set("cancel_url", `${appUrl}/assinatura?checkout=cancelled`);
     params.set("client_reference_id", barbershopId);
     if (userData.user.email) params.set("customer_email", userData.user.email);
     params.set("metadata[barbershop_id]", barbershopId);
