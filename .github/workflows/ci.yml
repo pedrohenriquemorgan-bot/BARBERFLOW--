@@ -1,8 +1,5 @@
 name: BarberFlow CI
 
-permissions:
-  contents: write
-
 on:
   pull_request:
     branches:
@@ -18,7 +15,7 @@ on:
       - feat/stripe-checkout-test
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   frontend:
@@ -58,7 +55,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Dependency vulnerability audit
-        run: npm audit --audit-level=high
+        run: npm audit --audit-level=low
       - name: Typecheck
         run: npm run typecheck
       - name: Production build
