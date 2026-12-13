@@ -6,20 +6,11 @@ const TEST_PRICE_IDS = {
   annual: "price_1UkqyCL21wnshTNGj3Mim9GL",
 } as const;
 
-// All three live prices belong to the same canonical BarberFlow product.
-const LIVE_PRICE_IDS = {
-  monthly: "price_1UkqYILFFjZluvnYnM2Izbex",
-  quarterly: "price_1UkqbmLFFjZluvnYZ7ApqF3Y",
-  annual: "price_1Ukqc3LFFjZluvnYtOpufLZC",
-} as const;
-
 function isSupportedStripeSecretKey(value: string | undefined): value is string {
-  return !!value && (value.startsWith("sk_test_") || value.startsWith("sk_live_"));
+  return !!value && value.startsWith("sk_test_");
 }
 
-function getPriceIds(stripeKey: string) {
-  return stripeKey.startsWith("sk_live_") ? LIVE_PRICE_IDS : TEST_PRICE_IDS;
-}
+const PRICE_IDS = TEST_PRICE_IDS;
 
 const corsHeaders = (origin: string) => ({
   "Access-Control-Allow-Origin": origin,
@@ -27,6 +18,21 @@ const corsHeaders = (origin: string) => ({
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
 });
+
+function resolveCorsOrigin(requestOrigin: string, configuredOrigin: string): string | null {
+  if (!requestOrigin || requestOrigin === configuredOrigin) return configuredOrigin;
+  if (requestOrigin === "https://barberflow-sand.vercel.app") return requestOrigin;
+  try {
+    const url = new URL(requestOrigin);
+    if (url.protocol === "https:" &&
+        /^barberflow-[a-z0-9]+-pedrohenriquemorgan-bot\\.vercel\\.app$/.test(url.hostname)) {
+      return url.origin;
+    }
+  } catch {
+    // Invalid Origin is rejected below.
+  }
+  return null;
+}
 const json = (status: number, body: unknown, origin: string) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders(origin), "Content-Type": "application/json" } });
 
@@ -62,7 +68,9 @@ Deno.serve(async (req) => {
     return new Response("APP_BASE_URL inválida", { status: 500 });
   }
 
-  if (requestOrigin && requestOrigin !== allowedOrigin) return new Response("Origin não permitido", { status: 403 });
+  const corsOrigin = resolveCorsOrigin(requestOrigin, allowedOrigin);
+  if (!corsOrigin) return new Response("Origin não permitido", { status: 403 });
+  allowedOrigin = corsOrigin;
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders(allowedOrigin) });
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" }, allowedOrigin);
 
@@ -75,7 +83,6 @@ Deno.serve(async (req) => {
     if (!isSupportedStripeSecretKey(stripeKey)) {
       return json(503, { error: "stripe_secret_key_not_configured" }, allowedOrigin);
     }
-    const PRICE_IDS = getPriceIds(stripeKey);
     if (!supabaseUrl || !anonKey || !serviceKey) {
       return json(503, { error: "server_configuration_incomplete" }, allowedOrigin);
     }
@@ -93,7 +100,9 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => null);
     const barbershopId = typeof body?.barbershopId === "string" ? body.barbershopId : "";
     const interval = body?.interval as keyof typeof PRICE_IDS;
+    const requestId = typeof body?.requestId === "string" ? body.requestId : "";
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(barbershopId) ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId) ||
         !Object.hasOwn(PRICE_IDS, interval)) {
       return json(400, { error: "invalid_request" }, allowedOrigin);
     }
@@ -158,7 +167,7 @@ Deno.serve(async (req) => {
       headers: {
         Authorization: `Bearer ${stripeKey}`,
         "Content-Type": "application/x-www-form-urlencoded",
-        "Idempotency-Key": `bf-checkout-${barbershopId}`,
+        "Idempotency-Key": `bf-checkout-${barbershopId}-${interval}-${requestId}`,
       },
       body: params,
     });
