@@ -88,6 +88,9 @@ Deno.serve(async (req) => {
   let event: any;
   try { event = JSON.parse(rawBody); } catch { return json(400, { error: "invalid_json" }); }
   if (!event?.id || !event?.type || !event?.data?.object) return json(400, { error: "invalid_event" });
+  if (typeof event.livemode !== "boolean" || event.livemode !== stripeKey.startsWith("sk_live_")) {
+    return json(400, { error: "stripe_mode_mismatch" });
+  }
 
   const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const payload = minimalPayload(event.type, event.data.object);
