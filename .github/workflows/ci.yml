@@ -79,6 +79,8 @@ jobs:
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
+      - name: Regenerate lockfile for Deno dependencies
+        run: npm install --package-lock-only --ignore-scripts
       - name: Install npm dependencies for Deno
         run: npm ci
       - name: Typecheck Edge Functions
