@@ -40,18 +40,12 @@ select is(
 );
 
 select lives_ok(
-  $ do $do$
-     begin
-       for i in 1..9 loop
-         perform 1 from public.request_barbershop_access(current_setting('test.join_code'));
-       end loop;
-     end
-     $do$ $,
+  'select public.request_barbershop_access(current_setting(''test.join_code'')) from generate_series(1, 9)',
   '4. solicitações repetidas permitidas até o limite não duplicam o pedido pendente'
 );
 
 select throws_ok(
-  $ select * from public.request_barbershop_access(current_setting('test.join_code')) $,
+  'select * from public.request_barbershop_access(current_setting(''test.join_code''))',
   'P0001',
   'join_rate_limited',
   '5. novas tentativas são limitadas por usuário'
