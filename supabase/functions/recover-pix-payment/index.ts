@@ -59,7 +59,7 @@ Deno.serve(async (req) => {
 
     const body = await req.json().catch(() => null);
     const sessionId = typeof body?.sessionId === "string" ? body.sessionId : "";
-    if (!/^cs_test_[A-Za-z0-9]+$/.test(sessionId)) {
+    if (!/^cs_(?:test|live)_[A-Za-z0-9]+$/.test(sessionId)) {
       return json(400, { error: "invalid_checkout_session" }, allowedOrigin);
     }
 
